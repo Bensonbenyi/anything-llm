@@ -447,11 +447,13 @@ function fillSourceWindow({
   filterIdentifiers = [], // pinned document sources
 } = {}) {
   const sources = [...searchResults];
+  const backfilled = [];
 
   if (sources.length >= nDocs || history.length === 0) {
     return {
       sources,
       contextTexts: sources.map((src) => src.text),
+      backfilled,
     };
   }
 
@@ -468,7 +470,7 @@ function fillSourceWindow({
   // Looking at this function by itself you may think that this loop could be extreme for long history chats,
   // but this was already handled where `history` we derived. This comes from `recentChatHistory` which
   // includes a limit for history (default: 20). So this loop does not look as extreme as on first glance.
-  for (const chat of [...history].reverse()) {
+  for (const [historyIndex, chat] of [...history].reverse().entries()) {
     if (sources.length >= nDocs) {
       log(
         `Citations backfilled to ${nDocs} references from ${searchResults.length} original citations.`
@@ -493,12 +495,19 @@ function fillSourceWindow({
       if (sources.length >= nDocs) break;
       sources.push(validSource);
       seenChunks.add(validSource.id);
+      backfilled.push({
+        chunk_id: validSource.id ?? null,
+        doc_id: validSource.docId ?? null,
+        score: validSource.score ?? null,
+        turn: -(historyIndex + 1),
+      });
     }
   }
 
   return {
     sources,
     contextTexts: sources.map((src) => src.text),
+    backfilled,
   };
 }
 

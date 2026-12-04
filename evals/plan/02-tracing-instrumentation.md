@@ -99,9 +99,10 @@
 
 ### 任务 4：上下文链路埋点
 
-- [ ] 状态：待开始
-- 落点：`context.backfill`（backfilled[]、n_docs_target）、`context.assemble`（final_chunk_ids、token_count）。
+- [x] 状态：已完成（关闭态直通 + 开启逻辑验证通过）
+- 落点：`server/utils/chats/stream.js` 用 `withSpan("context.backfill")` 包装 `fillSourceWindow`（写 `context.backfilled[]`、`context.n_docs_target`）；`withSpan("context.assemble")` 包装 `chatPrompt`+`compressMessages`（写 `context.final_chunk_ids`、`context.token_count`，后者用 `LLMPerformanceMonitor.countTokens(messages)`）。`fillSourceWindow` 内新增返回 `backfilled[]`（含 `chunk_id`/`doc_id`/`score`/`turn` 来源轮次，turn=-1 为最近一轮），其余调用方解构不受影响。
 - 验收：字段齐全、可算回填污染率与上下文 token。
+- 验证记录：`node --check` + 本地 eslint 通过；临时脚本加载真实 `fillSourceWindow`——searchResults=[a]、nDocs=3 时回填 newest/middle，`backfilled`=`[{chunk_id:"newest",turn:-1},{chunk_id:"middle",turn:-2}]` 且含 doc_id/score，窗口已满时 `backfilled=[]`，关闭态 `withSpan` 直通仍含 backfilled；相关套件 8 suites/127 tests 全绿（含 fillSourceWindow 既有 40 用例与 #6228 回归）。`final_chunk_ids` 口径取最终进入上下文的检索/回填 chunk id（pinned/parsed 整篇文档不计 chunk）；若 context 超限触发 cannonball 压缩则为压缩前上界，评测语料 topN 小通常不触发。真实 Phoenix span 截图留待任务 7。
 
 ### 任务 5：生成链路埋点
 

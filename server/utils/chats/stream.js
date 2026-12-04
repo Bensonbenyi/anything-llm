@@ -284,12 +284,28 @@ async function _streamChatWithWorkspace(
   }
 
   const { fillSourceWindow } = require("../helpers/chat");
-  const filledSources = fillSourceWindow({
-    nDocs: workspace?.topN || 4,
-    searchResults: vectorSearchResults.sources,
-    history: rawHistory,
-    filterIdentifiers: pinnedDocIdentifiers,
-  });
+  const nDocsTarget = workspace?.topN || 4;
+  const filledSources = await withSpan(
+    "context.backfill",
+    evalContext,
+    {
+      "openinference.span.kind": "CHAIN",
+      "context.n_docs_target": nDocsTarget,
+    },
+    async (span) => {
+      const filled = fillSourceWindow({
+        nDocs: nDocsTarget,
+        searchResults: vectorSearchResults.sources,
+        history: rawHistory,
+        filterIdentifiers: pinnedDocIdentifiers,
+      });
+      span.setAttribute(
+        "context.backfilled",
+        JSON.stringify(filled.backfilled || [])
+      );
+      return filled;
+    }
+  );
 
   // Why does contextTexts get all the info, but sources only get current search?
   // This is to give the ability of the LLM to "comprehend" a contextual response without
@@ -351,21 +367,44 @@ async function _streamChatWithWorkspace(
   // Compress & Assemble message to ensure prompt passes token limit with room for response
   // and build system messages based on inputs and history.
   // Reuse the system prompt from routing pre-fetch when available.
-  const systemPrompt =
-    prefetchedContext?.systemPrompt ??
-    (await chatPrompt(workspace, user, {
-      prompt: updatedMessage,
-      rawHistory,
-    }));
-  const messages = await LLMConnector.compressMessages(
-    {
-      systemPrompt,
-      userPrompt: updatedMessage,
-      contextTexts,
-      chatHistory,
-      attachments,
-    },
-    rawHistory
+  const {
+    LLMPerformanceMonitor,
+  } = require("../helpers/chat/LLMPerformanceMonitor");
+  const messages = await withSpan(
+    "context.assemble",
+    evalContext,
+    { "openinference.span.kind": "CHAIN" },
+    async (span) => {
+      const systemPrompt =
+        prefetchedContext?.systemPrompt ??
+        (await chatPrompt(workspace, user, {
+          prompt: updatedMessage,
+          rawHistory,
+        }));
+      const assembled = await LLMConnector.compressMessages(
+        {
+          systemPrompt,
+          userPrompt: updatedMessage,
+          contextTexts,
+          chatHistory,
+          attachments,
+        },
+        rawHistory
+      );
+      span.setAttribute(
+        "context.final_chunk_ids",
+        JSON.stringify(
+          (filledSources.sources || [])
+            .map((source) => source?.id ?? null)
+            .filter((id) => id != null)
+        )
+      );
+      span.setAttribute(
+        "context.token_count",
+        LLMPerformanceMonitor.countTokens(assembled)
+      );
+      return assembled;
+    }
   );
 
   const reasoningEffort = await resolveReasoningEffort(
