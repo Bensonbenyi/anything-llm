@@ -62,3 +62,60 @@
 - 只记录最终 `sources` 会导致 nDCG 失真——必须保留精排前/截断前候选（第 5.5 节关键设计点）。
 - span 命名一旦启用就不要再改，改名会破坏历史可比性。
 - 埋点若改变了返回结构或时延特征，后续所有性能数字都会失真；行为等价是底线。
+---
+
+## 任务清单（执行拆分）
+
+> 本阶段按下列 7 个小任务顺序推进，每次只完成一个任务并对照验收点确认。实现细节以 `evals/docs/05-observability-tracing.md` 为准。
+
+**已确认的关键设计决策**
+
+- 埋点侵入边界：允许在 `lance/index.js` 内部加薄 `withSpan`（仅 rerank/vector_search 相关方法），以取截断前候选与 rerank before/after。
+- eval 上下文注入：显式参数 `evalContext`，由端点读 `x-eval-*` header 构造后逐层传入（`performSimilaritySearch` 入参含该字段，生产不传）。
+- span 树层级：按代码真实嵌套，`embedding.query` 是 `retrieval.similarity_search` 的子 span。
+- TTFT：在 `genericOpenAi` 的 `handleStream` 首个 token 处记 `stream.metrics.ttft_ms`，由 `llm.generate` span 读取。
+- tracing 依赖仅入 `server` devDependencies；`EVAL_TRACING_ENABLED` 默认关闭，关闭时零加载、零行为变化。
+
+### 任务 1：tracing 骨架（默认关闭）
+
+- [x] 状态：已完成
+- 落点：新增 `server/utils/eval/tracing.js`（`initTracing` / `withSpan(name, ctx, attrs, fn)` / `shutdownTracing`）；`server/package.json` devDependencies 加 OTEL/OpenInference 依赖；`server/index.js` 启动调用 `initTracing()`。
+- 验收：未设开关时服务正常启动且不加载 OTEL；设 `EVAL_TRACING_ENABLED=true` 时 SDK 正常启动、能向 Phoenix OTLP 端点发 span。
+- 验证记录：关闭态 `initTracing()` 返回 null、`require.cache` 中 OTEL/arizeai 模块数为 0；开启态 SDK `start()`/发 span/`shutdown()` 无报错，smoke span 使 `anythingllm-rag-eval` 项目 `traceCount` 由 0 变 1。关键坑：自托管 Phoenix 需用 resource attribute `openinference.project.name` 归类项目，仅靠 OTLP header `arize-project-name` 无效（修复前落 default）。
+
+### 任务 2：eval 上下文参数 + 根 span + 路由 span
+
+- [x] 状态：已完成（关闭态 + 开启态端到端均验证通过）
+- 落点：`server/endpoints/chat.js` 两个 stream-chat 路由读 `x-eval-*` header 构造 `evalContext` 传入；`stream.js` 用薄包装开 `rag.chat`（含 4 公共属性），`resolveLLMConnector` 包 `rag.routing`。
+- 验收：Phoenix 中可见 `rag.chat` → `rag.routing` 子树，公共属性正确。
+- 验证记录：eslint / prettier / `node --check` 全绿；关闭态真实问答 SSE 正常（`textResponseChunk`/`finalizeResponseStream`/`sources` 齐全、无 abort）。开启态（`EVAL_TRACING_ENABLED=true` 临时重启）：Phoenix 中 `rag.chat`(kind=chain, 根) → `rag.routing`(kind=chain, parentId=rag.chat 的 spanId)，两者 attributes 均含 `eval.run_id/case_id/variant/corpus_id` 且取值正确；验证后已切回普通 dev server。
+
+### 任务 3：检索链路埋点
+
+- [ ] 状态：待开始
+- 落点：`retrieval.similarity_search`（含 `retrieval.selected`）；lance 内 `embedding.query`、`retrieval.vector_search`（截断前 candidates）、`retrieval.rerank`（before/after、search_limit）。
+- 验收：候选数量、rerank 前后数量与 searchLimit 正确。
+
+### 任务 4：上下文链路埋点
+
+- [ ] 状态：待开始
+- 落点：`context.backfill`（backfilled[]、n_docs_target）、`context.assemble`（final_chunk_ids、token_count）。
+- 验收：字段齐全、可算回填污染率与上下文 token。
+
+### 任务 5：生成链路埋点
+
+- [ ] 状态：待开始
+- 落点：`llm.generate`（model/temperature/prompt_tokens/completion_tokens/output/sources/ttft_ms）；`genericOpenAi` `handleStream` 首 token 记 `ttft_ms`。
+- 验收：TTFT、token、回答、引用可在 trace 读取。
+
+### 任务 6：脱敏 / 采样 / 属性自查
+
+- [ ] 状态：待开始
+- 落点：长文本截断、密钥过滤、评测 100% 采样；对照第 4.7/5.5 节逐项自查并留存记录。
+- 验收：trace 无任何密钥/敏感字段；属性自查表全绿。
+
+### 任务 7：最小闭环验证
+
+- [ ] 状态：待开始
+- 落点：手动脚本带 header 发起一次真实检索问答，Phoenix UI 确认完整 span 树并截图；关闭开关重跑同问答做等价对比。
+- 验收：DoD 四条全达成，截图与等价对比记录留存。

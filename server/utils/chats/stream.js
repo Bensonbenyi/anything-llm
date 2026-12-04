@@ -18,6 +18,7 @@ const {
   resolveReasoningEffort,
   usesModelRouter,
 } = require("../helpers/reasoningEffort");
+const { withSpan } = require("../eval/tracing");
 
 const VALID_CHAT_MODE = ["automatic", "chat", "query"];
 
@@ -29,7 +30,38 @@ async function streamChatWithWorkspace(
   user = null,
   thread = null,
   attachments = [],
-  sessionReasoningEffort = null
+  sessionReasoningEffort = null,
+  evalContext = null
+) {
+  return withSpan(
+    "rag.chat",
+    evalContext,
+    { "openinference.span.kind": "CHAIN" },
+    () =>
+      _streamChatWithWorkspace(
+        response,
+        workspace,
+        message,
+        chatMode,
+        user,
+        thread,
+        attachments,
+        sessionReasoningEffort,
+        evalContext
+      )
+  );
+}
+
+async function _streamChatWithWorkspace(
+  response,
+  workspace,
+  message,
+  chatMode = "automatic",
+  user = null,
+  thread = null,
+  attachments = [],
+  sessionReasoningEffort = null,
+  evalContext = null
 ) {
   const uuid = uuidv4();
   // Routed workspaces show no reasoning controls, so a stored effort is
@@ -69,13 +101,19 @@ async function streamChatWithWorkspace(
     routingMetadata,
     prefetchedContext,
     error: routerError,
-  } = await resolveLLMConnector({
-    workspace,
-    message: updatedMessage,
-    user,
-    thread,
-    attachments,
-  });
+  } = await withSpan(
+    "rag.routing",
+    evalContext,
+    { "openinference.span.kind": "CHAIN" },
+    () =>
+      resolveLLMConnector({
+        workspace,
+        message: updatedMessage,
+        user,
+        thread,
+        attachments,
+      })
+  );
 
   if (routerError) {
     return writeResponseChunk(response, {

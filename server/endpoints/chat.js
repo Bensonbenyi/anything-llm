@@ -17,6 +17,15 @@ const { WorkspaceThread } = require("../models/workspaceThread");
 const { User } = require("../models/user");
 const { getModelTag } = require("./utils");
 
+function evalContextFromRequest(request) {
+  return {
+    runId: request.header("x-eval-run-id") || null,
+    caseId: request.header("x-eval-case-id") || null,
+    variant: request.header("x-eval-variant") || null,
+    corpusId: request.header("x-eval-corpus-id") || null,
+  };
+}
+
 function chatEndpoints(app) {
   if (!app) return;
 
@@ -71,7 +80,8 @@ function chatEndpoints(app) {
           user,
           null,
           attachments,
-          typeof reasoningEffort === "string" ? reasoningEffort : null
+          typeof reasoningEffort === "string" ? reasoningEffort : null,
+          evalContextFromRequest(request)
         );
         await Telemetry.sendTelemetry("sent_chat", {
           multiUserMode: multiUserMode(response),
@@ -163,7 +173,8 @@ function chatEndpoints(app) {
           user,
           thread,
           attachments,
-          typeof reasoningEffort === "string" ? reasoningEffort : null
+          typeof reasoningEffort === "string" ? reasoningEffort : null,
+          evalContextFromRequest(request)
         );
 
         // If thread was renamed emit event to frontend via special `action` response.
