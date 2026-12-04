@@ -231,15 +231,39 @@ async function _streamChatWithWorkspace(
 
   const vectorSearchResults =
     embeddingsCount !== 0
-      ? await VectorDb.performSimilaritySearch({
-          namespace: workspace.slug,
-          input: updatedMessage,
-          LLMConnector,
-          similarityThreshold: workspace?.similarityThreshold,
-          topN: workspace?.topN,
-          filterIdentifiers: pinnedDocIdentifiers,
-          rerank: workspace?.vectorSearchMode === "rerank",
-        })
+      ? await withSpan(
+          "retrieval.similarity_search",
+          evalContext,
+          {
+            "openinference.span.kind": "RETRIEVER",
+            "retrieval.top_k": workspace?.topN ?? 4,
+            "retrieval.threshold": workspace?.similarityThreshold ?? 0.25,
+          },
+          async (span) => {
+            const res = await VectorDb.performSimilaritySearch({
+              namespace: workspace.slug,
+              input: updatedMessage,
+              LLMConnector,
+              similarityThreshold: workspace?.similarityThreshold,
+              topN: workspace?.topN,
+              filterIdentifiers: pinnedDocIdentifiers,
+              rerank: workspace?.vectorSearchMode === "rerank",
+              evalContext,
+            });
+            span.setAttribute(
+              "retrieval.selected",
+              JSON.stringify(
+                (res.sources || []).map((source, rank) => ({
+                  chunk_id: source.id ?? null,
+                  doc_id: source.docId ?? null,
+                  score: source.score ?? null,
+                  rank,
+                }))
+              )
+            );
+            return res;
+          }
+        )
       : {
           contextTexts: [],
           sources: [],

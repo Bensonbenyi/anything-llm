@@ -7,6 +7,7 @@ const { v4: uuidv4 } = require("uuid");
 const { sourceIdentifier } = require("../../chats");
 const { NativeEmbeddingReranker } = require("../../EmbeddingRerankers/native");
 const { VectorDatabase } = require("../base");
+const { withSpan } = require("../../eval/tracing");
 const path = require("path");
 
 /**
@@ -104,6 +105,7 @@ class LanceDb extends VectorDatabase {
     topN = 4,
     similarityThreshold = 0.25,
     filterIdentifiers = [],
+    evalContext = null,
   }) {
     const collection = await client.openTable(namespace);
     const totalEmbeddings = await this.namespaceCount(namespace);
@@ -131,11 +133,34 @@ class LanceDb extends VectorDatabase {
       50,
       Math.max(10, topN, Math.ceil(totalEmbeddings * 0.1))
     );
-    const vectorSearchResults = await collection
-      .vectorSearch(queryVector)
-      .distanceType("cosine")
-      .limit(searchLimit)
-      .toArray();
+    const vectorSearchResults = await withSpan(
+      "retrieval.vector_search",
+      evalContext,
+      {
+        "openinference.span.kind": "RETRIEVER",
+        "retrieval.top_k": searchLimit,
+        "retrieval.threshold": similarityThreshold,
+      },
+      async (span) => {
+        const rows = await collection
+          .vectorSearch(queryVector)
+          .distanceType("cosine")
+          .limit(searchLimit)
+          .toArray();
+        span.setAttribute(
+          "retrieval.candidates",
+          JSON.stringify(
+            rows.map((item, rank) => ({
+              chunk_id: item.id ?? null,
+              doc_id: item.docId ?? null,
+              score: this.distanceToSimilarity(item._distance),
+              rank,
+            }))
+          )
+        );
+        return rows;
+      }
+    );
 
     // Drop pinned and below-threshold chunks first so they cannot take the reranker's topK slots.
     const eligibleResults = vectorSearchResults.filter((item) => {
@@ -152,26 +177,60 @@ class LanceDb extends VectorDatabase {
     if (eligibleResults.length === 0) return result;
 
     const reranker = new NativeEmbeddingReranker();
-    await reranker
-      .rerank(query, eligibleResults, { topK: topN })
-      .then((rerankResults) => {
-        rerankResults.forEach((item) => {
-          const { vector: _, ...rest } = item;
-          const score =
-            item?.rerank_score || this.distanceToSimilarity(item._distance);
-
-          result.contextTexts.push(rest.text);
-          result.sourceDocuments.push({
-            ...rest,
-            score,
-          });
-          result.scores.push(score);
+    const rerankResults = await withSpan(
+      "retrieval.rerank",
+      evalContext,
+      {
+        "openinference.span.kind": "RERANKER",
+        "rerank.model": reranker.model,
+        "retrieval.search_limit": searchLimit,
+        "retrieval.candidates_before": JSON.stringify(
+          eligibleResults.map((item, rank) => ({
+            chunk_id: item.id ?? null,
+            doc_id: item.docId ?? null,
+            score: this.distanceToSimilarity(item._distance),
+            rank,
+          }))
+        ),
+      },
+      async (span) => {
+        const out = await reranker.rerank(query, eligibleResults, {
+          topK: topN,
         });
-      })
-      .catch((e) => {
-        this.logger(e);
-        this.logger("rerankedSimilarityResponse", e.message);
+        span.setAttribute(
+          "retrieval.candidates_after",
+          JSON.stringify(
+            out.map((item, rank) => ({
+              chunk_id: item.id ?? null,
+              doc_id: item.docId ?? null,
+              score:
+                item?.rerank_score || this.distanceToSimilarity(item._distance),
+              rank,
+            }))
+          )
+        );
+        return out;
+      }
+    ).catch((e) => {
+      this.logger(e);
+      this.logger("rerankedSimilarityResponse", e.message);
+      return null;
+    });
+
+    if (rerankResults) {
+      rerankResults.forEach((item) => {
+        const { vector: _, ...rest } = item;
+        const score =
+          item?.rerank_score || this.distanceToSimilarity(item._distance);
+
+        result.contextTexts.push(rest.text);
+        result.sourceDocuments.push({
+          ...rest,
+          score,
+        });
+        result.scores.push(score);
       });
+    }
 
     return result;
   }
@@ -194,6 +253,7 @@ class LanceDb extends VectorDatabase {
     similarityThreshold = 0.25,
     topN = 4,
     filterIdentifiers = [],
+    evalContext = null,
   }) {
     const collection = await client.openTable(namespace);
     const result = {
@@ -202,11 +262,34 @@ class LanceDb extends VectorDatabase {
       scores: [],
     };
 
-    const response = await collection
-      .vectorSearch(queryVector)
-      .distanceType("cosine")
-      .limit(topN)
-      .toArray();
+    const response = await withSpan(
+      "retrieval.vector_search",
+      evalContext,
+      {
+        "openinference.span.kind": "RETRIEVER",
+        "retrieval.top_k": topN,
+        "retrieval.threshold": similarityThreshold,
+      },
+      async (span) => {
+        const rows = await collection
+          .vectorSearch(queryVector)
+          .distanceType("cosine")
+          .limit(topN)
+          .toArray();
+        span.setAttribute(
+          "retrieval.candidates",
+          JSON.stringify(
+            rows.map((item, rank) => ({
+              chunk_id: item.id ?? null,
+              doc_id: item.docId ?? null,
+              score: this.distanceToSimilarity(item._distance),
+              rank,
+            }))
+          )
+        );
+        return rows;
+      }
+    );
 
     response.forEach((item) => {
       if (this.distanceToSimilarity(item._distance) < similarityThreshold)
@@ -434,6 +517,7 @@ class LanceDb extends VectorDatabase {
     topN = 4,
     filterIdentifiers = [],
     rerank = false,
+    evalContext = null,
   }) {
     if (!namespace || !input || !LLMConnector)
       throw new Error("Invalid request to performSimilaritySearch.");
@@ -447,7 +531,21 @@ class LanceDb extends VectorDatabase {
       };
     }
 
-    const queryVector = await LLMConnector.embedTextInput(input);
+    const queryVector = await withSpan(
+      "embedding.query",
+      evalContext,
+      {
+        "openinference.span.kind": "EMBEDDING",
+        "input.value": input,
+        "embedding.model":
+          LLMConnector?.embedder?.model || LLMConnector?.model || "unknown",
+      },
+      async (span) => {
+        const vector = await LLMConnector.embedTextInput(input);
+        span.setAttribute("embedding.dim", vector.length);
+        return vector;
+      }
+    );
     const result = rerank
       ? await this.rerankedSimilarityResponse({
           client,
@@ -457,6 +555,7 @@ class LanceDb extends VectorDatabase {
           similarityThreshold,
           topN,
           filterIdentifiers,
+          evalContext,
         })
       : await this.similarityResponse({
           client,
@@ -465,6 +564,7 @@ class LanceDb extends VectorDatabase {
           similarityThreshold,
           topN,
           filterIdentifiers,
+          evalContext,
         });
 
     const { contextTexts, sourceDocuments } = result;

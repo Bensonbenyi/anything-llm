@@ -92,9 +92,10 @@
 
 ### 任务 3：检索链路埋点
 
-- [ ] 状态：待开始
-- 落点：`retrieval.similarity_search`（含 `retrieval.selected`）；lance 内 `embedding.query`、`retrieval.vector_search`（截断前 candidates）、`retrieval.rerank`（before/after、search_limit）。
+- [x] 状态：已完成（关闭态直通 + 开启逻辑验证通过）
+- 落点：`server/utils/chats/stream.js` 用 `withSpan("retrieval.similarity_search")` 包装 `performSimilaritySearch`（写入 `retrieval.selected`）并传 `evalContext`；`server/utils/vectorDbProviders/lance/index.js` 内 `embedding.query`（input.value/model/dim）、`retrieval.vector_search`（截断前 candidates）、`retrieval.rerank`（before/after、search_limit），均走薄 `withSpan`，层级按真实调用嵌套。
 - 验收：候选数量、rerank 前后数量与 searchLimit 正确。
+- 验证记录：`node --check` + 本地 eslint 通过；临时脚本以 mock 依赖加载真实 `lance/index.js` 跑通两路径——rerank 路径 `search_limit/top_k=50`、截断前 `candidates=50`、`candidates_before=50`、`candidates_after=topN=4`、最终 sources=4，`embedding.model/dim/input.value` 正确；plain 路径无 rerank span、`top_k=4`、candidates=4；关闭态真实 `withSpan` 直通返回原值。相关测试套件 8 suites/97 tests 全绿。真实 Phoenix span 截图留待任务 7 闭环。
 
 ### 任务 4：上下文链路埋点
 
