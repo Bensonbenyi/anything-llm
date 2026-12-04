@@ -1,0 +1,390 @@
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","type":"promptChatId","chatId":6}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"<think>The","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" user","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" asks","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" about","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" the","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" rer","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"anker","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" architecture","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" of","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" Gu","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"an","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"L","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"an","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" v","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"3","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":".","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"2","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" and","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" the","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" median","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" single","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-query","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" rer","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"ank","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" latency","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" in","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" milliseconds","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":".\n\n","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"From","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" CONTEXT","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"0","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":":\n","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" 重","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"排序","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"器","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"采用","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" Cross","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"Encoder","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"架","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"构","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"，","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"模型","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"为","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" Mo","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"L","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"an","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-R","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"er","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"ank","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-S","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"，","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"单","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"查询","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"重","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"排","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"延迟","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"中","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"位","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"数为","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"43","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"毫","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"秒","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"。\n\n","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"So","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" the","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" answer","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":":","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" Cross","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"Encoder","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" architecture","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":",","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" model","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" Mo","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"L","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"an","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-R","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"er","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"ank","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-S","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":",","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" median","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" latency","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"43","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ms","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":".","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"</think>","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"根据","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"观","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"澜","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" R","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"AG","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" 引","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"擎","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" v","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"3","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":".","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"2","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"技","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"术","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"白","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"皮书","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"：\n\n","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" **","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"架构","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"**","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"：","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"重","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"排序","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"器","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"采用","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" **","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"Cross","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"Encoder","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"架","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"构","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"**","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"，","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"所用","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"模型","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"为","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" **","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"Mo","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"L","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"an","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-R","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"er","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"ank","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-S","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"**\n","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"-","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" **","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"延迟","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"**","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"：","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"单","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"查询","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"重","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"排","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"延迟","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"中","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"位","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"数为","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" **","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"43","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"毫","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"秒","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"**\n\n","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"此外","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"，","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"开启","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"重","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"排序","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"后","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"，","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"n","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"DC","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"G","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"@","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"10","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" 从","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"0","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":".","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"68","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"1","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"提","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"升至","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":" ","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"0","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":".","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"7","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"44","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"，","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"说明","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"重","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"排在","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"排序","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"质量","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"上","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"带来了","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[],"type":"textResponseChunk","textResponse":"明显收益。","close":false,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","sources":[{"rerank_corpus_id":0,"rerank_score":0.9968797564506531,"id":"ab2ee173-4627-4b85-8e9f-127aaad191fb","url":"file:///Users/zhengbenyi/Downloads/anything-llm/collector/hotdir/c3df3ee1-guanlan-rag-whitepaper.md","title":"guanlan-rag-whitepaper.md","docAuthor":"Unknown","description":"Unknown","docSource":"a text file uploaded by the user.","chunkSource":"","published":"12/4/2026, 8:55:46 PM","wordCount":116,"token_count_estimate":968,"text":"<document_metadata>\nsourceDocument: guanlan-rag-whitepaper.md\npublished: 12/4/2026, 8:55:46 PM\n</document_metadata>\n\n- 五路融合后的 Recall@5 达到 91.7%，较 v3.1 的 85.2% 提升 6.5 个百分点。\n- 重排序器采用 CrossEncoder 架构，模型为 MoLan-Rerank-S，单查询重排延迟中位数为 43 毫秒。\n- 开启重排序后，nDCG@10 从 0.681 提升至 0.744。\n\n## 三、生成与引用\n\n生成层支持温度调节（0.01 至 1.0），企业部署默认温度 0.3。引擎强制引用溯源：每条回答附带来源块编号，若上下文不足以支撑回答，引擎输出标准拒答话术而非编造内容。在抗幻觉评测集 HaloBench-CN 上，观澜 v3.2 的忠实度得分 0.92，误答率 2.1%。\n\n## 四、部署要求\n\n观澜 v3.2 支持三种部署形态：单机 Docker、Kubernetes 集群与信创环境（鲲鹏 + 麒麟 V10）。最低硬件配置为 8 核 CPU、32 GB 内存、200 GB SSD。集群模式建议至少 3 个检索节点，单节点索引容量上限 5000 万向量。\n\n## 五、版本历史","_distance":0.33431118726730347,"score":0.9968797564506531},{"rerank_corpus_id":1,"rerank_score":0.996753990650177,"id":"8476aceb-16e8-45e4-9a34-a37ba42fe8ec","url":"file:///Users/zhengbenyi/Downloads/anything-llm/collector/hotdir/c3df3ee1-guanlan-rag-whitepaper.md","title":"guanlan-rag-whitepaper.md","docAuthor":"Unknown","description":"Unknown","docSource":"a text file uploaded by the user.","chunkSource":"","published":"12/4/2026, 8:55:46 PM","wordCount":116,"token_count_estimate":968,"text":"<document_metadata>\nsourceDocument: guanlan-rag-whitepaper.md\npublished: 12/4/2026, 8:55:46 PM\n</document_metadata>\n\n# 观澜 RAG 引擎 v3.2 技术白皮书\n\n墨澜科技成立于 2019 年 3 月，总部位于杭州，专注企业级检索增强生成（RAG）基础设施。本文档介绍观澜（GuanLan）RAG 引擎 3.2 版本的核心特性与性能指标。\n\n## 一、架构概述\n\n观澜 RAG 引擎 v3.2 采用五段式流水线架构：文档解析、语义切分、向量编码、混合检索、生成合成。其中：\n\n- 文档解析层支持 42 种文件格式，包括 PDF、DOCX、XLSX、Markdown 与扫描件 OCR。\n- 语义切分默认块大小为 800 token，重叠 120 token，相比 v3.1 的固定 1000 token 切分，在多跳问答任务上将召回率提升了 6.4 个百分点。\n- 向量编码层默认使用自研的 MoLan-Embed-2 模型，向量维度 1024，支持中英双语。\n\n## 二、检索能力\n\n混合检索模块融合了向量检索、BM25 关键词检索与稀疏注意力索引三路召回。在内部评测集 WatchTower-200 上：","_distance":0.3560446500778198,"score":0.996753990650177},{"rerank_corpus_id":2,"rerank_score":0.9915382862091064,"id":"5ac55776-1cc9-4340-8731-ae86bdfc53cd","url":"file:///Users/zhengbenyi/Downloads/anything-llm/collector/hotdir/c3df3ee1-guanlan-rag-whitepaper.md","title":"guanlan-rag-whitepaper.md","docAuthor":"Unknown","description":"Unknown","docSource":"a text file uploaded by the user.","chunkSource":"","published":"12/4/2026, 8:55:46 PM","wordCount":116,"token_count_estimate":968,"text":"<document_metadata>\nsourceDocument: guanlan-rag-whitepaper.md\npublished: 12/4/2026, 8:55:46 PM\n</document_metadata>\n\n## 五、版本历史\n\n- v3.0：2023 年 11 月发布，首次引入混合检索。\n- v3.1：2024 年 6 月发布，新增 BM25 关键词路。\n- v3.2：2025 年 1 月发布，引入稀疏注意力索引与强制引用溯源。\n\n## 六、技术支持\n\n企业版客户享有 7x24 小时技术支持，联系邮箱 support@molan-tech.example.cn。社区版在 GitHub 开源（仓库 GuanLan-RAG），每季度发布一次维护版本。","_distance":0.4967110753059387,"score":0.9915382862091064}],"type":"textResponseChunk","textResponse":"","close":true,"error":false}
+
+data: {"uuid":"c1324336-7254-4e2f-a04f-a62d10117cb9","type":"finalizeResponseStream","close":true,"error":false,"chatId":6,"metrics":{"completion_tokens":197,"prompt_tokens":1278,"total_tokens":1475,"outputTps":80.70462925030726,"duration":2.441,"model":"glm-5.3-flash","provider":"GenericOpenAiLLM","timestamp":"2026-12-04T13:18:39.787Z"}}
+

@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-12-04T13:01:56.045Z",
+  "workspace": "rag-eval-baseline",
+  "mode": "chat (stream-chat SSE)",
+  "llm": {
+    "model": "glm-5.3-flash",
+    "provider": "GenericOpenAiLLM",
+    "temperature": "provider default (workspace openAiTemp=null)"
+  },
+  "embedding": {
+    "model": "Xenova/bge-small-zh-v1.5",
+    "dims": 512,
+    "chunkSizeChars": 500,
+    "queryPrefix": "为这个句子生成表示以用于检索相关文章："
+  },
+  "question": "观澜 RAG 引擎 v3.2 在 WatchTower-200 评测集上的 Recall@5 是多少？相比 v3.1 提升了多少个百分点？",
+  "observed": {
+    "thinkingBlockPresent": true,
+    "thinkingChars": 605,
+    "answerChars": 208
+  },
+  "sources": [
+    {
+      "vectorId": "ab2ee173-4627-4b85-8e9f-127aaad191fb",
+      "title": "guanlan-rag-whitepaper.md",
+      "chunkSource": "",
+      "cosine_similarity": 0.7486785650253296,
+      "textChars": 576,
+      "chunkTextRef": "01-chunk-map.json#/chunks/ab2ee173-4627-4b85-8e9f-127aaad191fb"
+    },
+    {
+      "vectorId": "8476aceb-16e8-45e4-9a34-a37ba42fe8ec",
+      "title": "guanlan-rag-whitepaper.md",
+      "chunkSource": "",
+      "cosine_similarity": 0.7229998707771301,
+      "textChars": 563,
+      "chunkTextRef": "01-chunk-map.json#/chunks/8476aceb-16e8-45e4-9a34-a37ba42fe8ec"
+    },
+    {
+      "vectorId": "5ac55776-1cc9-4340-8731-ae86bdfc53cd",
+      "title": "guanlan-rag-whitepaper.md",
+      "chunkSource": "",
+      "cosine_similarity": 0.591343104839325,
+      "textChars": 341,
+      "chunkTextRef": "01-chunk-map.json#/chunks/5ac55776-1cc9-4340-8731-ae86bdfc53cd"
+    }
+  ],
+  "fieldNotes": {
+    "vectorId": "向量库中 chunk 的唯一标识（LanceDB/DocumentVectors 的 id 列）；引用定位靠它，不是靠 chunkSource",
+    "cosine_similarity": "向量检索余弦相似度 = 1 - cosine_distance（AnythingLLM distanceToSimilarity 的结果，AnythingLLM 内部字段名为 score）。这是【检索相似度】，不是回答质量得分。注意 rerank 模式下该字段会被 CrossEncoder 的 rerank_score 替换，两 variant 不可直接比较该字段。",
+    "chunkSource": "外部来源URL字段，仅 link:// / youtube:// 抓取的文档才有值；本地上传文件恒为空，不代表'未引用 chunk'。"
+  },
+  "previousBaseline": {
+    "embedding": "Xenova/all-MiniLM-L6-v2 (English)",
+    "chunkSizeChars": 1000,
+    "cosineSimilarities": [
+      0.3754364252090454,
+      0.33549654483795166
+    ],
+    "note": "换 bge-small-zh-v1.5 之前的中文相似度（挤在 0.3x 区间），仅供对比参考，已被当前基线取代"
+  },
+  "rawFullText": "<think>The user is asking about the Recall@5 on the WatchTower-200 evaluation set for GuanLan RAG engine v3.2 and how much improvement compared to v3.1.\n\nFrom the context:\n- 五路融合后的 Recall@5 达到 91.7%，较 v3.1 的 85.2% 提升 6.5 个百分点。\n\nWait, let me check. The context says \"混合检索模块融合了向量检索、BM25 关键词检索与稀疏注意力索引三路召回\" - that's three-way retrieval. But the performance metric says \"五路融合后的 Recall@5\" - five-way fusion. Hmm, there's a slight inconsistency, but I should just answer based on the document.\n\nThe answer: Recall@5 is 91.7% on WatchTower-200, improved by 6.5 percentage points compared to v3.1's 85.2%.</think>根据观澜 RAG 引擎 v3.2 技术白皮书：\n\n- **Recall@5**：在内部评测集 WatchTower-200 上，五路融合后的 Recall@5 达到 **91.7%**\n- **相比 v3.1 的提升**：v3.1 的 Recall@5 为 85.2%，因此 v3.2 提升了 **6.5 个百分点**\n\n这一提升主要得益于混合检索模块融合了向量检索、BM25 关键词检索与稀疏注意力索引等多路召回。",
+  "answerWithoutThinking": "根据观澜 RAG 引擎 v3.2 技术白皮书：\n\n- **Recall@5**：在内部评测集 WatchTower-200 上，五路融合后的 Recall@5 达到 **91.7%**\n- **相比 v3.1 的提升**：v3.1 的 Recall@5 为 85.2%，因此 v3.2 提升了 **6.5 个百分点**\n\n这一提升主要得益于混合检索模块融合了向量检索、BM25 关键词检索与稀疏注意力索引等多路召回。",
+  "metrics": {
+    "completion_tokens": 313,
+    "prompt_tokens": 933,
+    "total_tokens": 1246,
+    "outputTps": 82.62935586061246,
+    "duration": 3.788,
+    "model": "glm-5.3-flash",
+    "provider": "GenericOpenAiLLM",
+    "timestamp": "2026-12-04T12:56:36.472Z"
+  },
+  "chunkMapFile": "01-chunk-map.json"
+}
