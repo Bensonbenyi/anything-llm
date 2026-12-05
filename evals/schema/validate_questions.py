@@ -7,13 +7,16 @@
    的存在性及文档-切片对应关系校验；
 3. 答案泄漏检测（字符 3-gram 覆盖率 + 中文最长公共子串 + 答案数值出现在问题中）；
 4. T7 负样本三元组、T6 history、T9 version_sensitive 专项校验；
-5. --self-test：合法样例必须全部通过，每个非法反例必须命中预期规则。
+5. T8 distractor_chunk_ids 必填、存在性及与 gold 不重叠校验；
+6. 已复核 WARN 白名单（reviewed-warnings.json）：--strict 仅对未复核 WARN 失败；
+7. --self-test：合法样例必须全部通过，每个非法反例必须命中预期规则。
 
 用法：
     python3 evals/schema/validate_questions.py evals/datasets/<corpus_id>/dev.jsonl [...]
+    python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/*.jsonl
     python3 evals/schema/validate_questions.py --self-test
 
-退出码：0 = 无 ERROR（WARN 不阻断）；1 = 有 ERROR；2 = 参数或文件错误。
+退出码：0 = 无 ERROR（默认模式）或 ERROR 为 0 且 WARN 均已复核/无 WARN（strict）；1 = 有 ERROR 或 strict 下有未复核 WARN；2 = 参数或文件错误。
 """
 from __future__ import annotations
 
@@ -59,6 +62,7 @@ ALLOWED_FIELDS = set(BASE_REQUIRED) | {
     "unanswerable_reason",
     "must_cite",
     "notes",
+    "distractor_chunk_ids",
 }
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]+")
@@ -66,18 +70,30 @@ NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 
 
 class Issue:
-    """一条校验问题。severity 为 ERROR 或 WARN。"""
+    """一条校验问题。severity 为 ERROR 或 WARN；reviewed 表示 WARN 已被白名单复核。"""
 
-    def __init__(self, severity: str, rule: str, message: str, path: Path, line: int, qid: str = "-"):
+    def __init__(
+        self,
+        severity: str,
+        rule: str,
+        message: str,
+        path: Path,
+        line: int,
+        qid: str = "-",
+        numbers: list[str] | None = None,
+    ):
         self.severity = severity
         self.rule = rule
         self.message = message
         self.path = path
         self.line = line
         self.qid = qid
+        self.numbers = numbers or []
+        self.reviewed = False
 
     def render(self) -> str:
-        return f"[{self.severity}] {self.path}:{self.line} id={self.qid} rule={self.rule} :: {self.message}"
+        label = "WARN-REVIEWED" if self.severity == "WARN" and self.reviewed else self.severity
+        return f"[{label}] {self.path}:{self.line} id={self.qid} rule={self.rule} :: {self.message}"
 
 
 class CorpusIndex:
@@ -203,6 +219,24 @@ def validate_history(history: object) -> list[str]:
     return errors
 
 
+def load_reviewed_warnings(path: Path | None) -> dict[tuple[str, str], dict]:
+    """加载已复核 WARN 白名单：rule + id -> {numbers, reason}。"""
+    if path is None or not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    allowlist: dict[tuple[str, str], dict] = {}
+    for entry in data.get("entries", []):
+        rule = entry.get("rule")
+        qid = entry.get("id")
+        if not rule or not qid:
+            continue
+        allowlist[(rule, qid)] = {
+            "numbers": set(entry.get("numbers") or []),
+            "reason": entry.get("reason", ""),
+        }
+    return allowlist
+
+
 class Validator:
     def __init__(
         self,
@@ -211,12 +245,14 @@ class Validator:
         leak_warn_ngram: float = 0.70,
         leak_lcs: int = 12,
         max_gold_chunks: int = 6,
+        allowlist_path: Path | None = None,
     ):
         self.corpus_index = CorpusIndex(datasets_root)
         self.leak_ngram = leak_ngram
         self.leak_warn_ngram = leak_warn_ngram
         self.leak_lcs = leak_lcs
         self.max_gold_chunks = max_gold_chunks
+        self.allowlist = load_reviewed_warnings(allowlist_path)
         self.seen_ids: dict[str, str] = {}
 
     def validate_file(self, path: Path) -> tuple[list[Issue], int]:
@@ -243,8 +279,8 @@ class Validator:
         issues: list[Issue] = []
         qid = str(q.get("id", "-"))
 
-        def add(severity: str, rule: str, message: str) -> None:
-            issues.append(Issue(severity, rule, message, path, lineno, qid))
+        def add(severity: str, rule: str, message: str, numbers: list[str] | None = None) -> None:
+            issues.append(Issue(severity, rule, message, path, lineno, qid, numbers=numbers))
 
         # 1) 未知字段与必填字段
         for field in q:
@@ -311,6 +347,16 @@ class Validator:
             add("ERROR", "invalid_type", "gold_chunk_ids 必须是字符串数组")
             gold_chunk_ids = []
 
+        distractor_chunk_ids = q.get("distractor_chunk_ids")
+        if distractor_chunk_ids is not None:
+            if not isinstance(distractor_chunk_ids, list) or any(
+                not isinstance(item, str) or not item.strip() for item in distractor_chunk_ids
+            ):
+                add("ERROR", "invalid_type", "distractor_chunk_ids 必须是字符串数组")
+                distractor_chunk_ids = []
+            elif not distractor_chunk_ids:
+                add("ERROR", "invalid_type", "distractor_chunk_ids 不能为空数组")
+
         # 4) T7：拒答题三元组与空 gold
         negative_type = q.get("negative_type")
         unanswerable_reason = q.get("unanswerable_reason")
@@ -332,6 +378,12 @@ class Validator:
                 add("ERROR", "negative_type_on_non_t7", "negative_type 仅允许用于 T7")
             if unanswerable_reason not in (None, ""):
                 add("ERROR", "unanswerable_reason_on_non_t7", "unanswerable_reason 仅允许用于 T7")
+
+        if category == "T8":
+            if not distractor_chunk_ids:
+                add("ERROR", "t8_missing_distractor", "T8 必须至少标注 1 个 distractor_chunk_id（干扰 chunk）")
+        elif "distractor_chunk_ids" in q:
+            add("ERROR", "distractor_on_non_t8", "distractor_chunk_ids 仅允许用于 T8")
 
         # 5) gold 存在性与文档-切片对应（T7 已要求为空，跳过）
         if category != "T7":
@@ -366,6 +418,12 @@ class Validator:
                             "gold_doc_chunk_mismatch",
                             f"gold_chunk {chunk_id!r} 属于 {chunk['corpus_doc_id']}，不在 gold_doc_ids 中",
                         )
+                for chunk_id in (distractor_chunk_ids or []):
+                    if chunk_id not in chunks:
+                        add("ERROR", "unknown_distractor_chunk", f"distractor_chunk_id {chunk_id!r} 不在 chunk 台账中")
+                overlap = set(distractor_chunk_ids or []) & set(gold_chunk_ids)
+                if overlap:
+                    add("ERROR", "distractor_overlap_gold", f"distractor 与 gold_chunk 重叠：{sorted(overlap)}")
                 gold_formats = {docs[doc_id].get("format") for doc_id in gold_doc_ids if doc_id in docs}
                 if len(gold_formats) == 1 and q.get("format") not in gold_formats:
                     add("WARN", "format_mismatch", f"format={q.get('format')!r} 与 gold 文档格式 {gold_formats} 不一致")
@@ -430,7 +488,20 @@ class Validator:
                     "WARN",
                     "answer_number_in_question",
                     f"问题中出现答案数值 {shared_numbers}，请人工确认未泄漏答案",
+                    numbers=shared_numbers,
                 )
+
+        # 9) 已复核 WARN 白名单：rule + id 命中，且数值集合被白名单覆盖时标记 reviewed
+        for issue in issues:
+            if issue.severity != "WARN":
+                continue
+            entry = self.allowlist.get((issue.rule, issue.qid))
+            if entry is None:
+                continue
+            if entry["numbers"]:
+                if not issue.numbers or not set(issue.numbers).issubset(entry["numbers"]):
+                    continue
+            issue.reviewed = True
 
         return issues
 
@@ -449,12 +520,15 @@ def print_report(issues: list[Issue], total: int, files: list[Path]) -> None:
         print(issue.render())
     errors = sum(1 for issue in issues if issue.severity == "ERROR")
     warnings = sum(1 for issue in issues if issue.severity == "WARN")
+    reviewed_warnings = sum(1 for issue in issues if issue.severity == "WARN" and issue.reviewed)
     print("-" * 80)
-    print(f"files={len(files)} questions={total} errors={errors} warnings={warnings}")
+    print(f"files={len(files)} questions={total} errors={errors} warnings={warnings} reviewed_warnings={reviewed_warnings}")
     if errors:
         print("结果：失败（存在 ERROR）")
     else:
         print("结果：通过（无 ERROR）")
+    if warnings:
+        print(f"WARN 复核：已复核 {reviewed_warnings} 条，未复核 {warnings - reviewed_warnings} 条")
 
 
 INVALID_EXPECTATIONS = {
@@ -469,6 +543,10 @@ INVALID_EXPECTATIONS = {
     "gold-doc-mismatch.jsonl": ("gold_doc_chunk_mismatch",),
     "history-shape.jsonl": ("t6_invalid_history",),
     "non-t7-negative-type.jsonl": ("negative_type_on_non_t7",),
+    "t8-missing-distractor.jsonl": ("t8_missing_distractor",),
+    "distractor-on-non-t8.jsonl": ("distractor_on_non_t8",),
+    "unknown-distractor-chunk.jsonl": ("unknown_distractor_chunk",),
+    "distractor-overlap-gold.jsonl": ("distractor_overlap_gold",),
 }
 
 
@@ -533,7 +611,13 @@ def main() -> int:
     parser.add_argument("--leak-warn-ngram", type=float, default=0.70, help="答案重叠 3-gram 覆盖率警告阈值（默认 0.70）")
     parser.add_argument("--leak-lcs", type=int, default=12, help="中文最长公共子串硬阈值（默认 12）")
     parser.add_argument("--max-gold-chunks", type=int, default=6, help="gold_chunk_ids 硬上限（默认 6）")
-    parser.add_argument("--strict", action="store_true", help="把 WARN 也视为失败")
+    parser.add_argument(
+        "--allowlist",
+        type=Path,
+        default=BASE_DIR / "reviewed-warnings.json",
+        help="已复核 WARN 白名单（默认 evals/schema/reviewed-warnings.json）",
+    )
+    parser.add_argument("--strict", action="store_true", help="把未复核的 WARN 也视为失败")
     parser.add_argument("--self-test", action="store_true", help="运行内置合法样例与非法反例自测")
     args = parser.parse_args()
 
@@ -554,15 +638,19 @@ def main() -> int:
         leak_warn_ngram=args.leak_warn_ngram,
         leak_lcs=args.leak_lcs,
         max_gold_chunks=args.max_gold_chunks,
+        allowlist_path=args.allowlist.resolve(),
     )
     issues, total = validator.validate_files(args.files)
     print_report(issues, total, args.files)
     has_error = any(issue.severity == "ERROR" for issue in issues)
     if has_error:
         return 1
-    if args.strict and any(issue.severity == "WARN" for issue in issues):
-        print("严格模式：存在 WARN，按失败处理")
+    unreviewed_warnings = [issue for issue in issues if issue.severity == "WARN" and not issue.reviewed]
+    if args.strict and unreviewed_warnings:
+        print(f"严格模式：存在 {len(unreviewed_warnings)} 条未复核 WARN，按失败处理")
         return 1
+    if args.strict:
+        print("严格模式：通过（WARN 均已复核或无需复核）")
     return 0
 
 

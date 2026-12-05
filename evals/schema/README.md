@@ -1,7 +1,7 @@
 # 题集 JSONL Schema 与校验工具（阶段 03 任务 3）
 
 > 所属：[阶段 03 评测数据集与题集构建](../../plan/03-dataset-construction.md#任务-3题集-schema-与校验工具链) ｜ 方案依据：[第 3.4 节](../../docs/03-dataset-design.md#34-题集-schema字段规范)、[第 3.5 节](../../docs/03-dataset-design.md#35-题集生成的三条路径)、[第 3.6/3.7 节](../../docs/03-dataset-design.md#36-负样本与应当拒答设计t7)
-> 状态：任务 3 已完成。本目录是后续任务 4–7 产出题集的统一校验入口。
+> 状态：任务 3 已完成；2026-12-05 任务 4 增补 T8 `distractor_chunk_ids`（字段、校验规则、合法样例与 4 个反例已同步）与已复核 WARN 白名单 `reviewed-warnings.json`。本目录是后续任务 4–7 产出题集的统一校验入口。
 
 ---
 
@@ -25,8 +25,12 @@ python3 evals/schema/validate_questions.py evals/datasets/corpus-small-0e483c54a
 # 一键自测：合法样例全部通过 + 每个反例命中预期规则
 python3 evals/schema/validate_questions.py --self-test
 
-# 严格模式：WARN 也视为失败（供定版前使用）
+# 严格模式：只对未复核 WARN 失败（供定版前使用）
 python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/test.jsonl
+
+# 指定其它白名单文件
+python3 evals/schema/validate_questions.py --strict --allowlist evals/schema/reviewed-warnings.json \
+  evals/datasets/<corpus_id>/test.jsonl
 ```
 
 | 参数 | 默认值 | 说明 |
@@ -37,10 +41,11 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 | `--leak-warn-ngram` | `0.70` | 答案重叠 3-gram 覆盖率警告阈值 |
 | `--leak-lcs` | `12` | 中文最长公共连续子串硬阈值（汉字数） |
 | `--max-gold-chunks` | `6` | `gold_chunk_ids` 硬上限（默认口径 1–3，多跳/摘要可多标） |
-| `--strict` | 关闭 | 把 WARN 也视为失败 |
+| `--allowlist` | `evals/schema/reviewed-warnings.json` | 已复核 WARN 白名单；strict 只对未复核 WARN 失败 |
+| `--strict` | 关闭 | 把未复核的 WARN 也视为失败 |
 | `--self-test` | — | 运行内置合法样例与非法反例自测 |
 
-退出码：`0` = 无 ERROR（WARN 不阻断）；`1` = 存在 ERROR；`2` = 参数或文件错误。
+退出码：`0` = 无 ERROR（默认模式）；strict 下 = 无 ERROR 且无未复核 WARN；`1` = 存在 ERROR 或 strict 下有未复核 WARN；`2` = 参数或文件错误。
 
 > 本工具只覆盖"机器可判定"的硬约束。六性质中的可判定、有区分度、场景化等语义判断，仍由任务 4–6 的人工/LLM 复核负责。
 
@@ -61,6 +66,7 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 | `key_facts` | string[] | ✅ | 关键事实列表；非 T7 至少 1 条；T7 允许空数组 `[]`（无事实可答） |
 | `gold_doc_ids` | string[] | ✅ | 支撑答案的文档标识；使用 chunk 台账里的 `corpus_doc_id`（如 `d1-01`），不是运行时 UUID；非 T7 至少 1 个；T7 必须为 `[]` |
 | `gold_chunk_ids` | string[] | ✅ | 支撑答案的 chunk 标识；必须存在于 `chunks.jsonl`；非 T7 至少 1 个；默认 1–3 个，T3/T5 可多标，硬上限 6；T7 必须为 `[]` |
+| `distractor_chunk_ids` | string[] | 条件 | 仅 T8 必填（至少 1 个）：近义但错误的干扰 chunk 标识；必须存在于 `chunks.jsonl`，且不得与 `gold_chunk_ids` 重叠；非 T8 不得填写 |
 | `answerable` | boolean | ✅ | T7 必须为 `false`，其余必须为 `true` |
 | `format` | enum | ✅ | `pdf` / `docx` / `xlsx` / `md`；跨格式题按主要答案来源记 |
 | `chat_mode` | enum | ✅ | `chat` / `query`；T6 建议 `chat` |
@@ -81,6 +87,7 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 | 条件项 | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 |
 |---|---|---|---|---|---|---|---|---|---|
 | `gold_doc_ids` / `gold_chunk_ids` | 必填 | 必填 | 必填 | 必填 | 必填 | 必填 | **必须为空** | 必填 | 必填 |
+| `distractor_chunk_ids` | — | — | — | — | — | — | — | **必填（≥1）** | — |
 | `answerable` | true | true | true | true | true | true | **false** | true | true |
 | `history` | — | — | — | — | — | **必填** | — | — | — |
 | `negative_type` / `unanswerable_reason` | — | — | — | — | — | — | **均必填** | — | — |
@@ -125,6 +132,10 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 | `answer_leak_ngram` | 问题与答案/关键事实的 3-gram 覆盖率 ≥ 硬阈值 |
 | `answer_leak_substring` | 问题与答案/关键事实存在 ≥ 阈值的中文连续公共子串 |
 | `corpus_not_found` | `source_corpus_id` 对应的数据集目录或 `chunks.jsonl` 不存在 |
+| `t8_missing_distractor` | T8 未标注 `distractor_chunk_ids` 或为空 |
+| `distractor_on_non_t8` | 非 T8 填写了 `distractor_chunk_ids` |
+| `unknown_distractor_chunk` | `distractor_chunk_ids` 中的 chunk 不存在于 chunk 台账 |
+| `distractor_overlap_gold` | `distractor_chunk_ids` 与 `gold_chunk_ids` 有交集 |
 
 ### 4.2 WARN（不阻断，建议复核）
 
@@ -139,6 +150,8 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 | `history_too_long` | `history` 超过 3 轮（6 条消息） |
 
 ---
+
+> `answer_number_in_question` 等 WARN 经人工逐条复核后写入 `reviewed-warnings.json`；`--strict` 只对未复核 WARN 失败。白名单按 `rule + id + numbers` 精确匹配，题面/答案的数值变化会使对应条目失效并重新暴露为未复核 WARN。
 
 ## 5. 答案泄漏检测算法
 
@@ -163,6 +176,7 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 - 定位方法：先按 `corpus_doc_id` 或 `source_file` 过滤，再用关键词匹配 `text`，确认该 chunk 确实支撑 `expected_answer`。
 - 每题 1–3 个 gold chunk 为默认口径；T3 多跳、T5 摘要可多标支撑 chunk，硬上限 6。
 - T7 无 gold：`gold_doc_ids` 与 `gold_chunk_ids` 都必须是空数组。
+- T8 额外标注 `distractor_chunk_ids`：指向同领域其它文档或同名异义概念中的近义错误 chunk；干扰 chunk 必须真实存在，且不得与 gold 重叠。T7 的干扰素材仍只写在 `notes`，不进入该字段。
 
 ---
 
@@ -170,7 +184,7 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 
 ### 7.1 合法样例
 
-`samples/valid-all-types.jsonl` 覆盖 T1–T9 各 1 条，全部引用当前 corpus 的真实 `chunk_id` 与 `corpus_doc_id`，用于证明 Schema 可落地。
+`samples/valid-all-types.jsonl` 覆盖 T1–T9 各 1 条，全部引用当前 corpus 的真实 `chunk_id` 与 `corpus_doc_id`；T8 样例同时标注真实 `distractor_chunk_ids`，用于证明 Schema 可落地。
 
 ### 7.2 非法反例
 
@@ -187,14 +201,46 @@ python3 evals/schema/validate_questions.py --strict evals/datasets/<corpus_id>/t
 | `invalid/gold-doc-mismatch.jsonl` | `gold_doc_chunk_mismatch` |
 | `invalid/history-shape.jsonl` | `t6_invalid_history` |
 | `invalid/non-t7-negative-type.jsonl` | `negative_type_on_non_t7` |
+| `invalid/t8-missing-distractor.jsonl` | `t8_missing_distractor` |
+| `invalid/distractor-on-non-t8.jsonl` | `distractor_on_non_t8` |
+| `invalid/unknown-distractor-chunk.jsonl` | `unknown_distractor_chunk` |
+| `invalid/distractor-overlap-gold.jsonl` | `distractor_overlap_gold` |
 
-`--self-test` 会逐一断言以上预期：合法样例 9 条必须 0 ERROR 且题型覆盖 T1–T9；每个反例必须至少命中所列规则之一。
+`--self-test` 会逐一断言以上预期：合法样例 9 条必须 0 ERROR 且题型覆盖 T1–T9；15 个反例文件必须各自至少命中所列规则之一。
 
 ---
+
+### 7.3 已复核 WARN 白名单
+
+`reviewed-warnings.json` 记录“已人工确认不是问题”的 WARN，供 `--strict` 区分“已复核”与“未复核”：
+
+```json
+{
+  "version": 1,
+  "entries": [
+    {"rule": "answer_number_in_question", "id": "t8-d3-0001", "numbers": ["45"],
+     "reason": "45 公斤是题面体重条件，45 毫克才是答案剂量；数值相同但语义不同"}
+  ]
+}
+```
+
+匹配规则：
+
+1. `rule` 与 `id` 必须同时相同；
+2. 若条目带 `numbers`，校验器在该题检测到的数值集合必须是 `numbers` 的子集，才算复核对上；
+3. 条目 `numbers` 为空时只按 `rule + id` 复核，适用于不携带数值的 WARN（如 `history_too_long`），不要用它批量放行数值类 WARN；
+4. `--strict` 下，未复核 WARN 数量必须为 0 才返回 `0`；默认模式仍只看 ERROR。
+
+维护纪律：
+
+- 只把**逐条人工确认过**的 WARN 写入白名单，`reason` 必须写清“为什么不是泄漏/为什么可接受”；
+- 题面或答案改动后重跑校验；若 WARN 数值集合变化，旧条目不再匹配，strict 会失败，需重新复核；
+- 不要用白名单掩盖真正的答案泄漏（如问题直接抄了答案价格/比例）；数值类 WARN 至少逐条核对一次语义。
+- 当前 30 条全部是 `answer_number_in_question`，覆盖 `path-a/` 的 98 题；逐条理由见文件本身。
 
 ## 8. 与后续任务的关系
 
 - 任务 4（路径 A 人工精标）、任务 5（路径 B LLM 合成）产出的 JSONL，入库前都必须通过本工具；
-- 任务 6 的六性质复核、双 LLM 一致性与人工仲裁，是本工具之后的语义层质量关卡；
+- 任务 6 的六性质复核、双 LLM 一致性与人工仲裁，是本工具之后的语义层质量关卡；复核结论若涉及 WARN，应同步更新 `reviewed-warnings.json`；
 - 任务 7 分集后，`dev.jsonl` / `test.jsonl` / `regression.jsonl` 应再次全量跑一遍校验（跨文件 id 唯一 + 同一 `source_corpus_id`）；
 - 本工具不放入 `__tests__`、不接入现有 jest/CI，由执行者手动运行。

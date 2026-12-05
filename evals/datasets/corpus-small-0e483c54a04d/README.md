@@ -12,7 +12,8 @@ evals/datasets/corpus-small-0e483c54a04d/
 ├── README.md                  # 本文件：灌库记录、指纹口径、变更纪律、偏差记录
 ├── chunks.jsonl               # 842 行 chunk 台账（真实 LanceDB chunk）
 ├── corpus-fingerprint.json    # 语料指纹（文件集合哈希 + 切分参数 + embedding + chunk_count）
-└── ingest-report.json         # 逐篇耗时/chunk 数、领域与格式汇总、向量库大小
+├── ingest-report.json         # 逐篇耗时/chunk 数、领域与格式汇总、向量库大小
+└── path-a/                    # 任务 4：路径 A 人工精标（种子集 + T6/T7/T8/T9，共 98 题）
 ```
 
 - 台账字段：`chunk_id`（LanceDB vectorId）、`doc_id`（workspace_documents.docId）、`doc_path`、`corpus_doc_id`（d1-01…）、`source_file`、`domain`、`sub_domain`、`format`、`doc_title`、`chunk_index`（文档内顺序）、`char_count`、`chunk_token_count_estimate`（按该 chunk 文本用 cl100k_base 重算）、`source_doc_token_count_estimate`（整篇文档级参考值，来自 collector，勿当 chunk 级使用）、`text`（含 `<document_metadata>` 头的完整 chunk 文本）。

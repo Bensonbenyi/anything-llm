@@ -133,6 +133,7 @@
 | `key_facts` | string[] | ✅ | 拆解后的关键事实列表（用于事实覆盖率判定）；T7 允许空数组 |
 | `gold_doc_ids` | string[] | ✅ | 支撑答案的文档标识（使用 chunk 台账的 `corpus_doc_id`）；T7 为空数组 |
 | `gold_chunk_ids` | string[] | ✅（T1–T6/T8/T9 必填；T7 为空） | 支撑答案的具体 chunk id（用于检索指标 Recall@k / nDCG）；默认 1–3 个，多跳/摘要可多标 |
+| `distractor_chunk_ids` | string[] | 条件（T8 必填） | T8 的近义/错误干扰 chunk 标识；必须存在于 chunk 台账，且不得与 `gold_chunk_ids` 重叠；非 T8 不得填写 |
 | `answerable` | boolean | ✅ | 是否可回答（T7 必须为 false，其余为 true） |
 | `format` | enum(pdf,docx,xlsx,md) | ✅ | 源文档格式，用于按格式切片分析 |
 | `chat_mode` | enum(chat,query) | ✅ | 该题应在哪种模式评测 |
@@ -154,7 +155,7 @@
 
 > **gold_chunk_ids 的重要性**：第 4 章的检索指标（Recall@k、nDCG@k、MRR）都依赖"标准相关 chunk 集合"。没有 gold chunk，只能评生成质量、无法评检索质量、也就无法做检索侧的版本对比。因此凡 T1–T6、T8、T9 题都应标注 gold chunk；T7 无 gold chunk（本身就是不可回答）。
 >
-> **条件字段口径（2026-12-05 任务 3 固化）**：T7 额外必填 `negative_type` 与 `unanswerable_reason`，且 `gold_doc_ids` / `gold_chunk_ids` 必须为空数组；T6 必须提供 `history`；T9 必须 `version_sensitive=true`。以上约束由 `evals/schema/validate_questions.py` 机器校验，字段定义与 `evals/schema/README.md` 保持一致。
+> **条件字段口径（2026-12-05 任务 3 固化，任务 4 增补）**：T7 额外必填 `negative_type` 与 `unanswerable_reason`，且 `gold_doc_ids` / `gold_chunk_ids` 必须为空数组；T6 必须提供 `history`（2–3 轮）；T9 必须 `version_sensitive=true`；T8 必须提供 `distractor_chunk_ids`（至少 1 个，且不得与 `gold_chunk_ids` 重叠）。以上约束由 `evals/schema/validate_questions.py` 机器校验，字段定义与 `evals/schema/README.md` 保持一致。
 
 ### 3.5 题集生成的三条路径
 

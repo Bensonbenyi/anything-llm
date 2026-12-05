@@ -197,7 +197,7 @@
 
 ### 任务 3：题集 Schema 与校验工具链
 
-- [x] 状态：已完成（2026-12-05）。产出 `evals/schema/`：`README.md`（字段规范 + T1–T9 条件约束矩阵 + 完整规则清单）、`validate_questions.py`（独立 CLI，纯 Python 标准库；schema/gold 存在性/答案泄漏 n-gram/T7/T6/T9 校验）、`samples/valid-all-types.jsonl`（T1–T9 各 1 条真实 chunk 合法样例）与 `samples/invalid/` 11 个非法反例；`--self-test` 全部 PASS（合法样例 9 题 0 error 0 warning，11 个反例全部命中预期规则）。docs 3.4 已同步补 `negative_type` / `unanswerable_reason` 并校正 `gold_chunk_ids`、`version_sensitive` 必填口径；校验工具不放入 `__tests__`、不接入现有 CI。
+- [x] 状态：已完成（2026-12-05）。产出 `evals/schema/`：`README.md`（字段规范 + T1–T9 条件约束矩阵 + 完整规则清单）、`validate_questions.py`（独立 CLI，纯 Python 标准库；schema/gold 存在性/答案泄漏 n-gram/T7/T6/T9/T8 distractor 校验）、`samples/valid-all-types.jsonl`（T1–T9 各 1 条真实 chunk 合法样例）与 `samples/invalid/` 15 个非法反例；`--self-test` 全部 PASS（合法样例 9 题 0 error 0 warning，15 个反例全部命中预期规则）。docs 3.4 已同步补 `negative_type` / `unanswerable_reason` / `distractor_chunk_ids` 并校正 `gold_chunk_ids`、`version_sensitive` 必填口径；校验工具不放入 `__tests__`、不接入现有 CI。任务 4 增补 T8 `distractor_chunk_ids`（字段、4 个反例、T8 样例与 13 题数据）与已复核 WARN 白名单 `reviewed-warnings.json`（30 条 `answer_number_in_question` 逐条复核，`--strict` 可通过），schema README 与 docs 3.4 已同步。
 - 目标：固化 JSONL Schema 与自动校验能力，让"缺 gold / 泄漏 / 假负样本 / 缺 history"在入库前就能被拦截。
 - 输入/依据：第 3.4 节（JSONL Schema）、第 3.5 节（路径 B 泄漏检测）、第 3.6/3.7 节（T7/T6 约束）。
 - 产出：
@@ -212,7 +212,7 @@
 
 ### 任务 4：路径 A 人工精标（T6/T7/T8/T9 + 种子集）
 
-- [ ] 状态：待开始（依赖任务 3）
+- [x] 状态：已完成（2026-12-05）。产出 `evals/datasets/corpus-small-0e483c54a04d/path-a/` 共 98 题：种子集 40（8 领域 × T1–T5 各 1，作为任务 5 合成样板）+ T6 13 + T7 24 + T8 13 + T9 8；全部通过 `validate_questions.py`（6 文件 98 题 0 ERROR，30 条 WARN 均为题面条件或版本号，已逐条复核并写入 `reviewed-warnings.json`；`--strict` 通过）。T7 每领域绝对/近似/时效各 1，且逐条确认语料无答案；T8 每题均标注真实 `distractor_chunk_ids`（存在且与 gold 不重叠），干扰设计说明见 path-a/README；T9 均 `version_sensitive=true`；T6 为 2–3 轮 history（7 题 2 轮、6 题 3 轮）且末轮依赖指代；非 T7 题 gold 均落在任务 2 的真实 chunk 台账。判定口径示例、T7 分布、T8 设计说明与六性质自查见 `path-a/README.md`。任务 5 可直接消费种子集与任务 1.5 候选池；`created_by/reviewed_by` 为单人流程占位，双 LLM 一致性与仲裁留任务 6。
 - 目标：完成判定难度最高的四类题与种子集的人工精标，确立判定口径的可控样例。
 - 输入/依据：第 3.3 节（题型定义与配比）、第 3.6 节（负样本）、第 3.7 节（多轮回填）、任务 1.5 的难例候选池。
 - 产出：
