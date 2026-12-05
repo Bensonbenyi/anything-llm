@@ -16,7 +16,7 @@
 
 #### Phase 1：数据集 v1
 - **目标**：产出一套可用的评测题集。
-- **任务**：定 8 领域多格式虚构语料（corpus-small 起步）；按第 3 章 Schema 造 PoC 160 题（8 领域 × 20，含 T1–T9）；由两个独立 LLM 交叉复核核心题 + 人工仲裁；按领域×子领域×题型分层划分 dev/test/regression。
+- **任务**：定 8 领域多格式虚构语料（corpus-small 起步）；按第 3 章 Schema 造 PoC 168 题（8 领域 × 21，T7 每领域 3 题，含 T1–T9）；由两个独立 LLM 交叉复核核心题 + 人工仲裁；按领域×子领域×题型分层划分 dev/test/regression（88/56/24）。
 - **交付物**：`evals/datasets/<corpus_id>/*.jsonl` + 语料指纹清单 + 标注规范。
 - **DoD**：每领域 T1–T9 各 ≥ 1 且三难度齐全；整体每类 ≥ 10（T9 ≥ 8）；T1–T6/T8/T9 标了 gold_chunk；T7 标了不可回答原因；双 LLM 交叉标注抽样 κ ≥ 0.6（如实记为 LLM–LLM agreement）且争议题有人工仲裁记录。
 
