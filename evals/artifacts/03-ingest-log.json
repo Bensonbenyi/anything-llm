@@ -1,0 +1,2019 @@
+{
+  "meta": {
+    "workspace": "rag-eval-corpus-small",
+    "workspace_id": 5,
+    "ingest_method": "POST /api/v1/document/upload (addToWorkspaces)",
+    "started_at": "2026-12-05T04:51:45.909Z",
+    "base_url": "http://localhost:3001"
+  },
+  "docs": [
+    {
+      "id": "d1-01",
+      "domain": "D1",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "pdf",
+      "title": "岚风 X7 变频空调使用说明书（v2.1）",
+      "file": "files/D1/d1-01.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1256,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d1-01.pdf-ed393e85-31e2-44ab-b33b-0958fa6136e9.json",
+          "title": "d1-01.pdf",
+          "wordCount": 169,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:47.208Z"
+    },
+    {
+      "id": "d1-02",
+      "domain": "D1",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "pdf",
+      "title": "岚风 X7 空调安装指南",
+      "file": "files/D1/d1-02.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1225,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d1-02.pdf-df873ad9-a501-437f-a685-b0cd9833ed18.json",
+          "title": "d1-02.pdf",
+          "wordCount": 124,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:52.885Z"
+    },
+    {
+      "id": "d1-03",
+      "domain": "D1",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "docx",
+      "title": "岚风家电保修与延保服务条款",
+      "file": "files/D1/d1-03.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 983,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d1-03.docx-ed4d81f0-c709-4f8a-adf0-d0d694a26459.json",
+          "title": "d1-03.docx",
+          "wordCount": 112,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:53.873Z"
+    },
+    {
+      "id": "d1-04",
+      "domain": "D1",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "pdf",
+      "title": "岚风 X7 固件 v2.1 升级说明",
+      "file": "files/D1/d1-04.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1058,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d1-04.pdf-46b0ef54-4d68-409d-8037-4aad553bf240.json",
+          "title": "d1-04.pdf",
+          "wordCount": 160,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:54.931Z"
+    },
+    {
+      "id": "d1-05",
+      "domain": "D1",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "pdf",
+      "title": "岚风 X7 变频空调使用说明书（v2.0，旧版）",
+      "file": "files/D1/d1-05.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 974,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d1-05.pdf-d824cbdf-a13b-424d-b625-01be3cd25b82.json",
+          "title": "d1-05.pdf",
+          "wordCount": 216,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:55.906Z"
+    },
+    {
+      "id": "d1-06",
+      "domain": "D1",
+      "sub_domain": "D1.2 小电器说明书",
+      "format": "docx",
+      "title": "沐川 C3 破壁机使用说明书",
+      "file": "files/D1/d1-06.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 873,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d1-06.docx-81055937-91f3-409f-8e61-0ee151ec970e.json",
+          "title": "d1-06.docx",
+          "wordCount": 159,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:56.781Z"
+    },
+    {
+      "id": "d1-07",
+      "domain": "D1",
+      "sub_domain": "D1.2 小电器说明书",
+      "format": "xlsx",
+      "title": "沐川 C3 配件与参数对照表",
+      "file": "files/D1/d1-07.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 978,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "d1-07.xlsx-5782/sheet--1d50a12b-fa46-4339-b112-0d39fff035d3.json",
+          "title": "d1-07.xlsx - Sheet:整机参数",
+          "wordCount": 50,
+          "chunk_count": 2
+        },
+        {
+          "location": "d1-07.xlsx-5782/sheet--6714e8b5-da53-412f-9c2d-fe9edd73a8db.json",
+          "title": "d1-07.xlsx - Sheet:配件清单",
+          "wordCount": 45,
+          "chunk_count": 1
+        },
+        {
+          "location": "d1-07.xlsx-5782/sheet--d8046558-6c0c-4cd6-802e-6e00e7f637d9.json",
+          "title": "d1-07.xlsx - Sheet:程序参数",
+          "wordCount": 88,
+          "chunk_count": 1
+        },
+        {
+          "location": "d1-07.xlsx-5782/sheet--a335aa43-e33a-4e5a-b1c3-e252d43a5ff9.json",
+          "title": "d1-07.xlsx - Sheet:选型与使用说明",
+          "wordCount": 105,
+          "chunk_count": 4
+        },
+        {
+          "location": "d1-07.xlsx-5782/sheet--b01ff774-f398-41d4-bbae-bf1c313f01c4.json",
+          "title": "d1-07.xlsx - Sheet:维护与保修摘要",
+          "wordCount": 39,
+          "chunk_count": 1
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:57.761Z"
+    },
+    {
+      "id": "d1-08",
+      "domain": "D1",
+      "sub_domain": "D1.2 小电器说明书",
+      "format": "md",
+      "title": "沐川小家电快速入门 FAQ",
+      "file": "files/D1/d1-08.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1019,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d1-08.md-1aa518b4-4960-460c-9ba8-0ee5ddb8e531.json",
+          "title": "d1-08.md",
+          "wordCount": 100,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:58.782Z"
+    },
+    {
+      "id": "d1-09",
+      "domain": "D1",
+      "sub_domain": "D1.2 小电器说明书",
+      "format": "md",
+      "title": "沐川 C3 故障排查手册",
+      "file": "files/D1/d1-09.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1104,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d1-09.md-b1a7e9a2-a010-43ec-8584-9c689636eeac.json",
+          "title": "d1-09.md",
+          "wordCount": 187,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:51:59.886Z"
+    },
+    {
+      "id": "d1-10",
+      "domain": "D1",
+      "sub_domain": "D1.2 小电器说明书",
+      "format": "docx",
+      "title": "沐川 D5 空气净化器使用说明书",
+      "file": "files/D1/d1-10.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 884,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d1-10.docx-0f2f6882-6873-40f3-9219-f4d6f82fcbce.json",
+          "title": "d1-10.docx",
+          "wordCount": 152,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:00.772Z"
+    },
+    {
+      "id": "d2-01",
+      "domain": "D2",
+      "sub_domain": "D2.1 劳动合同",
+      "format": "docx",
+      "title": "云杉科技劳动合同（2024 版）",
+      "file": "files/D2/d2-01.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 795,
+      "chunk_count": 8,
+      "documents": [
+        {
+          "location": "custom-documents/d2-01.docx-c7ea7a7b-60b5-4215-bcc2-9c5e51a9a1bf.json",
+          "title": "d2-01.docx",
+          "wordCount": 56,
+          "chunk_count": 8
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:01.568Z"
+    },
+    {
+      "id": "d2-02",
+      "domain": "D2",
+      "sub_domain": "D2.1 劳动合同",
+      "format": "docx",
+      "title": "云杉科技劳动合同（2025 修订版）",
+      "file": "files/D2/d2-02.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 874,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d2-02.docx-24f783ab-b562-4b92-9d77-0c22457c4ca4.json",
+          "title": "d2-02.docx",
+          "wordCount": 100,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:02.443Z"
+    },
+    {
+      "id": "d2-03",
+      "domain": "D2",
+      "sub_domain": "D2.1 劳动合同",
+      "format": "pdf",
+      "title": "员工保密与竞业限制协议",
+      "file": "files/D2/d2-03.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 974,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d2-03.pdf-0dd72c9d-c45c-49ab-890f-79667238345c.json",
+          "title": "d2-03.pdf",
+          "wordCount": 34,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:03.419Z"
+    },
+    {
+      "id": "d2-04",
+      "domain": "D2",
+      "sub_domain": "D2.1 劳动合同",
+      "format": "docx",
+      "title": "云杉科技员工手册（2025 版）",
+      "file": "files/D2/d2-04.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 853,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d2-04.docx-8ec5abb7-50cb-4bb0-9988-6c4ef311a5a0.json",
+          "title": "d2-04.docx",
+          "wordCount": 52,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:04.273Z"
+    },
+    {
+      "id": "d2-05",
+      "domain": "D2",
+      "sub_domain": "D2.2 采购合同",
+      "format": "pdf",
+      "title": "青禾食品原料采购合同",
+      "file": "files/D2/d2-05.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 916,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d2-05.pdf-68b3bfc6-02dc-48a1-ae13-6e4e59b1031f.json",
+          "title": "d2-05.pdf",
+          "wordCount": 71,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:05.190Z"
+    },
+    {
+      "id": "d2-06",
+      "domain": "D2",
+      "sub_domain": "D2.2 采购合同",
+      "format": "docx",
+      "title": "青禾食品供应商质量保证协议",
+      "file": "files/D2/d2-06.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 828,
+      "chunk_count": 8,
+      "documents": [
+        {
+          "location": "custom-documents/d2-06.docx-d682df67-935e-43e4-abb2-a4d88bab5c1f.json",
+          "title": "d2-06.docx",
+          "wordCount": 45,
+          "chunk_count": 8
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:06.020Z"
+    },
+    {
+      "id": "d2-07",
+      "domain": "D2",
+      "sub_domain": "D2.2 采购合同",
+      "format": "pdf",
+      "title": "青禾食品年度采购框架协议",
+      "file": "files/D2/d2-07.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1094,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d2-07.pdf-f937de8a-2eaa-4384-b006-2848eafee3b7.json",
+          "title": "d2-07.pdf",
+          "wordCount": 99,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:07.115Z"
+    },
+    {
+      "id": "d2-08",
+      "domain": "D2",
+      "sub_domain": "D2.3 服务条款",
+      "format": "md",
+      "title": "云枢云服务订阅服务条款",
+      "file": "files/D2/d2-08.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1048,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d2-08.md-9f7e84c0-0469-446b-9053-1d97042e7031.json",
+          "title": "d2-08.md",
+          "wordCount": 81,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:08.164Z"
+    },
+    {
+      "id": "d2-09",
+      "domain": "D2",
+      "sub_domain": "D2.3 服务条款",
+      "format": "pdf",
+      "title": "云枢云服务 SLA 与赔偿条款",
+      "file": "files/D2/d2-09.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1351,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d2-09.pdf-c813cb93-f955-452f-944d-c2bdaabce30d.json",
+          "title": "d2-09.pdf",
+          "wordCount": 168,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:09.516Z"
+    },
+    {
+      "id": "d2-10",
+      "domain": "D2",
+      "sub_domain": "D2.3 服务条款",
+      "format": "docx",
+      "title": "云枢数据处理附录（DPA）",
+      "file": "files/D2/d2-10.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 826,
+      "chunk_count": 8,
+      "documents": [
+        {
+          "location": "custom-documents/d2-10.docx-76c2074c-4f87-4dc1-a008-ef3ca1d1aaae.json",
+          "title": "d2-10.docx",
+          "wordCount": 51,
+          "chunk_count": 8
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:10.344Z"
+    },
+    {
+      "id": "d3-01",
+      "domain": "D3",
+      "sub_domain": "D3.1 药品/器械说明",
+      "format": "pdf",
+      "title": "云舒汀片说明书",
+      "file": "files/D3/d3-01.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 948,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d3-01.pdf-28bac54c-9d72-49ef-b3bd-35a7d9a8f67a.json",
+          "title": "d3-01.pdf",
+          "wordCount": 135,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:11.294Z"
+    },
+    {
+      "id": "d3-02",
+      "domain": "D3",
+      "sub_domain": "D3.1 药品/器械说明",
+      "format": "docx",
+      "title": "云舒汀片儿童用量与禁忌补充说明",
+      "file": "files/D3/d3-02.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 845,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d3-02.docx-9c54665a-b951-4c86-993e-d83e8457f083.json",
+          "title": "d3-02.docx",
+          "wordCount": 136,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:12.140Z"
+    },
+    {
+      "id": "d3-03",
+      "domain": "D3",
+      "sub_domain": "D3.1 药品/器械说明",
+      "format": "pdf",
+      "title": "澜测 G5 血糖仪使用说明",
+      "file": "files/D3/d3-03.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1030,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d3-03.pdf-9781be6a-f6ad-4a45-a68d-806fdee238aa.json",
+          "title": "d3-03.pdf",
+          "wordCount": 121,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:13.172Z"
+    },
+    {
+      "id": "d3-04",
+      "domain": "D3",
+      "sub_domain": "D3.1 药品/器械说明",
+      "format": "md",
+      "title": "家用医疗器械快速入门 FAQ",
+      "file": "files/D3/d3-04.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 960,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d3-04.md-0b386911-f168-4458-88a5-564e6d0c805b.json",
+          "title": "d3-04.md",
+          "wordCount": 110,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:14.132Z"
+    },
+    {
+      "id": "d3-05",
+      "domain": "D3",
+      "sub_domain": "D3.2 健康科普",
+      "format": "docx",
+      "title": "高血压日常管理科普",
+      "file": "files/D3/d3-05.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 929,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d3-05.docx-c3598062-0b63-4ce4-837f-182da392e381.json",
+          "title": "d3-05.docx",
+          "wordCount": 115,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:15.062Z"
+    },
+    {
+      "id": "d3-06",
+      "domain": "D3",
+      "sub_domain": "D3.2 健康科普",
+      "format": "docx",
+      "title": "高血压用药误区科普",
+      "file": "files/D3/d3-06.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 836,
+      "chunk_count": 8,
+      "documents": [
+        {
+          "location": "custom-documents/d3-06.docx-d9ca15fe-1124-432d-8697-32c070b9afc7.json",
+          "title": "d3-06.docx",
+          "wordCount": 27,
+          "chunk_count": 8
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:15.900Z"
+    },
+    {
+      "id": "d3-07",
+      "domain": "D3",
+      "sub_domain": "D3.3 诊疗流程",
+      "format": "pdf",
+      "title": "门诊预约与就诊流程（2024 版）",
+      "file": "files/D3/d3-07.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1169,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d3-07.pdf-c86e2c87-042a-496f-b716-56263a3a1e19.json",
+          "title": "d3-07.pdf",
+          "wordCount": 135,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:17.072Z"
+    },
+    {
+      "id": "d3-08",
+      "domain": "D3",
+      "sub_domain": "D3.3 诊疗流程",
+      "format": "pdf",
+      "title": "门诊预约与就诊流程（2025 修订版）",
+      "file": "files/D3/d3-08.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 957,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d3-08.pdf-b6fdb1b7-e76f-4036-b7a3-057bb0b13283.json",
+          "title": "d3-08.pdf",
+          "wordCount": 203,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:18.031Z"
+    },
+    {
+      "id": "d3-09",
+      "domain": "D3",
+      "sub_domain": "D3.3 诊疗流程",
+      "format": "xlsx",
+      "title": "检验项目价格与参考区间表",
+      "file": "files/D3/d3-09.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1024,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "d3-09.xlsx-a63d/sheet--ae79555d-cad5-4675-aa66-baaa358c97c4.json",
+          "title": "d3-09.xlsx - Sheet:常规检验",
+          "wordCount": 89,
+          "chunk_count": 3
+        },
+        {
+          "location": "d3-09.xlsx-a63d/sheet--8f05e47c-850e-4880-a47a-5382cbda7efb.json",
+          "title": "d3-09.xlsx - Sheet:特殊检验",
+          "wordCount": 57,
+          "chunk_count": 2
+        },
+        {
+          "location": "d3-09.xlsx-a63d/sheet--0b574919-b911-4814-acd0-068319a4bc2f.json",
+          "title": "d3-09.xlsx - Sheet:医保与缴费",
+          "wordCount": 34,
+          "chunk_count": 3
+        },
+        {
+          "location": "d3-09.xlsx-a63d/sheet--dd7dcb47-f8de-4ba2-87bc-9d739895b45a.json",
+          "title": "d3-09.xlsx - Sheet:检验须知",
+          "wordCount": 38,
+          "chunk_count": 3
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:19.056Z"
+    },
+    {
+      "id": "d3-10",
+      "domain": "D3",
+      "sub_domain": "D3.3 诊疗流程",
+      "format": "md",
+      "title": "住院办理与出院结算流程",
+      "file": "files/D3/d3-10.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 926,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d3-10.md-060cc0c0-2606-4c15-a76f-53cec032e880.json",
+          "title": "d3-10.md",
+          "wordCount": 97,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:19.983Z"
+    },
+    {
+      "id": "d4-01",
+      "domain": "D4",
+      "sub_domain": "D4.1 实验论文",
+      "format": "pdf",
+      "title": "低资源场景下的轻量语义检索方法：LiteRet",
+      "file": "files/D4/d4-01.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1246,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d4-01.pdf-1b293e39-79cd-492f-b878-0ac96bda09ba.json",
+          "title": "d4-01.pdf",
+          "wordCount": 239,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:21.231Z"
+    },
+    {
+      "id": "d4-02",
+      "domain": "D4",
+      "sub_domain": "D4.1 实验论文",
+      "format": "pdf",
+      "title": "LiteRet 消融实验与附录",
+      "file": "files/D4/d4-02.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1024,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d4-02.pdf-48bb6771-b32d-45d2-9faa-91e521c9e2e3.json",
+          "title": "d4-02.pdf",
+          "wordCount": 262,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:22.257Z"
+    },
+    {
+      "id": "d4-03",
+      "domain": "D4",
+      "sub_domain": "D4.1 实验论文",
+      "format": "pdf",
+      "title": "LiteRet 中文问答评测：跨域、低资源与鲁棒性",
+      "file": "files/D4/d4-03.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1315,
+      "chunk_count": 14,
+      "documents": [
+        {
+          "location": "custom-documents/d4-03.pdf-1a4db76b-6d8b-4cc6-afa2-202d47d5efe2.json",
+          "title": "d4-03.pdf",
+          "wordCount": 292,
+          "chunk_count": 14
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:23.573Z"
+    },
+    {
+      "id": "d4-04",
+      "domain": "D4",
+      "sub_domain": "D4.1 实验论文",
+      "format": "docx",
+      "title": "语义检索相关工作与对比方法",
+      "file": "files/D4/d4-04.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1025,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d4-04.docx-f8f06bd8-86ca-447a-b54c-316b1fb18f95.json",
+          "title": "d4-04.docx",
+          "wordCount": 114,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:24.600Z"
+    },
+    {
+      "id": "d4-05",
+      "domain": "D4",
+      "sub_domain": "D4.2 综述",
+      "format": "pdf",
+      "title": "检索增强生成研究综述（2024 版）",
+      "file": "files/D4/d4-05.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 996,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d4-05.pdf-712c543a-74d5-429e-86b3-11d44e3e6cfa.json",
+          "title": "d4-05.pdf",
+          "wordCount": 88,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:25.597Z"
+    },
+    {
+      "id": "d4-06",
+      "domain": "D4",
+      "sub_domain": "D4.2 综述",
+      "format": "pdf",
+      "title": "检索增强生成研究综述（2025 修订版）",
+      "file": "files/D4/d4-06.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1100,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d4-06.pdf-102b4850-0e4d-46ae-be54-b8f276763804.json",
+          "title": "d4-06.pdf",
+          "wordCount": 156,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:26.699Z"
+    },
+    {
+      "id": "d4-07",
+      "domain": "D4",
+      "sub_domain": "D4.2 综述",
+      "format": "md",
+      "title": "向量检索技术综述：索引、度量与评估口径",
+      "file": "files/D4/d4-07.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1177,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d4-07.md-117710b7-d723-4439-942f-e3d09363e7d3.json",
+          "title": "d4-07.md",
+          "wordCount": 195,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:27.877Z"
+    },
+    {
+      "id": "d4-08",
+      "domain": "D4",
+      "sub_domain": "D4.3 数据集说明",
+      "format": "docx",
+      "title": "中文多领域问答数据集 CMDQA-3k 说明",
+      "file": "files/D4/d4-08.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1308,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d4-08.docx-915519e7-65ed-46c3-b3cd-025d8c0f5d3a.json",
+          "title": "d4-08.docx",
+          "wordCount": 143,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:29.188Z"
+    },
+    {
+      "id": "d4-09",
+      "domain": "D4",
+      "sub_domain": "D4.3 数据集说明",
+      "format": "docx",
+      "title": "CMDQA-3k 标注规范与统计表",
+      "file": "files/D4/d4-09.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1301,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d4-09.docx-a568dcdd-8705-420c-9330-b51c81fe311d.json",
+          "title": "d4-09.docx",
+          "wordCount": 117,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:30.491Z"
+    },
+    {
+      "id": "d4-10",
+      "domain": "D4",
+      "sub_domain": "D4.3 数据集说明",
+      "format": "pdf",
+      "title": "CMDQA-3k 基线与划分说明",
+      "file": "files/D4/d4-10.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1346,
+      "chunk_count": 13,
+      "documents": [
+        {
+          "location": "custom-documents/d4-10.pdf-5afd7a63-34df-413a-b086-e9c73b11e0d7.json",
+          "title": "d4-10.pdf",
+          "wordCount": 172,
+          "chunk_count": 13
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:31.839Z"
+    },
+    {
+      "id": "d5-01",
+      "domain": "D5",
+      "sub_domain": "D5.1 短篇",
+      "format": "md",
+      "title": "雾港来信",
+      "file": "files/D5/d5-01.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1036,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d5-01.md-923a5d90-30b1-4afe-bcc0-0098c8158255.json",
+          "title": "d5-01.md",
+          "wordCount": 19,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:32.876Z"
+    },
+    {
+      "id": "d5-02",
+      "domain": "D5",
+      "sub_domain": "D5.1 短篇",
+      "format": "md",
+      "title": "第七码头",
+      "file": "files/D5/d5-02.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1167,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d5-02.md-4ba2f53d-3226-4d4f-8306-1bb45357f6c9.json",
+          "title": "d5-02.md",
+          "wordCount": 19,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:34.044Z"
+    },
+    {
+      "id": "d5-03",
+      "domain": "D5",
+      "sub_domain": "D5.1 短篇",
+      "format": "pdf",
+      "title": "灯塔守夜人",
+      "file": "files/D5/d5-03.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1164,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d5-03.pdf-38d80c89-443d-434e-ae8a-7e7b390a8d3b.json",
+          "title": "d5-03.pdf",
+          "wordCount": 5,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:35.211Z"
+    },
+    {
+      "id": "d5-04",
+      "domain": "D5",
+      "sub_domain": "D5.1 短篇",
+      "format": "pdf",
+      "title": "回声旅馆",
+      "file": "files/D5/d5-04.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1070,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d5-04.pdf-e18bacda-a91f-4b18-8393-3b2dbd7cf9a5.json",
+          "title": "d5-04.pdf",
+          "wordCount": 24,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:36.283Z"
+    },
+    {
+      "id": "d5-05",
+      "domain": "D5",
+      "sub_domain": "D5.1 短篇",
+      "format": "docx",
+      "title": "《雾港纪事》序言与作者手记",
+      "file": "files/D5/d5-05.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1035,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d5-05.docx-dc7d2af2-4146-4d58-8303-05ce4cadbf70.json",
+          "title": "d5-05.docx",
+          "wordCount": 29,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:37.320Z"
+    },
+    {
+      "id": "d5-06",
+      "domain": "D5",
+      "sub_domain": "D5.2 章节体连载",
+      "format": "md",
+      "title": "北纬三十度（第一章·初版）",
+      "file": "files/D5/d5-06.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1066,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d5-06.md-69b894e6-da61-4096-8e4e-3d6e103360a3.json",
+          "title": "d5-06.md",
+          "wordCount": 42,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:38.388Z"
+    },
+    {
+      "id": "d5-07",
+      "domain": "D5",
+      "sub_domain": "D5.2 章节体连载",
+      "format": "md",
+      "title": "北纬三十度（第二章·沙洲）",
+      "file": "files/D5/d5-07.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1044,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d5-07.md-bf11056b-ca75-48e4-8902-7639d9a002cb.json",
+          "title": "d5-07.md",
+          "wordCount": 35,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:39.433Z"
+    },
+    {
+      "id": "d5-08",
+      "domain": "D5",
+      "sub_domain": "D5.2 章节体连载",
+      "format": "pdf",
+      "title": "北纬三十度（第三章·回航）",
+      "file": "files/D5/d5-08.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1147,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d5-08.pdf-9826473f-e002-45db-88ff-a33ed01a291c.json",
+          "title": "d5-08.pdf",
+          "wordCount": 28,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:40.582Z"
+    },
+    {
+      "id": "d5-09",
+      "domain": "D5",
+      "sub_domain": "D5.2 章节体连载",
+      "format": "pdf",
+      "title": "北纬三十度（人物关系与年表）",
+      "file": "files/D5/d5-09.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1220,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d5-09.pdf-b3e4fd22-147f-439b-803e-0b701c4809c7.json",
+          "title": "d5-09.pdf",
+          "wordCount": 154,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:41.804Z"
+    },
+    {
+      "id": "d5-10",
+      "domain": "D5",
+      "sub_domain": "D5.2 章节体连载",
+      "format": "md",
+      "title": "北纬三十度（第一章·修订版）",
+      "file": "files/D5/d5-10.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 862,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d5-10.md-606f90f1-f4bf-4548-9e61-2d1b31847c27.json",
+          "title": "d5-10.md",
+          "wordCount": 129,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:42.667Z"
+    },
+    {
+      "id": "d6-01",
+      "domain": "D6",
+      "sub_domain": "D6.1 API 参考",
+      "format": "md",
+      "title": "StarBridge API v1 — User Service Reference",
+      "file": "files/D6/d6-01.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 625,
+      "chunk_count": 16,
+      "documents": [
+        {
+          "location": "custom-documents/d6-01.md-e3bd15cc-37e9-418c-a02b-1166e03749cb.json",
+          "title": "d6-01.md",
+          "wordCount": 842,
+          "chunk_count": 16
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:43.292Z"
+    },
+    {
+      "id": "d6-02",
+      "domain": "D6",
+      "sub_domain": "D6.1 API 参考",
+      "format": "md",
+      "title": "StarBridge API v2 — User Service Reference",
+      "file": "files/D6/d6-02.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 721,
+      "chunk_count": 16,
+      "documents": [
+        {
+          "location": "custom-documents/d6-02.md-b692f825-87a6-4664-b9ac-41c6309737a4.json",
+          "title": "d6-02.md",
+          "wordCount": 870,
+          "chunk_count": 16
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:44.015Z"
+    },
+    {
+      "id": "d6-03",
+      "domain": "D6",
+      "sub_domain": "D6.1 API 参考",
+      "format": "md",
+      "title": "StarBridge API — Error Codes and Retry Guidelines",
+      "file": "files/D6/d6-03.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 549,
+      "chunk_count": 14,
+      "documents": [
+        {
+          "location": "custom-documents/d6-03.md-be1b4be1-1154-4dd6-a8ab-ab3ef7dfb65e.json",
+          "title": "d6-03.md",
+          "wordCount": 784,
+          "chunk_count": 14
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:44.565Z"
+    },
+    {
+      "id": "d6-04",
+      "domain": "D6",
+      "sub_domain": "D6.1 API 参考",
+      "format": "pdf",
+      "title": "StarBridge API — Authentication and Signature Examples",
+      "file": "files/D6/d6-04.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 445,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d6-04.pdf-e33a6d5f-e200-4e19-b005-88e96ffbb42b.json",
+          "title": "d6-04.pdf",
+          "wordCount": 588,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:45.012Z"
+    },
+    {
+      "id": "d6-05",
+      "domain": "D6",
+      "sub_domain": "D6.2 部署运维",
+      "format": "pdf",
+      "title": "StarBridge Private Deployment Guide",
+      "file": "files/D6/d6-05.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 672,
+      "chunk_count": 16,
+      "documents": [
+        {
+          "location": "custom-documents/d6-05.pdf-25b828c8-6c16-4fff-b374-47455d201788.json",
+          "title": "d6-05.pdf",
+          "wordCount": 819,
+          "chunk_count": 16
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:45.685Z"
+    },
+    {
+      "id": "d6-06",
+      "domain": "D6",
+      "sub_domain": "D6.2 部署运维",
+      "format": "xlsx",
+      "title": "StarBridge Kubernetes Resource Quota",
+      "file": "files/D6/d6-06.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 563,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "d6-06.xlsx-9110/sheet-Workload-Resources-6ff1c7e0-ed3e-4e3f-ac59-765a1cb3ee7d.json",
+          "title": "d6-06.xlsx - Sheet:Workload Resources",
+          "wordCount": 32,
+          "chunk_count": 2
+        },
+        {
+          "location": "d6-06.xlsx-9110/sheet-Ports-and-Storage-b99689f5-8cf5-4311-9806-e49cbeb866c7.json",
+          "title": "d6-06.xlsx - Sheet:Ports and Storage",
+          "wordCount": 62,
+          "chunk_count": 3
+        },
+        {
+          "location": "d6-06.xlsx-9110/sheet-Scaling-and-Limits-4cc58d91-67cc-484e-843e-89854ba918fc.json",
+          "title": "d6-06.xlsx - Sheet:Scaling and Limits",
+          "wordCount": 102,
+          "chunk_count": 3
+        },
+        {
+          "location": "d6-06.xlsx-9110/sheet-Notes-49e89231-5fb1-48cb-9508-58366c3a21ed.json",
+          "title": "d6-06.xlsx - Sheet:Notes",
+          "wordCount": 172,
+          "chunk_count": 4
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:46.249Z"
+    },
+    {
+      "id": "d6-07",
+      "domain": "D6",
+      "sub_domain": "D6.2 部署运维",
+      "format": "docx",
+      "title": "StarBridge Monitoring, Alerting, and Logging Specification",
+      "file": "files/D6/d6-07.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 706,
+      "chunk_count": 15,
+      "documents": [
+        {
+          "location": "custom-documents/d6-07.docx-06a8d0f1-f54a-425f-9c71-673464ff6f4e.json",
+          "title": "d6-07.docx",
+          "wordCount": 661,
+          "chunk_count": 15
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:46.957Z"
+    },
+    {
+      "id": "d6-08",
+      "domain": "D6",
+      "sub_domain": "D6.3 FAQ",
+      "format": "md",
+      "title": "StarBridge Server FAQ",
+      "file": "files/D6/d6-08.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 768,
+      "chunk_count": 16,
+      "documents": [
+        {
+          "location": "custom-documents/d6-08.md-111b5ee4-fabc-457b-a0f4-130ee62d91d7.json",
+          "title": "d6-08.md",
+          "wordCount": 788,
+          "chunk_count": 16
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:47.726Z"
+    },
+    {
+      "id": "d6-09",
+      "domain": "D6",
+      "sub_domain": "D6.3 FAQ",
+      "format": "xlsx",
+      "title": "StarBridge Client SDK Compatibility Matrix",
+      "file": "files/D6/d6-09.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 485,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "d6-09.xlsx-29ba/sheet-SDK-Matrix-91b0bd3c-9444-43aa-8afc-cd9e5a7b2065.json",
+          "title": "d6-09.xlsx - Sheet:SDK Matrix",
+          "wordCount": 58,
+          "chunk_count": 3
+        },
+        {
+          "location": "d6-09.xlsx-29ba/sheet-Feature-Support-0f46d4fd-810d-4c2c-9dcd-2abe2812f0e5.json",
+          "title": "d6-09.xlsx - Sheet:Feature Support",
+          "wordCount": 45,
+          "chunk_count": 2
+        },
+        {
+          "location": "d6-09.xlsx-29ba/sheet-API-Compatibility-05a748dd-efe9-4623-a609-894b3a5cac49.json",
+          "title": "d6-09.xlsx - Sheet:API Compatibility",
+          "wordCount": 40,
+          "chunk_count": 1
+        },
+        {
+          "location": "d6-09.xlsx-29ba/sheet-Upgrade-Notes-ca9b96bb-48ce-458b-adb2-3c3752cf6878.json",
+          "title": "d6-09.xlsx - Sheet:Upgrade Notes",
+          "wordCount": 182,
+          "chunk_count": 4
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:48.213Z"
+    },
+    {
+      "id": "d6-10",
+      "domain": "D6",
+      "sub_domain": "D6.3 FAQ",
+      "format": "docx",
+      "title": "StarBridge v1 to v2 Migration and Upgrade FAQ",
+      "file": "files/D6/d6-10.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 506,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d6-10.docx-9d1d76cc-b7e8-4b8d-92fc-520690b63b08.json",
+          "title": "d6-10.docx",
+          "wordCount": 722,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:48.721Z"
+    },
+    {
+      "id": "d7-01",
+      "domain": "D7",
+      "sub_domain": "D7.1 财报",
+      "format": "pdf",
+      "title": "恒岳制造 2025 年度财务报告",
+      "file": "files/D7/d7-01.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1274,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d7-01.pdf-b42ed09d-4dbb-4cbe-b151-919a0cba9a9e.json",
+          "title": "d7-01.pdf",
+          "wordCount": 215,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:49.997Z"
+    },
+    {
+      "id": "d7-02",
+      "domain": "D7",
+      "sub_domain": "D7.1 财报",
+      "format": "pdf",
+      "title": "恒岳制造 2024 年度财务报告",
+      "file": "files/D7/d7-02.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1339,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d7-02.pdf-6d3dd31e-a4d2-41ff-b684-d44abbbda87e.json",
+          "title": "d7-02.pdf",
+          "wordCount": 292,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:51.338Z"
+    },
+    {
+      "id": "d7-03",
+      "domain": "D7",
+      "sub_domain": "D7.1 财报",
+      "format": "docx",
+      "title": "恒岳制造财务报表附注（2025 年度）",
+      "file": "files/D7/d7-03.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1198,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d7-03.docx-63198d6b-57fe-47f6-bf48-bc0e8f588b02.json",
+          "title": "d7-03.docx",
+          "wordCount": 260,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:52.539Z"
+    },
+    {
+      "id": "d7-04",
+      "domain": "D7",
+      "sub_domain": "D7.1 财报",
+      "format": "xlsx",
+      "title": "恒岳制造季度经营数据表",
+      "file": "files/D7/d7-04.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 689,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "d7-04.xlsx-cf87/sheet--c4ff912f-e5bd-4e9a-af9c-a26a99707eda.json",
+          "title": "d7-04.xlsx - Sheet:季度经营",
+          "wordCount": 20,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-04.xlsx-cf87/sheet--bb62f62a-f51b-4080-bff5-f0952f0c7f04.json",
+          "title": "d7-04.xlsx - Sheet:分产品",
+          "wordCount": 15,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-04.xlsx-cf87/sheet--f2bcfeda-ecbf-45ae-9366-51da66eaf646.json",
+          "title": "d7-04.xlsx - Sheet:分地区季度",
+          "wordCount": 16,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-04.xlsx-cf87/sheet--3e23f72b-116d-4d36-ab9a-7e82a13da940.json",
+          "title": "d7-04.xlsx - Sheet:订单与回款",
+          "wordCount": 20,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-04.xlsx-cf87/sheet--eb96d9ef-8cb9-4d97-8650-8b58e731a11f.json",
+          "title": "d7-04.xlsx - Sheet:成本结构",
+          "wordCount": 16,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-04.xlsx-cf87/sheet--7f8336e3-a9c9-4e9e-8640-98e13ff1665a.json",
+          "title": "d7-04.xlsx - Sheet:说明",
+          "wordCount": 96,
+          "chunk_count": 4
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:53.230Z"
+    },
+    {
+      "id": "d7-05",
+      "domain": "D7",
+      "sub_domain": "D7.2 价格与预算表",
+      "format": "xlsx",
+      "title": "云仓 SaaS 产品三档价格表",
+      "file": "files/D7/d7-05.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 654,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "d7-05.xlsx-79fc/sheet--65242406-baa8-4c2e-b8ca-786def1eef5d.json",
+          "title": "d7-05.xlsx - Sheet:套餐价格",
+          "wordCount": 37,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-05.xlsx-79fc/sheet--aae5e1f0-8bea-42ee-ae0c-c691c302e09e.json",
+          "title": "d7-05.xlsx - Sheet:附加项",
+          "wordCount": 41,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-05.xlsx-79fc/sheet--c500746b-c998-4f93-ade8-70c55c3f3277.json",
+          "title": "d7-05.xlsx - Sheet:功能对比",
+          "wordCount": 40,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-05.xlsx-79fc/sheet--8fd17db1-5611-4ce4-9165-ea070ed0f932.json",
+          "title": "d7-05.xlsx - Sheet:计费说明",
+          "wordCount": 50,
+          "chunk_count": 2
+        },
+        {
+          "location": "d7-05.xlsx-79fc/sheet--224e665f-6bf0-4327-a38e-fe62b87e3544.json",
+          "title": "d7-05.xlsx - Sheet:常见问题",
+          "wordCount": 43,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-05.xlsx-79fc/sheet--11c5857a-c233-4b74-a469-8199463e8267.json",
+          "title": "d7-05.xlsx - Sheet:选型建议",
+          "wordCount": 33,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-05.xlsx-79fc/sheet--fea345ef-7132-4f60-b85a-88393e5c30b8.json",
+          "title": "d7-05.xlsx - Sheet:服务与支持",
+          "wordCount": 45,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-05.xlsx-79fc/sheet--a59ef1fb-cddb-4a41-be85-a8d80219c23c.json",
+          "title": "d7-05.xlsx - Sheet:计费示例",
+          "wordCount": 76,
+          "chunk_count": 1
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:53.886Z"
+    },
+    {
+      "id": "d7-06",
+      "domain": "D7",
+      "sub_domain": "D7.2 价格与预算表",
+      "format": "xlsx",
+      "title": "年度市场预算表",
+      "file": "files/D7/d7-06.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 560,
+      "chunk_count": 8,
+      "documents": [
+        {
+          "location": "d7-06.xlsx-6427/sheet--1474d567-2c36-4400-bfa8-21060d869924.json",
+          "title": "d7-06.xlsx - Sheet:年度预算",
+          "wordCount": 18,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-06.xlsx-6427/sheet--0d56ecfb-3b96-4f4e-bfb7-041bd41d1ec3.json",
+          "title": "d7-06.xlsx - Sheet:渠道明细",
+          "wordCount": 28,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-06.xlsx-6427/sheet--acb21998-319e-412f-b017-c4eef44556ce.json",
+          "title": "d7-06.xlsx - Sheet:季度节奏",
+          "wordCount": 17,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-06.xlsx-6427/sheet--beea9793-a3ac-4d42-a5ac-f62556b2cef2.json",
+          "title": "d7-06.xlsx - Sheet:说明",
+          "wordCount": 45,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-06.xlsx-6427/sheet--9486470b-aee4-4e96-8de6-a9fb30c0c517.json",
+          "title": "d7-06.xlsx - Sheet:渠道政策",
+          "wordCount": 31,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-06.xlsx-6427/sheet--7bb2eee9-fe0e-4bb2-96a9-6ef2302c335f.json",
+          "title": "d7-06.xlsx - Sheet:归因与结算",
+          "wordCount": 26,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-06.xlsx-6427/sheet--7d3ed52b-9b82-4be5-8f2b-b59313d01ef7.json",
+          "title": "d7-06.xlsx - Sheet:风险管理",
+          "wordCount": 31,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-06.xlsx-6427/sheet--4db27930-b667-4b4f-b6be-aac70e32aca1.json",
+          "title": "d7-06.xlsx - Sheet:预算示例",
+          "wordCount": 53,
+          "chunk_count": 1
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:54.448Z"
+    },
+    {
+      "id": "d7-07",
+      "domain": "D7",
+      "sub_domain": "D7.2 价格与预算表",
+      "format": "xlsx",
+      "title": "采购成本对比表",
+      "file": "files/D7/d7-07.xlsx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 680,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "d7-07.xlsx-e55e/sheet--bc2f1de1-be96-4c1c-bb6b-63c57860c931.json",
+          "title": "d7-07.xlsx - Sheet:供应商报价",
+          "wordCount": 20,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--380eee7a-e64d-4aa2-80fb-3076c8a49599.json",
+          "title": "d7-07.xlsx - Sheet:综合成本",
+          "wordCount": 20,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--0e5d6c01-2bd1-4065-892d-6595635ca278.json",
+          "title": "d7-07.xlsx - Sheet:评分模型",
+          "wordCount": 21,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--d1705572-4e45-49c6-8b1f-33b866fcdd4b.json",
+          "title": "d7-07.xlsx - Sheet:说明",
+          "wordCount": 64,
+          "chunk_count": 2
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--d8dc09f2-b069-4d2b-98df-86be85b66043.json",
+          "title": "d7-07.xlsx - Sheet:采购策略",
+          "wordCount": 39,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--0de6812b-4f85-4137-ba76-d640213de081.json",
+          "title": "d7-07.xlsx - Sheet:风险与合规",
+          "wordCount": 22,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--5365a1db-6449-47b0-8cfc-9f1c680cef49.json",
+          "title": "d7-07.xlsx - Sheet:供应商档案",
+          "wordCount": 51,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--54db1c3c-eb7a-4dc6-9b56-501436a3b8f6.json",
+          "title": "d7-07.xlsx - Sheet:成本示例",
+          "wordCount": 22,
+          "chunk_count": 1
+        },
+        {
+          "location": "d7-07.xlsx-e55e/sheet--4dccc6c7-d561-4c01-9093-2279e4e6e34b.json",
+          "title": "d7-07.xlsx - Sheet:采购流程",
+          "wordCount": 22,
+          "chunk_count": 1
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:55.131Z"
+    },
+    {
+      "id": "d7-08",
+      "domain": "D7",
+      "sub_domain": "D7.3 商业计划",
+      "format": "pdf",
+      "title": "智能仓储项目商业计划书",
+      "file": "files/D7/d7-08.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1402,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d7-08.pdf-bd8be68e-d461-4d9f-9b0d-2a745d0225fb.json",
+          "title": "d7-08.pdf",
+          "wordCount": 213,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:56.536Z"
+    },
+    {
+      "id": "d7-09",
+      "domain": "D7",
+      "sub_domain": "D7.3 商业计划",
+      "format": "docx",
+      "title": "商业计划书财务预测模型",
+      "file": "files/D7/d7-09.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1272,
+      "chunk_count": 12,
+      "documents": [
+        {
+          "location": "custom-documents/d7-09.docx-b7633fde-fcf3-4727-a949-599fa2161b87.json",
+          "title": "d7-09.docx",
+          "wordCount": 279,
+          "chunk_count": 12
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:57.809Z"
+    },
+    {
+      "id": "d7-10",
+      "domain": "D7",
+      "sub_domain": "D7.3 商业计划",
+      "format": "md",
+      "title": "智能仓储市场分析",
+      "file": "files/D7/d7-10.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1176,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d7-10.md-02500b72-26aa-4e4d-ae53-a71bc062235d.json",
+          "title": "d7-10.md",
+          "wordCount": 193,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:58.986Z"
+    },
+    {
+      "id": "d8-01",
+      "domain": "D8",
+      "sub_domain": "D8.1 新闻稿",
+      "format": "md",
+      "title": "澄海新区智能制造产业园正式开园",
+      "file": "files/D8/d8-01.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 928,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d8-01.md-638db147-753d-407f-a904-c661d55807bd.json",
+          "title": "d8-01.md",
+          "wordCount": 218,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:52:59.915Z"
+    },
+    {
+      "id": "d8-02",
+      "domain": "D8",
+      "sub_domain": "D8.1 新闻稿",
+      "format": "md",
+      "title": "澄海新区智能制造产业园二期规划发布",
+      "file": "files/D8/d8-02.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 998,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d8-02.md-3c63f19a-dcb7-4c1f-8133-d6172330882c.json",
+          "title": "d8-02.md",
+          "wordCount": 197,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:00.915Z"
+    },
+    {
+      "id": "d8-03",
+      "domain": "D8",
+      "sub_domain": "D8.1 新闻稿",
+      "format": "pdf",
+      "title": "澄海新区智能制造产业园招商政策发布",
+      "file": "files/D8/d8-03.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1356,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d8-03.pdf-c20940ca-4b1b-4d0d-89ac-ec17f631005c.json",
+          "title": "d8-03.pdf",
+          "wordCount": 147,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:02.274Z"
+    },
+    {
+      "id": "d8-04",
+      "domain": "D8",
+      "sub_domain": "D8.1 新闻稿",
+      "format": "pdf",
+      "title": "澄海新区智能制造产业园交通配套正式通车",
+      "file": "files/D8/d8-04.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1019,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d8-04.pdf-14c7f102-2a3b-460f-b6fb-fc7e3061ab9a.json",
+          "title": "d8-04.pdf",
+          "wordCount": 233,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:03.296Z"
+    },
+    {
+      "id": "d8-05",
+      "domain": "D8",
+      "sub_domain": "D8.1 新闻稿",
+      "format": "docx",
+      "title": "澄海新区智能制造产业园 2025 年度发展综述",
+      "file": "files/D8/d8-05.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1105,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d8-05.docx-6f3bb9b9-dc5f-4267-b291-0b1b6b682053.json",
+          "title": "d8-05.docx",
+          "wordCount": 282,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:04.402Z"
+    },
+    {
+      "id": "d8-06",
+      "domain": "D8",
+      "sub_domain": "D8.2 博客专栏",
+      "format": "md",
+      "title": "中小团队知识库选型指南：从需求到落地",
+      "file": "files/D8/d8-06.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 973,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d8-06.md-ebabb8ce-c5ad-4ea8-97f6-8fbbb6340353.json",
+          "title": "d8-06.md",
+          "wordCount": 129,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:05.377Z"
+    },
+    {
+      "id": "d8-07",
+      "domain": "D8",
+      "sub_domain": "D8.2 博客专栏",
+      "format": "md",
+      "title": "知识库选型的五个常见误区",
+      "file": "files/D8/d8-07.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 999,
+      "chunk_count": 9,
+      "documents": [
+        {
+          "location": "custom-documents/d8-07.md-958f6262-b178-412e-b287-e03c5d80ed16.json",
+          "title": "d8-07.md",
+          "wordCount": 73,
+          "chunk_count": 9
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:06.378Z"
+    },
+    {
+      "id": "d8-08",
+      "domain": "D8",
+      "sub_domain": "D8.2 博客专栏",
+      "format": "pdf",
+      "title": "本地部署知识库成本拆解：三年 TCO 怎么算",
+      "file": "files/D8/d8-08.pdf",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1139,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d8-08.pdf-b7075ca9-9456-4f2c-a27e-29d0681a27e0.json",
+          "title": "d8-08.pdf",
+          "wordCount": 285,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:07.519Z"
+    },
+    {
+      "id": "d8-09",
+      "domain": "D8",
+      "sub_domain": "D8.2 博客专栏",
+      "format": "docx",
+      "title": "本地部署知识库实践复盘（2024 版）",
+      "file": "files/D8/d8-09.docx",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1219,
+      "chunk_count": 10,
+      "documents": [
+        {
+          "location": "custom-documents/d8-09.docx-f38a4e2d-52a4-4308-9243-0b555ec87024.json",
+          "title": "d8-09.docx",
+          "wordCount": 238,
+          "chunk_count": 10
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:08.740Z"
+    },
+    {
+      "id": "d8-10",
+      "domain": "D8",
+      "sub_domain": "D8.2 博客专栏",
+      "format": "md",
+      "title": "本地部署知识库实践复盘（2025 修订版）",
+      "file": "files/D8/d8-10.md",
+      "status": "success",
+      "attempts": 1,
+      "elapsed_ms": 1215,
+      "chunk_count": 11,
+      "documents": [
+        {
+          "location": "custom-documents/d8-10.md-1ca53a38-18d9-4aaf-9dfe-f91f1e6a0dbc.json",
+          "title": "d8-10.md",
+          "wordCount": 297,
+          "chunk_count": 11
+        }
+      ],
+      "error": null,
+      "finished_at": "2026-12-05T04:53:09.960Z"
+    }
+  ],
+  "summary": {
+    "total": 80,
+    "success": 80,
+    "failed": 0,
+    "chunk_count": 842,
+    "elapsed_ms": 79421,
+    "finished_at": "2026-12-05T04:53:09.968Z"
+  }
+}

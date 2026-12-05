@@ -1,0 +1,429 @@
+{
+  "corpus_id": "corpus-small-0e483c54a04d",
+  "corpus": "corpus-small",
+  "corpus_version": "v1",
+  "created_at": "2026-12-05T08:07:12.856Z",
+  "id_recipe": "sha256(JSON.stringify({files_total_sha256, chunking, embedding, chunk_count})).slice(0,12); created_at is excluded so reruns with the same corpus and parameters stay stable",
+  "files_total_sha256": "3567df6c30311d886adca929e7e616f083bb9eb7a33f9a79934b75bd2e3743f3",
+  "files": {
+    "count": 80,
+    "per_file": [
+      {
+        "id": "d1-01",
+        "path": "files/D1/d1-01.pdf",
+        "sha256": "51aa8efc8720e062a3e324348a5d3e8f9d2901e0cbd60a04595389da04a25c8c"
+      },
+      {
+        "id": "d1-02",
+        "path": "files/D1/d1-02.pdf",
+        "sha256": "7e29eaed97844a04453236eae5f81b8d8ad07bc070830966e9ffe6f01dfada14"
+      },
+      {
+        "id": "d1-03",
+        "path": "files/D1/d1-03.docx",
+        "sha256": "d990975284853ec0b5b94204e654d17373014c971e572536266957faf89b1fc9"
+      },
+      {
+        "id": "d1-04",
+        "path": "files/D1/d1-04.pdf",
+        "sha256": "d8de86fc4337149b92954e4d523ceef079be011dc45a3c0901efc5e87ab83da5"
+      },
+      {
+        "id": "d1-05",
+        "path": "files/D1/d1-05.pdf",
+        "sha256": "96c4f65472f5e194501a028515336e3959c824c0416ec4d900502a14181bbdb3"
+      },
+      {
+        "id": "d1-06",
+        "path": "files/D1/d1-06.docx",
+        "sha256": "face99dd32b455cb232f8831e742c561d11c84b83d100e1a5731631b0d1410ea"
+      },
+      {
+        "id": "d1-07",
+        "path": "files/D1/d1-07.xlsx",
+        "sha256": "4fb779bdeac489c2ce95c1eb2c080e87509da7c802d59953b87370ab16d92af1"
+      },
+      {
+        "id": "d1-08",
+        "path": "files/D1/d1-08.md",
+        "sha256": "bcb1fab56ac443a7b01a8024f0f3e49272584eb1332c78fd184ea558a7494042"
+      },
+      {
+        "id": "d1-09",
+        "path": "files/D1/d1-09.md",
+        "sha256": "ec1b01d81c301d8a2ab169dcb2ee1f21058ae7b6926be30ad87a7483921a989a"
+      },
+      {
+        "id": "d1-10",
+        "path": "files/D1/d1-10.docx",
+        "sha256": "0dfa20ca9b48442cd00d53e8191e636a475bd74fa200b3bd21b4b1562ba85190"
+      },
+      {
+        "id": "d2-01",
+        "path": "files/D2/d2-01.docx",
+        "sha256": "f1a2cdb46f86500f65f22abbb2741645efe32ea06e35fd76ad88d66145875520"
+      },
+      {
+        "id": "d2-02",
+        "path": "files/D2/d2-02.docx",
+        "sha256": "ce6cfcc2a954411464b58eae70faf18be006308a18c2f2d47fa49addd8908979"
+      },
+      {
+        "id": "d2-03",
+        "path": "files/D2/d2-03.pdf",
+        "sha256": "471da52127180efebe44ed890a91413d27fe56d8ca1654904aa54d9eae7e0d25"
+      },
+      {
+        "id": "d2-04",
+        "path": "files/D2/d2-04.docx",
+        "sha256": "001f6a6105d653d1198a1f3069452f59b740a95009a0681fd31f9e1e771c3072"
+      },
+      {
+        "id": "d2-05",
+        "path": "files/D2/d2-05.pdf",
+        "sha256": "98ff7cac3faeee16f507a37fceab1672363c940062a1c73f19a6caa72700e47e"
+      },
+      {
+        "id": "d2-06",
+        "path": "files/D2/d2-06.docx",
+        "sha256": "151acc65c01834ce2e0bbf282c604639bd046372acedb856512dbe63cc985a71"
+      },
+      {
+        "id": "d2-07",
+        "path": "files/D2/d2-07.pdf",
+        "sha256": "054aa42e11ffaa1a5346b1463443615876a2c0b67392ff3d6eb4a0d5ff4186cb"
+      },
+      {
+        "id": "d2-08",
+        "path": "files/D2/d2-08.md",
+        "sha256": "804627b0f0aa77efbcf69cfd901a002400bd46e37ffaf14eee50d8c925dea8bd"
+      },
+      {
+        "id": "d2-09",
+        "path": "files/D2/d2-09.pdf",
+        "sha256": "3676d75cab6a353fb1b047a0d3105905b1a3a59de1c2c5dc144d0f8c3563f313"
+      },
+      {
+        "id": "d2-10",
+        "path": "files/D2/d2-10.docx",
+        "sha256": "d34877b5313055eb583a9b8aec766bbd6e7e760e35a119036260a9e966ee05c4"
+      },
+      {
+        "id": "d3-01",
+        "path": "files/D3/d3-01.pdf",
+        "sha256": "8b4e52747bad496acb4ff951577b44c9f997aeac5d7d999aa90d1f265a451fc4"
+      },
+      {
+        "id": "d3-02",
+        "path": "files/D3/d3-02.docx",
+        "sha256": "400f4f7a04035a2e87b8c3e0b9cf9313e4305fb46574cc5b4ada82835e503ae3"
+      },
+      {
+        "id": "d3-03",
+        "path": "files/D3/d3-03.pdf",
+        "sha256": "60849ccacf9fb8e9e7413479ff5bd9cde6432fec302d2277427656cd9dc6436f"
+      },
+      {
+        "id": "d3-04",
+        "path": "files/D3/d3-04.md",
+        "sha256": "613db7a7ce153ff0daa9e85cf2ae5da0576662c96b3d5c8eafca0323aa3c8369"
+      },
+      {
+        "id": "d3-05",
+        "path": "files/D3/d3-05.docx",
+        "sha256": "5c1063b0ed77c60de82d8a0479a55cf5bbbbd2b58e06b7dc47e2aff39870134f"
+      },
+      {
+        "id": "d3-06",
+        "path": "files/D3/d3-06.docx",
+        "sha256": "6dfdc4ddeb6321af4cb07118197b538635ef74efccea133074bfba31660d169e"
+      },
+      {
+        "id": "d3-07",
+        "path": "files/D3/d3-07.pdf",
+        "sha256": "82aa79e738a730270866dfb86c46694a144932188e3cc6778b058dbaa9592c73"
+      },
+      {
+        "id": "d3-08",
+        "path": "files/D3/d3-08.pdf",
+        "sha256": "aec5278834a24c93b190161d3357923cc2439110adca7c815d3404d7ff638d8b"
+      },
+      {
+        "id": "d3-09",
+        "path": "files/D3/d3-09.xlsx",
+        "sha256": "1a80993037e85e747603bd1dd1ba414a5c084bd01f7dd81d4626fb8a5bbe9c01"
+      },
+      {
+        "id": "d3-10",
+        "path": "files/D3/d3-10.md",
+        "sha256": "f1585a8545100b84cd6d168e7039d57e139c443c14dee40425f653bc8462b324"
+      },
+      {
+        "id": "d4-01",
+        "path": "files/D4/d4-01.pdf",
+        "sha256": "3406f1972a9f8b171ba2f909314d9c74c4969450b766174dab25125e9d0eed6a"
+      },
+      {
+        "id": "d4-02",
+        "path": "files/D4/d4-02.pdf",
+        "sha256": "dfc60fe7979433f30a188d6ccaea822889a7d9c64f486f5516bc900894c2a7c3"
+      },
+      {
+        "id": "d4-03",
+        "path": "files/D4/d4-03.pdf",
+        "sha256": "6659eefe4dd35c2b45593760399fe845c8cf9422b0b9f5986d3427381c306ac7"
+      },
+      {
+        "id": "d4-04",
+        "path": "files/D4/d4-04.docx",
+        "sha256": "fc7fc23f4c6999aac35fe5c69336aaa0a82128665f8e426aa2b93dce4a5cd2f2"
+      },
+      {
+        "id": "d4-05",
+        "path": "files/D4/d4-05.pdf",
+        "sha256": "09cb971330627d99e215c8a4a7314d0b01a3fe2480a3ee242f9036cee0cd1638"
+      },
+      {
+        "id": "d4-06",
+        "path": "files/D4/d4-06.pdf",
+        "sha256": "4743c08430b111213bd441b3e0d0c4e2aca005ba45485f56163e74133a7ce89f"
+      },
+      {
+        "id": "d4-07",
+        "path": "files/D4/d4-07.md",
+        "sha256": "f12b4d0c3a94874f015bae3851d4756b02e3610b18ee88c988c822c9a962faec"
+      },
+      {
+        "id": "d4-08",
+        "path": "files/D4/d4-08.docx",
+        "sha256": "2551871b3c285c791c5cdd8eaec652f09eeda02b08a704883eb7fc1e0dae17e6"
+      },
+      {
+        "id": "d4-09",
+        "path": "files/D4/d4-09.docx",
+        "sha256": "f02cea9a756e6045137049d9f3ccd82858162f6253ed562edb3001f6226fd502"
+      },
+      {
+        "id": "d4-10",
+        "path": "files/D4/d4-10.pdf",
+        "sha256": "3609c15e17197f138b5f69ceb9aab3256cfd1fbe16b24abf85865e2ff271286c"
+      },
+      {
+        "id": "d5-01",
+        "path": "files/D5/d5-01.md",
+        "sha256": "bd3c70160a223761daa15eac715b833b06a127a738b1c691b556c74cfd0dc757"
+      },
+      {
+        "id": "d5-02",
+        "path": "files/D5/d5-02.md",
+        "sha256": "ec3cfa3a3c6dc7117248e9fac86861bff0b1a83d9aa4c36924cb0001973125df"
+      },
+      {
+        "id": "d5-03",
+        "path": "files/D5/d5-03.pdf",
+        "sha256": "c54ffc4856045efacbddc9a5bdef4c2bc05573a0e6d9a497a1aa5514dccd35cd"
+      },
+      {
+        "id": "d5-04",
+        "path": "files/D5/d5-04.pdf",
+        "sha256": "f6f961bf6ab8306d7f0ceb3a0710ea300612f01b2271ba1b7ce9111ec18fea87"
+      },
+      {
+        "id": "d5-05",
+        "path": "files/D5/d5-05.docx",
+        "sha256": "38240e3b00f58e0eaba9e76f3a9c0f10b5169e899df8b8563bd770cb48c597c6"
+      },
+      {
+        "id": "d5-06",
+        "path": "files/D5/d5-06.md",
+        "sha256": "48f14309f00bfac53dd9ddf5644dee312214f2be87792236229681d29d324b27"
+      },
+      {
+        "id": "d5-07",
+        "path": "files/D5/d5-07.md",
+        "sha256": "00ba30d347c06e377665d71d0253dc21c36c415cb6d713fae55d4b26966bf2fb"
+      },
+      {
+        "id": "d5-08",
+        "path": "files/D5/d5-08.pdf",
+        "sha256": "7afa2f34b39b6b58efc3cccdbe1893506af0a58cf15b074d4d4d48adf82171c4"
+      },
+      {
+        "id": "d5-09",
+        "path": "files/D5/d5-09.pdf",
+        "sha256": "078a4f2bc157e1fee894702549dbbff6ab69684bd303f780cef302983a668934"
+      },
+      {
+        "id": "d5-10",
+        "path": "files/D5/d5-10.md",
+        "sha256": "153f77aa45bf1004d2469d190466de28341bb8dac0d3c8e631fbcd0c966f545e"
+      },
+      {
+        "id": "d6-01",
+        "path": "files/D6/d6-01.md",
+        "sha256": "de2600244ff149685ca93948c75fbc35078653290fe6b3a92120f2b13df7dd7f"
+      },
+      {
+        "id": "d6-02",
+        "path": "files/D6/d6-02.md",
+        "sha256": "e9482345acd1fda17060acb364822f5e333ad00d90b9bb96aa2ed9031398865e"
+      },
+      {
+        "id": "d6-03",
+        "path": "files/D6/d6-03.md",
+        "sha256": "ddcd8aa6d6d344190ab3c70bc1331b78aeee192d5c893f4f171a4aef021b159b"
+      },
+      {
+        "id": "d6-04",
+        "path": "files/D6/d6-04.pdf",
+        "sha256": "f19ad58183f02d3747b23f5efba8d7ed3efa5138d6e6eb06df6f5ba69fcb2f8f"
+      },
+      {
+        "id": "d6-05",
+        "path": "files/D6/d6-05.pdf",
+        "sha256": "304d35833f819cecb5f14db2bd2c9daf632d113113b442511add4321ecdc0ce0"
+      },
+      {
+        "id": "d6-06",
+        "path": "files/D6/d6-06.xlsx",
+        "sha256": "7505e0d1c3cd4b5c247db35eb360b85b1538f07077e2fa07e68a289ae028b907"
+      },
+      {
+        "id": "d6-07",
+        "path": "files/D6/d6-07.docx",
+        "sha256": "7ccefb674517765314a2581a4486bbbd5739efdf62c5cf0c44e09b6abde6949b"
+      },
+      {
+        "id": "d6-08",
+        "path": "files/D6/d6-08.md",
+        "sha256": "c2f2ca546b41114f1123dd84b948206597a672134458ecde67dba92fcf05de76"
+      },
+      {
+        "id": "d6-09",
+        "path": "files/D6/d6-09.xlsx",
+        "sha256": "13481c5ff8f2c6b1d8e5a8a18008a948fe6922170c42bbc01c57d6b54f3d71b6"
+      },
+      {
+        "id": "d6-10",
+        "path": "files/D6/d6-10.docx",
+        "sha256": "9e40d99beccdfc6eb2115a1283233d61d54684d8b6636f7bcc3a1a853ef4ca4a"
+      },
+      {
+        "id": "d7-01",
+        "path": "files/D7/d7-01.pdf",
+        "sha256": "1c1b2023a16041103bcf0aa99b555447466c78d7dd2e078d69dec21fbd24142b"
+      },
+      {
+        "id": "d7-02",
+        "path": "files/D7/d7-02.pdf",
+        "sha256": "fdd50725b741d3c260e7299445e29d007d18714ddfd70da36d281c0f2e0ac0e0"
+      },
+      {
+        "id": "d7-03",
+        "path": "files/D7/d7-03.docx",
+        "sha256": "87155800b4a5ca2a0d7f7677050788bc2cc8b4aa457e2cdf27b4bebe567a822d"
+      },
+      {
+        "id": "d7-04",
+        "path": "files/D7/d7-04.xlsx",
+        "sha256": "f8b841df20f65c56f093b545c8268ab55b9d1e53189a8cc9aec55aa0ee14c20b"
+      },
+      {
+        "id": "d7-05",
+        "path": "files/D7/d7-05.xlsx",
+        "sha256": "cd48cdf8e20e0d7ddaacd340f34746ebb6e563a2d000b129590228d009ead6ea"
+      },
+      {
+        "id": "d7-06",
+        "path": "files/D7/d7-06.xlsx",
+        "sha256": "7dffb0fb8a64d02836e6f1ce70b48b89e3ac9452ed651b3df3de7396a2915f02"
+      },
+      {
+        "id": "d7-07",
+        "path": "files/D7/d7-07.xlsx",
+        "sha256": "d25ebdd4618624edf035dd2e8f7590de2453917739fb26fa5c4870c9e77170fe"
+      },
+      {
+        "id": "d7-08",
+        "path": "files/D7/d7-08.pdf",
+        "sha256": "1f9095718f9df777552a37df4f170cb5cf28fc72ee84f98bd77721efe890fd07"
+      },
+      {
+        "id": "d7-09",
+        "path": "files/D7/d7-09.docx",
+        "sha256": "0f84478adee205fd71206b8c286c26d62ab1e0a35227d04c4cfedc29d8561aad"
+      },
+      {
+        "id": "d7-10",
+        "path": "files/D7/d7-10.md",
+        "sha256": "6e6ff5c318752a88a4864911c9dffa36b4033ee30b475f4f682b7be689fc58bc"
+      },
+      {
+        "id": "d8-01",
+        "path": "files/D8/d8-01.md",
+        "sha256": "8ca807c8b436530d82d53c053c04da529b57f769df2d98fa8981ef86441b2224"
+      },
+      {
+        "id": "d8-02",
+        "path": "files/D8/d8-02.md",
+        "sha256": "15236d7d3daaf111ea87782db9c8b536aa8d372e3aa065f5676726fa1bc9a196"
+      },
+      {
+        "id": "d8-03",
+        "path": "files/D8/d8-03.pdf",
+        "sha256": "29e8cc2013c82fdfdc401735e5c86ec01a7e6dfb4addd82011e3eb66ee50b1c4"
+      },
+      {
+        "id": "d8-04",
+        "path": "files/D8/d8-04.pdf",
+        "sha256": "72eb583fd3f7d473ce83061c9a115cdecf0335adaafc66c2854ad896cf320b1d"
+      },
+      {
+        "id": "d8-05",
+        "path": "files/D8/d8-05.docx",
+        "sha256": "5b7c3a70f3b530c926827042fef5524722dafb23c11b747998b64f85728a417c"
+      },
+      {
+        "id": "d8-06",
+        "path": "files/D8/d8-06.md",
+        "sha256": "a47e26f175a36d366e43714285980c80d0dedaf27d67d401a75e520e6598b607"
+      },
+      {
+        "id": "d8-07",
+        "path": "files/D8/d8-07.md",
+        "sha256": "b7289c6276583dce00d8ad40a3f8c5272383b8d178e2fea3e9ab1ee82436ea0c"
+      },
+      {
+        "id": "d8-08",
+        "path": "files/D8/d8-08.pdf",
+        "sha256": "1fdd69bef5c8b4230c790ce61b78c0baf30635920b3e9d7d0148c9428bfe377c"
+      },
+      {
+        "id": "d8-09",
+        "path": "files/D8/d8-09.docx",
+        "sha256": "80d71ace8363e851883c2589acaa377d0d7e35e407ece9c0a6f3bff343071e5c"
+      },
+      {
+        "id": "d8-10",
+        "path": "files/D8/d8-10.md",
+        "sha256": "d6616a7821242eb6f0bddea86804bbce705b885fbfb562bb1d9def69771e61c5"
+      }
+    ]
+  },
+  "chunking": {
+    "splitter": "server/utils/TextSplitter (splitText + determineMaxChunkSize)",
+    "chunk_size": 500,
+    "chunk_overlap": 20,
+    "source": "embeddingMaxChunkLength=500 for Xenova/bge-small-zh-v1.5; no system_settings override"
+  },
+  "embedding": {
+    "engine": "native",
+    "model": "Xenova/bge-small-zh-v1.5",
+    "dimensions": 512,
+    "query_prefix": "为这个句子生成表示以用于检索相关文章：",
+    "passage_prefix": ""
+  },
+  "chunk_count": 842,
+  "source_manifest": "evals/corpus-small/manifest.json",
+  "source_manifest_sha256": "4f5193bf5d988bdf93047063693f13c1b6014ea0c64acebcb58151f7c63989da"
+}

@@ -1,0 +1,723 @@
+{
+  "corpus_id": "corpus-small-0e483c54a04d",
+  "workspace": "rag-eval-corpus-small",
+  "workspace_id": 5,
+  "ingest_method": "POST /api/v1/document/upload (collector -> TextSplitter -> bge-small-zh-v1.5 -> LanceDB)",
+  "ingest_started_at": "2026-12-05T04:51:45.909Z",
+  "ingest_finished_at": "2026-12-05T04:53:09.968Z",
+  "docs_total": 80,
+  "docs_success": 80,
+  "docs_failed": 0,
+  "retries": 0,
+  "chunk_count": 842,
+  "chunk_target_range": [
+    480,
+    800
+  ],
+  "chunk_over_target": 42,
+  "chunk_over_target_pct": 5.25,
+  "ingest_elapsed_ms_total": 79421,
+  "ingest_elapsed_note": "逐篇 HTTP 上传耗时之和，含 collector 解析、切分、embedding 与 LanceDB 写入；不是单独的 embedding 耗时。",
+  "vector_store_size_bytes": 4090192,
+  "corpus_table_size_bytes": 4075007,
+  "document_count_in_workspace": 120,
+  "xlsx": {
+    "workbooks": 8,
+    "note": "collector 未启用 parseOnly 时按 sheet 拆分为独立文档；工作簿仍按语料 1 篇计数，chunk 按整簿汇总。"
+  },
+  "per_domain": {
+    "D1": {
+      "docs": 10,
+      "chunks": 100
+    },
+    "D2": {
+      "docs": 10,
+      "chunks": 90
+    },
+    "D3": {
+      "docs": 10,
+      "chunks": 97
+    },
+    "D4": {
+      "docs": 10,
+      "chunks": 115
+    },
+    "D5": {
+      "docs": 10,
+      "chunks": 98
+    },
+    "D6": {
+      "docs": 10,
+      "chunks": 137
+    },
+    "D7": {
+      "docs": 10,
+      "chunks": 106
+    },
+    "D8": {
+      "docs": 10,
+      "chunks": 99
+    }
+  },
+  "per_format": {
+    "pdf": {
+      "docs": 30,
+      "chunks": 328
+    },
+    "docx": {
+      "docs": 21,
+      "chunks": 206
+    },
+    "xlsx": {
+      "docs": 8,
+      "chunks": 78
+    },
+    "md": {
+      "docs": 21,
+      "chunks": 230
+    }
+  },
+  "per_doc": [
+    {
+      "id": "d1-01",
+      "domain": "D1",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1256
+    },
+    {
+      "id": "d1-02",
+      "domain": "D1",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1225
+    },
+    {
+      "id": "d1-03",
+      "domain": "D1",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 983
+    },
+    {
+      "id": "d1-04",
+      "domain": "D1",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1058
+    },
+    {
+      "id": "d1-05",
+      "domain": "D1",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 974
+    },
+    {
+      "id": "d1-06",
+      "domain": "D1",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 873
+    },
+    {
+      "id": "d1-07",
+      "domain": "D1",
+      "format": "xlsx",
+      "documents": 5,
+      "chunk_count": 9,
+      "elapsed_ms": 978
+    },
+    {
+      "id": "d1-08",
+      "domain": "D1",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1019
+    },
+    {
+      "id": "d1-09",
+      "domain": "D1",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1104
+    },
+    {
+      "id": "d1-10",
+      "domain": "D1",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 884
+    },
+    {
+      "id": "d2-01",
+      "domain": "D2",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 8,
+      "elapsed_ms": 795
+    },
+    {
+      "id": "d2-02",
+      "domain": "D2",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 874
+    },
+    {
+      "id": "d2-03",
+      "domain": "D2",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 974
+    },
+    {
+      "id": "d2-04",
+      "domain": "D2",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 853
+    },
+    {
+      "id": "d2-05",
+      "domain": "D2",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 916
+    },
+    {
+      "id": "d2-06",
+      "domain": "D2",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 8,
+      "elapsed_ms": 828
+    },
+    {
+      "id": "d2-07",
+      "domain": "D2",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1094
+    },
+    {
+      "id": "d2-08",
+      "domain": "D2",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 1048
+    },
+    {
+      "id": "d2-09",
+      "domain": "D2",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1351
+    },
+    {
+      "id": "d2-10",
+      "domain": "D2",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 8,
+      "elapsed_ms": 826
+    },
+    {
+      "id": "d3-01",
+      "domain": "D3",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 948
+    },
+    {
+      "id": "d3-02",
+      "domain": "D3",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 845
+    },
+    {
+      "id": "d3-03",
+      "domain": "D3",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1030
+    },
+    {
+      "id": "d3-04",
+      "domain": "D3",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 960
+    },
+    {
+      "id": "d3-05",
+      "domain": "D3",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 929
+    },
+    {
+      "id": "d3-06",
+      "domain": "D3",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 8,
+      "elapsed_ms": 836
+    },
+    {
+      "id": "d3-07",
+      "domain": "D3",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1169
+    },
+    {
+      "id": "d3-08",
+      "domain": "D3",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 957
+    },
+    {
+      "id": "d3-09",
+      "domain": "D3",
+      "format": "xlsx",
+      "documents": 4,
+      "chunk_count": 11,
+      "elapsed_ms": 1024
+    },
+    {
+      "id": "d3-10",
+      "domain": "D3",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 926
+    },
+    {
+      "id": "d4-01",
+      "domain": "D4",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1246
+    },
+    {
+      "id": "d4-02",
+      "domain": "D4",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1024
+    },
+    {
+      "id": "d4-03",
+      "domain": "D4",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 14,
+      "elapsed_ms": 1315
+    },
+    {
+      "id": "d4-04",
+      "domain": "D4",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1025
+    },
+    {
+      "id": "d4-05",
+      "domain": "D4",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 996
+    },
+    {
+      "id": "d4-06",
+      "domain": "D4",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1100
+    },
+    {
+      "id": "d4-07",
+      "domain": "D4",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1177
+    },
+    {
+      "id": "d4-08",
+      "domain": "D4",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1308
+    },
+    {
+      "id": "d4-09",
+      "domain": "D4",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1301
+    },
+    {
+      "id": "d4-10",
+      "domain": "D4",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 13,
+      "elapsed_ms": 1346
+    },
+    {
+      "id": "d5-01",
+      "domain": "D5",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1036
+    },
+    {
+      "id": "d5-02",
+      "domain": "D5",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 1167
+    },
+    {
+      "id": "d5-03",
+      "domain": "D5",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1164
+    },
+    {
+      "id": "d5-04",
+      "domain": "D5",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1070
+    },
+    {
+      "id": "d5-05",
+      "domain": "D5",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1035
+    },
+    {
+      "id": "d5-06",
+      "domain": "D5",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1066
+    },
+    {
+      "id": "d5-07",
+      "domain": "D5",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 1044
+    },
+    {
+      "id": "d5-08",
+      "domain": "D5",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1147
+    },
+    {
+      "id": "d5-09",
+      "domain": "D5",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1220
+    },
+    {
+      "id": "d5-10",
+      "domain": "D5",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 862
+    },
+    {
+      "id": "d6-01",
+      "domain": "D6",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 16,
+      "elapsed_ms": 625
+    },
+    {
+      "id": "d6-02",
+      "domain": "D6",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 16,
+      "elapsed_ms": 721
+    },
+    {
+      "id": "d6-03",
+      "domain": "D6",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 14,
+      "elapsed_ms": 549
+    },
+    {
+      "id": "d6-04",
+      "domain": "D6",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 445
+    },
+    {
+      "id": "d6-05",
+      "domain": "D6",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 16,
+      "elapsed_ms": 672
+    },
+    {
+      "id": "d6-06",
+      "domain": "D6",
+      "format": "xlsx",
+      "documents": 4,
+      "chunk_count": 12,
+      "elapsed_ms": 563
+    },
+    {
+      "id": "d6-07",
+      "domain": "D6",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 15,
+      "elapsed_ms": 706
+    },
+    {
+      "id": "d6-08",
+      "domain": "D6",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 16,
+      "elapsed_ms": 768
+    },
+    {
+      "id": "d6-09",
+      "domain": "D6",
+      "format": "xlsx",
+      "documents": 4,
+      "chunk_count": 10,
+      "elapsed_ms": 485
+    },
+    {
+      "id": "d6-10",
+      "domain": "D6",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 506
+    },
+    {
+      "id": "d7-01",
+      "domain": "D7",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1274
+    },
+    {
+      "id": "d7-02",
+      "domain": "D7",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1339
+    },
+    {
+      "id": "d7-03",
+      "domain": "D7",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1198
+    },
+    {
+      "id": "d7-04",
+      "domain": "D7",
+      "format": "xlsx",
+      "documents": 6,
+      "chunk_count": 9,
+      "elapsed_ms": 689
+    },
+    {
+      "id": "d7-05",
+      "domain": "D7",
+      "format": "xlsx",
+      "documents": 8,
+      "chunk_count": 9,
+      "elapsed_ms": 654
+    },
+    {
+      "id": "d7-06",
+      "domain": "D7",
+      "format": "xlsx",
+      "documents": 8,
+      "chunk_count": 8,
+      "elapsed_ms": 560
+    },
+    {
+      "id": "d7-07",
+      "domain": "D7",
+      "format": "xlsx",
+      "documents": 9,
+      "chunk_count": 10,
+      "elapsed_ms": 680
+    },
+    {
+      "id": "d7-08",
+      "domain": "D7",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1402
+    },
+    {
+      "id": "d7-09",
+      "domain": "D7",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 12,
+      "elapsed_ms": 1272
+    },
+    {
+      "id": "d7-10",
+      "domain": "D7",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1176
+    },
+    {
+      "id": "d8-01",
+      "domain": "D8",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 928
+    },
+    {
+      "id": "d8-02",
+      "domain": "D8",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 998
+    },
+    {
+      "id": "d8-03",
+      "domain": "D8",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1356
+    },
+    {
+      "id": "d8-04",
+      "domain": "D8",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1019
+    },
+    {
+      "id": "d8-05",
+      "domain": "D8",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1105
+    },
+    {
+      "id": "d8-06",
+      "domain": "D8",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 973
+    },
+    {
+      "id": "d8-07",
+      "domain": "D8",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 9,
+      "elapsed_ms": 999
+    },
+    {
+      "id": "d8-08",
+      "domain": "D8",
+      "format": "pdf",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1139
+    },
+    {
+      "id": "d8-09",
+      "domain": "D8",
+      "format": "docx",
+      "documents": 1,
+      "chunk_count": 10,
+      "elapsed_ms": 1219
+    },
+    {
+      "id": "d8-10",
+      "domain": "D8",
+      "format": "md",
+      "documents": 1,
+      "chunk_count": 11,
+      "elapsed_ms": 1215
+    }
+  ],
+  "deviation_note": "任务 1 脚本预估 836 chunk，真实灌库为 842（+6）。差异全部来自 D7：任务 1 记录 D7 为 100，实测 106；D7 的 4 个多 sheet XLSX 在真实上传时按 sheet 拆为独立文档，每个 sheet 的标题与边界行使 chunk 数略增。其余 7 个领域与任务 1 预估完全一致。语料未调整，理由见 datasets README。"
+}
