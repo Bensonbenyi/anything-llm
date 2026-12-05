@@ -10,13 +10,13 @@
 ```
 evals/corpus-small/
 ├── README.md              # 本文件：声明、格式分配、L 矩阵、难例素材、复现与实测记录
-├── manifest.json          # 机器可读台账：每篇 id/领域/子域/格式/L/角色/版本对/难例标签
-├── near-miss-candidates.jsonl  # 任务 1.5：T3/T7/T8/T9 难例候选池（72 条，源文件级定位）
-├── near-miss-coverage.md       # 任务 1.5：领域×题型覆盖表与题位对账
-├── near-miss-notes.md          # 任务 1.5：人工挖掘记录与假负样本修正说明
-├── sources/               # 权威源文本（提交 git）：md 正文 / json 表格源
+├── manifest.json          # 机器可读台账（本地数据，不提交 git）：每篇 id/领域/子域/格式/L/角色/版本对/难例标签
+├── near-miss-candidates.jsonl  # 任务 1.5：T3/T7/T8/T9 难例候选池（本地数据，不提交 git）
+├── near-miss-coverage.md       # 任务 1.5：领域×题型覆盖表（本地数据，不提交 git）
+├── near-miss-notes.md          # 任务 1.5：人工挖掘记录（本地数据，不提交 git）
+├── sources/               # 权威源文本（本地保留，不提交 git）：md 正文 / json 表格源
 │   └── D1/
-├── files/                 # 成品（md 直出；pdf/docx/xlsx 由脚本确定性生成）
+├── files/                 # 成品（本地保留，不提交 git；pdf/docx/xlsx 由脚本确定性生成）
 │   ├── D1/
 │   └── sha256.json        # 成品哈希清单，用于复现校验（不参与语料指纹）
 └── tools/
@@ -27,7 +27,7 @@ evals/corpus-small/
     └── finalize_ingest.mjs # 任务 2：生成 chunk 台账、语料指纹与灌库报告
 ```
 
-**源与成品的边界**：源文本是权威资产，脚本只做格式转换，不用模板生成内容。这样语料语言自然、领域区分度真实，同时二进制可复现。
+**源与成品的边界**：源文本是权威资产，脚本只做格式转换，不用模板生成内容。自 2026-12-05 起执行「数据与逻辑分离」：语料、manifest、难例与成品全部只留本地，不进入 GitHub；GitHub 仅保留本 README 与 `tools/` 生成脚本。
 
 ---
 

@@ -1,0 +1,22 @@
+{
+  "corpus": "corpus-full",
+  "generated_docs": 800,
+  "docs_by_domain": {
+    "D1": 100,
+    "D2": 100,
+    "D3": 100,
+    "D4": 100,
+    "D5": 100,
+    "D6": 100,
+    "D7": 100,
+    "D8": 100
+  },
+  "docs_by_format": {
+    "pdf": 205,
+    "docx": 180,
+    "xlsx": 105,
+    "md": 310
+  },
+  "facts_candidates": 20689,
+  "generator": "evals/corpus-full/tools/generate_corpus.py"
+}

@@ -285,7 +285,8 @@
 
 ### P4：语料扩产 800 篇（8 领域 × 5 批 × 20 篇）
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-05）**。800 篇生成、静态校验通过，真实灌库 800/800 成功，8,613 chunk，`corpus_id=corpus-full-380f44b069fc`。
+- 执行口径变更：2026-12-05 用户明确要求「一次性连续执行 P4、P5、P6」，豁免本计划中「每批停下审核」的流程要求；相关变更记录于本节，最终统一审核。
 - 目标：新建 `corpus-full`，生成 800 篇中文虚构文档，覆盖 8 领域 × 100 篇与四种格式；最终一次性灌库冻结 `corpus-full-v1`。
 - 输入/依据：第 1.5 节领域与格式分配、第 3.2.1 节子领域与 L1–L6、第 3.2.2 节源 + 确定性生成脚本、P0 的文档分组。
 - 产出：
@@ -306,11 +307,11 @@
   - `corpus-fingerprint.json` 记录文件集合哈希 + chunk 参数 + embedding + reranker + parser 版本 + chunk_count；
   - `source-sha256.json` 覆盖 800 个原始文件；
   - 同一生成脚本重复执行可得到一致结果（固定随机种子）。
-- 注意：corpus-full 与 corpus-small 完全隔离；Pilot 语料不混入。二进制成品与源/脚本的存储策略在 P4 开始前固定（大批量建议成品不进 git，用生成脚本 + SHA-256 清单复现）。
+- 注意：corpus-full 与 corpus-small 完全隔离；Pilot 语料不混入。**2026-12-05 存储策略升级为「数据与逻辑分离」：语料源文件、成品、manifest、facts、数据集、灌库日志全部只留本地、不进入 git；仓库仅保留脚本、计划、报告与 schema（见根目录 `.gitignore`）。**
 
 ### P5：正式题集 1,000 题（路径 A + 路径 B）
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-05）**。1,000 题按 T1–T9 精确配额生成，8 领域 × 125，难度 300/500/200，T3 四子类型 50/75/25/50；validator v2 strict 0 ERROR，128 WARN 已复核；去重 0 ERROR。产物：`evals/datasets/corpus-full-380f44b069fc/qset-v1/`。
 - 目标：在 corpus-full 上按 `target-matrix-v1.json` 产出 1,000 道正式题，覆盖 T1–T9、8 领域 × 125 题、300 / 500 / 200 难度。
 - 输入/依据：P0 目标矩阵、P4 生成的实际 `doc-groups.json`、P3 validator v2、P4 chunk 台账、Pilot 的路径 A/B 样板。
 - 产出：
@@ -343,7 +344,7 @@
 
 ### P6：Robustness Suite 200 题
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-05）**。200 题按 40/40/40/30/30/20 精确生成，独立 workspace `rag-eval-robustness` 灌库 282/282 成功、2,106 chunk；validator v2 strict 0 ERROR。产物：`evals/datasets/corpus-full-380f44b069fc/qset-robustness/`、`evals/corpus-robustness/`、`evals/datasets/corpus-robustness-77d72517130e/`。
 - 目标：构建 6 类鲁棒性场景共 200 题，独立语料、独立 workspace、成对比较。
 - 输入/依据：第 1.7 节场景表、P4 正式语料、P5 正式题（作为 `base_question_id` 来源）、P3 validator v2。
 - 产出：
@@ -448,7 +449,7 @@
 - **不要伪造“人类双人标注”**：单人项目如实写 LLM–LLM agreement + 人工仲裁。
 - **不要让 Hidden 参与调参**：Hidden 只在定版时跑；任何根据 Hidden 结果改参数都会使最终结论失效。
 - **不要边生成边改已冻结文档**：corpus-full 冻结后，语料变更必须升 `corpus_id` 并重跑基线。
-- **不要把 800 篇二进制成品全塞进 git**：优先“源 + 确定性生成脚本 + SHA-256 清单”；成品存储策略在 P4 开始前固定，避免仓库膨胀。
+- **不要把任何评测数据塞进 git**：语料源文件、成品、manifest、facts、`evals/datasets/`、`evals/artifacts/` 全部通过 `.gitignore` 排除；仓库只保留生成脚本、计划、报告与 schema，数据留在本地。
 
 ## 七、执行顺序与批次
 
