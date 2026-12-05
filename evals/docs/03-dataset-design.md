@@ -130,15 +130,17 @@
 | `sub_domain` | string | ✅ | 子领域标识，如 `D7.2 价格与预算表` |
 | `question` | string | ✅ | 用户提问原文 |
 | `expected_answer` | string | ✅ | 标准答案（含全部关键事实，供 LLM-judge 参照） |
-| `key_facts` | string[] | ✅ | 拆解后的关键事实列表（用于事实覆盖率判定） |
-| `gold_doc_ids` | string[] | ✅ | 支撑答案的文档标识（对应语料库 doc id） |
-| `gold_chunk_ids` | string[] | 建议 | 支撑答案的具体 chunk id（用于检索指标 Recall@k / nDCG） |
-| `answerable` | boolean | ✅ | 是否可回答（T7 为 false） |
+| `key_facts` | string[] | ✅ | 拆解后的关键事实列表（用于事实覆盖率判定）；T7 允许空数组 |
+| `gold_doc_ids` | string[] | ✅ | 支撑答案的文档标识（使用 chunk 台账的 `corpus_doc_id`）；T7 为空数组 |
+| `gold_chunk_ids` | string[] | ✅（T1–T6/T8/T9 必填；T7 为空） | 支撑答案的具体 chunk id（用于检索指标 Recall@k / nDCG）；默认 1–3 个，多跳/摘要可多标 |
+| `answerable` | boolean | ✅ | 是否可回答（T7 必须为 false，其余为 true） |
 | `format` | enum(pdf,docx,xlsx,md) | ✅ | 源文档格式，用于按格式切片分析 |
 | `chat_mode` | enum(chat,query) | ✅ | 该题应在哪种模式评测 |
 | `difficulty` | enum(easy,medium,hard) | ✅ | 难度标签，用于分层分析 |
-| `history` | object[] | 条件 | 多轮题（T6）的前置对话历史 `[{role,content}]` |
-| `version_sensitive` | boolean | 建议 | 是否涉版本时效（T9 应为 true） |
+| `history` | object[] | 条件（T6 必填） | 前置对话历史 `[{role,content}]`；role 仅 user/assistant，user 开始、交替、assistant 结尾 |
+| `negative_type` | enum(absolute,near_miss,temporal) | 条件（T7 必填） | 负样本类型：绝对 / 近似 / 时效；非 T7 不得填写 |
+| `unanswerable_reason` | string | 条件（T7 必填） | 为什么语料无法回答；非 T7 不得填写 |
+| `version_sensitive` | boolean | ✅ | 是否涉版本时效（T9 必须为 true） |
 | `must_cite` | boolean | 建议 | 是否要求给出引用 |
 | `notes` | string | 否 | 标注备注、易错点说明 |
 | `source_corpus_id` | string | ✅ | 语料指纹 id，绑定语料版本 |
@@ -151,6 +153,8 @@
 ```
 
 > **gold_chunk_ids 的重要性**：第 4 章的检索指标（Recall@k、nDCG@k、MRR）都依赖"标准相关 chunk 集合"。没有 gold chunk，只能评生成质量、无法评检索质量、也就无法做检索侧的版本对比。因此凡 T1–T6、T8、T9 题都应标注 gold chunk；T7 无 gold chunk（本身就是不可回答）。
+>
+> **条件字段口径（2026-12-05 任务 3 固化）**：T7 额外必填 `negative_type` 与 `unanswerable_reason`，且 `gold_doc_ids` / `gold_chunk_ids` 必须为空数组；T6 必须提供 `history`；T9 必须 `version_sensitive=true`。以上约束由 `evals/schema/validate_questions.py` 机器校验，字段定义与 `evals/schema/README.md` 保持一致。
 
 ### 3.5 题集生成的三条路径
 
@@ -252,7 +256,7 @@
 1. 读语料 → 选点 → 按分类法判定题型。
 2. 写 question（避免泄漏答案）、expected_answer（覆盖全部关键事实）、key_facts（逐条拆解）。
 3. 标注 gold_doc_ids / gold_chunk_ids（在语料中定位支撑段落）。
-4. 标 answerable、format、chat_mode、difficulty、must_cite、version_sensitive（T9 为 true）。
+4. 标 answerable、format、chat_mode、difficulty、must_cite、version_sensitive（T9 为 true）；T7 另标 negative_type 与 unanswerable_reason。
 5. 自查：能否被该题区分？是否有依据？是否泄漏？
 6. 提交复核（双 LLM 交叉标注 + κ 检验 + 人工仲裁）→ 进 dev 集。
 7. 定版时按分层抽样切出 test / regression。

@@ -197,7 +197,7 @@
 
 ### 任务 3：题集 Schema 与校验工具链
 
-- [ ] 状态：待开始（依赖任务 2）
+- [x] 状态：已完成（2026-12-05）。产出 `evals/schema/`：`README.md`（字段规范 + T1–T9 条件约束矩阵 + 完整规则清单）、`validate_questions.py`（独立 CLI，纯 Python 标准库；schema/gold 存在性/答案泄漏 n-gram/T7/T6/T9 校验）、`samples/valid-all-types.jsonl`（T1–T9 各 1 条真实 chunk 合法样例）与 `samples/invalid/` 11 个非法反例；`--self-test` 全部 PASS（合法样例 9 题 0 error 0 warning，11 个反例全部命中预期规则）。docs 3.4 已同步补 `negative_type` / `unanswerable_reason` 并校正 `gold_chunk_ids`、`version_sensitive` 必填口径；校验工具不放入 `__tests__`、不接入现有 CI。
 - 目标：固化 JSONL Schema 与自动校验能力，让"缺 gold / 泄漏 / 假负样本 / 缺 history"在入库前就能被拦截。
 - 输入/依据：第 3.4 节（JSONL Schema）、第 3.5 节（路径 B 泄漏检测）、第 3.6/3.7 节（T7/T6 约束）。
 - 产出：
