@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "questions": 168,
+    "candidates": 10,
+    "possible_leakage": 1,
+    "annotation_contamination": 0
+  },
+  "candidates": [
+    {
+      "question_id": "seed-t1-d2-0001",
+      "chunk_id": "5ecc4c37-da77-44ed-965f-dd1d04b68673",
+      "corpus_doc_id": "d2-01",
+      "coverage": 0.679,
+      "question_coverage": 0.308,
+      "lcs": 11,
+      "matched_fact_indexes": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "question_id": "seed-t1-d4-0001",
+      "chunk_id": "bc13d278-ad3b-4323-b81a-8a7fcdee2ed0",
+      "corpus_doc_id": "d4-04",
+      "coverage": 0.605,
+      "question_coverage": 0.433,
+      "lcs": 4,
+      "matched_fact_indexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "question_id": "syn-t1-d1-0003",
+      "chunk_id": "b3a99707-c340-4ecd-b647-578a167ba180",
+      "corpus_doc_id": "d1-01",
+      "coverage": 0.92,
+      "question_coverage": 0.0,
+      "lcs": 14,
+      "matched_fact_indexes": [
+        0
+      ]
+    },
+    {
+      "question_id": "syn-t1-d1-0003",
+      "chunk_id": "8a07ff4a-c6c6-4cf0-b486-f38e81195b85",
+      "corpus_doc_id": "d1-05",
+      "coverage": 1.0,
+      "question_coverage": 0.0,
+      "lcs": 18,
+      "matched_fact_indexes": [
+        0,
+        1
+      ],
+      "possible_leakage": true
+    },
+    {
+      "question_id": "syn-t1-d5-0002",
+      "chunk_id": "69c15d21-94c4-4d07-a7c6-b997c2a89807",
+      "corpus_doc_id": "d5-09",
+      "coverage": 0.81,
+      "question_coverage": 0.0,
+      "lcs": 5,
+      "matched_fact_indexes": [
+        1
+      ]
+    },
+    {
+      "question_id": "syn-t1-d7-0001",
+      "chunk_id": "1c41ad17-87f2-47b0-8e24-d069470cc9d1",
+      "corpus_doc_id": "d7-02",
+      "coverage": 0.7,
+      "question_coverage": 0.105,
+      "lcs": 8,
+      "matched_fact_indexes": []
+    },
+    {
+      "question_id": "syn-t1-d7-0001",
+      "chunk_id": "dfa4fe5c-cd71-44e5-afd2-14c8ff0428e5",
+      "corpus_doc_id": "d7-03",
+      "coverage": 0.8,
+      "question_coverage": 0.079,
+      "lcs": 5,
+      "matched_fact_indexes": [
+        0
+      ]
+    },
+    {
+      "question_id": "syn-t1-d7-0003",
+      "chunk_id": "15ab1823-cd61-4d52-8505-4a701c626de8",
+      "corpus_doc_id": "d7-10",
+      "coverage": 0.727,
+      "question_coverage": 0.088,
+      "lcs": 7,
+      "matched_fact_indexes": [
+        0
+      ]
+    },
+    {
+      "question_id": "syn-t1-d8-0001",
+      "chunk_id": "95dc9559-e3b6-4919-ac89-ed662c412668",
+      "corpus_doc_id": "d8-02",
+      "coverage": 0.85,
+      "question_coverage": 0.094,
+      "lcs": 5,
+      "matched_fact_indexes": [
+        1
+      ]
+    },
+    {
+      "question_id": "syn-t2-d7-0001",
+      "chunk_id": "1f1b2d07-2fdf-406c-9077-f9309b3c5839",
+      "corpus_doc_id": "d7-01",
+      "coverage": 0.73,
+      "question_coverage": 0.085,
+      "lcs": 12,
+      "matched_fact_indexes": []
+    }
+  ],
+  "possible_leakage": [
+    {
+      "question_id": "syn-t1-d1-0003",
+      "chunk_id": "8a07ff4a-c6c6-4cf0-b486-f38e81195b85",
+      "corpus_doc_id": "d1-05",
+      "coverage": 1.0,
+      "question_coverage": 0.0,
+      "lcs": 18,
+      "matched_fact_indexes": [
+        0,
+        1
+      ],
+      "possible_leakage": true
+    }
+  ],
+  "annotation_contamination": []
+}

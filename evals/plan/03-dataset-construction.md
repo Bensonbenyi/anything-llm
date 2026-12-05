@@ -199,7 +199,7 @@
 
 ### P0：口径冻结、资产盘点与目标矩阵
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-05）**。产出 `evals/corpus-full/planning/`（target-matrix-v1.json、generate_target_matrix.py、doc-grouping-rules.md、generate_doc_groups.py、difficulty-rubric.md、scope-freeze.md、docs-sync-list.md）；矩阵自检通过。
 - 目标：把 v1.0 的规模、配比、分集、Schema 口径冻结成可校验的基线文件；盘点 Pilot 资产，明确哪些复用、哪些封存。
 - 输入/依据：本文件第 0–2 节、第 1.1–1.7 节；现有 `evals/corpus-small/`、`evals/datasets/corpus-small-0e483c54a04d/`、`evals/schema/`。
 - 产出：
@@ -218,7 +218,7 @@
 
 ### P1：Schema v2 与标注规范
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-05）**。`evals/schema/README.md` 升级 v2、`samples/v2/`（T1–T9 + T7 五类 + 鲁棒性 6 场景 + 14 个非法反例）、`migrate_v1_to_v2.py`、`qset-v2-pilot/`（168 题 + migration-report）齐备；168 题 v2 strict 0 ERROR。
 - 目标：把新方案要求的 Gold 多证据、版本关系、鲁棒性场景、可复现字段固化为 Schema v2，并完成 Pilot 168 题迁移。
 - 输入/依据：第 3.4 节字段规范、第 1.4–1.7 节、现有 `evals/schema/README.md` 与 `validate_questions.py`。
 - 产出：
@@ -240,7 +240,7 @@
 
 ### P2：Pilot 流程验证（复用 168 题）
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-05）**。`qset-v2-pilot/pilot-validation-report.md`、`pilot-issues.md`、`scorer-contract.md`、`contract-check.json` 齐备；168 题 v2 strict 0 ERROR、46 WARN 全复核、契约检查 168/168。
 - 目标：用现有 corpus-small / 842 chunk / 168 题验证 Schema v2、校验器 v2、路径 A/B 流程与评分器接口，避免在 800 篇全量上返工。
 - 输入/依据：P1 的 v2 Schema 与迁移题集；现有 `path-a/`、`path-b/`、`validate_questions.py`、阶段 02 的 chunk/trice 标识。
 - 产出：
@@ -256,7 +256,7 @@
 
 ### P3：校验工具链 v2
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-05）**。`validate_questions_v2.py`（九类校验 + `--suggest-alternatives` + `--strict` + `--dedup-report` + `--check-reproducibility` + `--self-test`）已实现；自测 PASS；Pilot 产出 duplication-report / alternative-gold-candidates，可复现检查 80/80 通过。
 - 目标：把“缺 gold / 泄漏 / 假负样本 / 缺 history / 版本关系不完整 / 证据组不闭合 / ID 重复 / 近重复”做成入库前自动拦截。
 - 输入/依据：P1 Schema v2、P2 验证问题清单、第 8 节质量控制要求。
 - 产出：

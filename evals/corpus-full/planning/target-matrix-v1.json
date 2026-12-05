@@ -1,0 +1,573 @@
+{
+  "matrix_version": "target-matrix-v1",
+  "dataset_version": "v1.0",
+  "qset_version": "qset-v1",
+  "corpus": "corpus-full",
+  "seed": 20261205,
+  "algorithm": "weighted IPF (focus=1.8 / normal=1.0 / weak=0.6) -> largest remainder per row -> row/column compensation; deterministic",
+  "generated_by": "evals/corpus-full/planning/generate_target_matrix.py",
+  "global": {
+    "total": 1000,
+    "types": {
+      "T1": 160,
+      "T2": 140,
+      "T3": 200,
+      "T4": 110,
+      "T5": 100,
+      "T6": 90,
+      "T7": 80,
+      "T8": 70,
+      "T9": 50
+    },
+    "difficulty": {
+      "easy": 300,
+      "medium": 500,
+      "hard": 200
+    },
+    "formats": {
+      "pdf": 205,
+      "docx": 180,
+      "xlsx": 105,
+      "md": 310
+    }
+  },
+  "domains": {
+    "D1": {
+      "total": 125,
+      "types": {
+        "T1": 25,
+        "T2": 13,
+        "T3": 27,
+        "T4": 24,
+        "T5": 11,
+        "T6": 6,
+        "T7": 9,
+        "T8": 7,
+        "T9": 3
+      },
+      "difficulty": {
+        "easy": 37,
+        "medium": 63,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 25,
+        "docx": 20,
+        "xlsx": 25,
+        "md": 30
+      },
+      "subdomains": {
+        "D1.1 大家电说明书": {
+          "types": {
+            "T1": 13,
+            "T2": 7,
+            "T3": 14,
+            "T4": 12,
+            "T5": 6,
+            "T6": 3,
+            "T7": 5,
+            "T8": 4,
+            "T9": 2
+          }
+        },
+        "D1.2 小电器说明书": {
+          "types": {
+            "T1": 12,
+            "T2": 6,
+            "T3": 13,
+            "T4": 12,
+            "T5": 5,
+            "T6": 3,
+            "T7": 4,
+            "T8": 3,
+            "T9": 1
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    },
+    "D2": {
+      "total": 125,
+      "types": {
+        "T1": 14,
+        "T2": 12,
+        "T3": 28,
+        "T4": 9,
+        "T5": 11,
+        "T6": 10,
+        "T7": 16,
+        "T8": 15,
+        "T9": 10
+      },
+      "difficulty": {
+        "easy": 38,
+        "medium": 62,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 35,
+        "docx": 45,
+        "xlsx": 5,
+        "md": 15
+      },
+      "subdomains": {
+        "D2.1 劳动合同": {
+          "types": {
+            "T1": 5,
+            "T2": 4,
+            "T3": 10,
+            "T4": 3,
+            "T5": 4,
+            "T6": 4,
+            "T7": 6,
+            "T8": 5,
+            "T9": 4
+          }
+        },
+        "D2.2 采购合同": {
+          "types": {
+            "T1": 5,
+            "T2": 4,
+            "T3": 9,
+            "T4": 3,
+            "T5": 4,
+            "T6": 3,
+            "T7": 5,
+            "T8": 5,
+            "T9": 3
+          }
+        },
+        "D2.3 服务条款": {
+          "types": {
+            "T1": 4,
+            "T2": 4,
+            "T3": 9,
+            "T4": 3,
+            "T5": 3,
+            "T6": 3,
+            "T7": 5,
+            "T8": 5,
+            "T9": 3
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    },
+    "D3": {
+      "total": 125,
+      "types": {
+        "T1": 24,
+        "T2": 13,
+        "T3": 27,
+        "T4": 8,
+        "T5": 10,
+        "T6": 10,
+        "T7": 15,
+        "T8": 13,
+        "T9": 5
+      },
+      "difficulty": {
+        "easy": 37,
+        "medium": 63,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 30,
+        "docx": 25,
+        "xlsx": 15,
+        "md": 30
+      },
+      "subdomains": {
+        "D3.1 药品/器械说明": {
+          "types": {
+            "T1": 8,
+            "T2": 5,
+            "T3": 9,
+            "T4": 3,
+            "T5": 4,
+            "T6": 4,
+            "T7": 5,
+            "T8": 5,
+            "T9": 2
+          }
+        },
+        "D3.2 健康科普": {
+          "types": {
+            "T1": 8,
+            "T2": 4,
+            "T3": 9,
+            "T4": 3,
+            "T5": 3,
+            "T6": 3,
+            "T7": 5,
+            "T8": 4,
+            "T9": 2
+          }
+        },
+        "D3.3 诊疗流程": {
+          "types": {
+            "T1": 8,
+            "T2": 4,
+            "T3": 9,
+            "T4": 2,
+            "T5": 3,
+            "T6": 3,
+            "T7": 5,
+            "T8": 4,
+            "T9": 1
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    },
+    "D4": {
+      "total": 125,
+      "types": {
+        "T1": 24,
+        "T2": 22,
+        "T3": 26,
+        "T4": 7,
+        "T5": 19,
+        "T6": 6,
+        "T7": 8,
+        "T8": 7,
+        "T9": 6
+      },
+      "difficulty": {
+        "easy": 38,
+        "medium": 62,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 40,
+        "docx": 10,
+        "xlsx": 5,
+        "md": 45
+      },
+      "subdomains": {
+        "D4.1 实验论文": {
+          "types": {
+            "T1": 8,
+            "T2": 8,
+            "T3": 9,
+            "T4": 3,
+            "T5": 7,
+            "T6": 2,
+            "T7": 3,
+            "T8": 3,
+            "T9": 2
+          }
+        },
+        "D4.2 综述": {
+          "types": {
+            "T1": 8,
+            "T2": 7,
+            "T3": 9,
+            "T4": 2,
+            "T5": 6,
+            "T6": 2,
+            "T7": 3,
+            "T8": 2,
+            "T9": 2
+          }
+        },
+        "D4.3 数据集说明": {
+          "types": {
+            "T1": 8,
+            "T2": 7,
+            "T3": 8,
+            "T4": 2,
+            "T5": 6,
+            "T6": 2,
+            "T7": 2,
+            "T8": 2,
+            "T9": 2
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    },
+    "D5": {
+      "total": 125,
+      "types": {
+        "T1": 15,
+        "T2": 25,
+        "T3": 16,
+        "T4": 9,
+        "T5": 20,
+        "T6": 20,
+        "T7": 9,
+        "T8": 5,
+        "T9": 6
+      },
+      "difficulty": {
+        "easy": 37,
+        "medium": 63,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 10,
+        "docx": 25,
+        "xlsx": 0,
+        "md": 65
+      },
+      "subdomains": {
+        "D5.1 短篇": {
+          "types": {
+            "T1": 8,
+            "T2": 13,
+            "T3": 8,
+            "T4": 5,
+            "T5": 10,
+            "T6": 10,
+            "T7": 5,
+            "T8": 3,
+            "T9": 3
+          }
+        },
+        "D5.2 章节体连载": {
+          "types": {
+            "T1": 7,
+            "T2": 12,
+            "T3": 8,
+            "T4": 4,
+            "T5": 10,
+            "T6": 10,
+            "T7": 4,
+            "T8": 2,
+            "T9": 3
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    },
+    "D6": {
+      "total": 125,
+      "types": {
+        "T1": 21,
+        "T2": 20,
+        "T3": 23,
+        "T4": 21,
+        "T5": 9,
+        "T6": 15,
+        "T7": 7,
+        "T8": 4,
+        "T9": 5
+      },
+      "difficulty": {
+        "easy": 38,
+        "medium": 62,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 20,
+        "docx": 10,
+        "xlsx": 5,
+        "md": 65
+      },
+      "subdomains": {
+        "D6.1 API 参考": {
+          "types": {
+            "T1": 7,
+            "T2": 7,
+            "T3": 8,
+            "T4": 7,
+            "T5": 3,
+            "T6": 5,
+            "T7": 3,
+            "T8": 2,
+            "T9": 2
+          }
+        },
+        "D6.2 部署运维": {
+          "types": {
+            "T1": 7,
+            "T2": 7,
+            "T3": 8,
+            "T4": 7,
+            "T5": 3,
+            "T6": 5,
+            "T7": 2,
+            "T8": 1,
+            "T9": 2
+          }
+        },
+        "D6.3 FAQ": {
+          "types": {
+            "T1": 7,
+            "T2": 6,
+            "T3": 7,
+            "T4": 7,
+            "T5": 3,
+            "T6": 5,
+            "T7": 2,
+            "T8": 1,
+            "T9": 1
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    },
+    "D7": {
+      "total": 125,
+      "types": {
+        "T1": 24,
+        "T2": 13,
+        "T3": 27,
+        "T4": 24,
+        "T5": 10,
+        "T6": 6,
+        "T7": 8,
+        "T8": 7,
+        "T9": 6
+      },
+      "difficulty": {
+        "easy": 37,
+        "medium": 63,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 20,
+        "docx": 25,
+        "xlsx": 45,
+        "md": 10
+      },
+      "subdomains": {
+        "D7.1 财报": {
+          "types": {
+            "T1": 8,
+            "T2": 5,
+            "T3": 9,
+            "T4": 8,
+            "T5": 4,
+            "T6": 2,
+            "T7": 3,
+            "T8": 3,
+            "T9": 2
+          }
+        },
+        "D7.2 价格与预算表": {
+          "types": {
+            "T1": 8,
+            "T2": 4,
+            "T3": 9,
+            "T4": 8,
+            "T5": 3,
+            "T6": 2,
+            "T7": 3,
+            "T8": 2,
+            "T9": 2
+          }
+        },
+        "D7.3 商业计划": {
+          "types": {
+            "T1": 8,
+            "T2": 4,
+            "T3": 9,
+            "T4": 8,
+            "T5": 3,
+            "T6": 2,
+            "T7": 2,
+            "T8": 2,
+            "T9": 2
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    },
+    "D8": {
+      "total": 125,
+      "types": {
+        "T1": 13,
+        "T2": 22,
+        "T3": 26,
+        "T4": 8,
+        "T5": 10,
+        "T6": 17,
+        "T7": 8,
+        "T8": 12,
+        "T9": 9
+      },
+      "difficulty": {
+        "easy": 38,
+        "medium": 62,
+        "hard": 25
+      },
+      "formats": {
+        "pdf": 25,
+        "docx": 20,
+        "xlsx": 5,
+        "md": 50
+      },
+      "subdomains": {
+        "D8.1 新闻稿": {
+          "types": {
+            "T1": 7,
+            "T2": 11,
+            "T3": 13,
+            "T4": 4,
+            "T5": 5,
+            "T6": 9,
+            "T7": 4,
+            "T8": 6,
+            "T9": 5
+          }
+        },
+        "D8.2 博客专栏": {
+          "types": {
+            "T1": 6,
+            "T2": 11,
+            "T3": 13,
+            "T4": 4,
+            "T5": 5,
+            "T6": 8,
+            "T7": 4,
+            "T8": 6,
+            "T9": 4
+          }
+        }
+      },
+      "per_doc": {
+        "docs": 100,
+        "average_questions_per_doc": 1.25,
+        "docs_with_two_questions": 25,
+        "docs_with_one_question": 75
+      }
+    }
+  }
+}

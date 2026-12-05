@@ -1,0 +1,148 @@
+{
+  "migration_version": "pilot-v2",
+  "schema_version": "v2",
+  "source_dataset": "corpus-small-0e483c54a04d",
+  "source_paths": [
+    "path-a/seed-d1-d4.jsonl",
+    "path-a/seed-d5-d8.jsonl",
+    "path-a/t6-multiturn.jsonl",
+    "path-a/t7-unanswerable.jsonl",
+    "path-a/t8-near-miss.jsonl",
+    "path-a/t9-version-sensitive.jsonl",
+    "path-b/synthesized-t1.jsonl",
+    "path-b/synthesized-t2.jsonl",
+    "path-b/synthesized-t3.jsonl",
+    "path-b/synthesized-t4.jsonl",
+    "path-b/synthesized-t5.jsonl"
+  ],
+  "total": 168,
+  "files": {
+    "path-a/seed-d1-d4.jsonl": 20,
+    "path-a/seed-d5-d8.jsonl": 20,
+    "path-a/t6-multiturn.jsonl": 13,
+    "path-a/t7-unanswerable.jsonl": 24,
+    "path-a/t8-near-miss.jsonl": 13,
+    "path-a/t9-version-sensitive.jsonl": 8,
+    "path-b/synthesized-t1.jsonl": 24,
+    "path-b/synthesized-t2.jsonl": 11,
+    "path-b/synthesized-t3.jsonl": 16,
+    "path-b/synthesized-t4.jsonl": 11,
+    "path-b/synthesized-t5.jsonl": 8
+  },
+  "by_category": {
+    "T1": 32,
+    "T2": 19,
+    "T3": 24,
+    "T4": 19,
+    "T5": 16,
+    "T6": 13,
+    "T7": 24,
+    "T8": 13,
+    "T9": 8
+  },
+  "by_domain": {
+    "D1": 21,
+    "D2": 21,
+    "D3": 21,
+    "D4": 21,
+    "D5": 21,
+    "D6": 21,
+    "D7": 21,
+    "D8": 21
+  },
+  "field_fill_counts": {
+    "evidence_groups": 39,
+    "version_context": 8,
+    "history": 13,
+    "distractor_chunk_ids": 13
+  },
+  "t9_version_context": {
+    "t9-d1-0001": {
+      "doc_version": "v2.1",
+      "effective_date": "not-stated",
+      "publish_date": "not-stated",
+      "supersedes": "v2.0",
+      "question_time_scope": "v2.1（当前硬件版本；旧版 v2.0 值仅作对照）"
+    },
+    "t9-d2-0001": {
+      "doc_version": "2025 修订版",
+      "effective_date": "2025-01-01",
+      "publish_date": "not-stated",
+      "supersedes": "2024 版",
+      "question_time_scope": "2025 版（现行）"
+    },
+    "t9-d3-0001": {
+      "doc_version": "2025 年 3 月修订版",
+      "effective_date": "2025-04-01",
+      "publish_date": "2025-03",
+      "supersedes": "2024 版",
+      "question_time_scope": "2025 修订版（现行）"
+    },
+    "t9-d4-0001": {
+      "doc_version": "2025 修订版",
+      "effective_date": "not-stated",
+      "publish_date": "2025",
+      "supersedes": "2024 版",
+      "question_time_scope": "2025 修订版（现行）"
+    },
+    "t9-d5-0001": {
+      "doc_version": "2025 修订版",
+      "effective_date": "not-stated",
+      "publish_date": "2025",
+      "supersedes": "2024 年初版第一章",
+      "question_time_scope": "2025 修订版第一章（第二、三章仍按初版）"
+    },
+    "t9-d6-0001": {
+      "doc_version": "v2",
+      "effective_date": "not-stated",
+      "publish_date": "not-stated",
+      "supersedes": "v1",
+      "question_time_scope": "v2（v1 于 2025-12-31 退役）"
+    },
+    "t9-d7-0001": {
+      "doc_version": "2025 年度",
+      "effective_date": "2025-01-01",
+      "publish_date": "not-stated",
+      "supersedes": "2024 年度报告",
+      "question_time_scope": "2025 年度（报告期 2025-01-01 至 2025-12-31）"
+    },
+    "t9-d8-0001": {
+      "doc_version": "2025 修订版",
+      "effective_date": "not-stated",
+      "publish_date": "2025-08",
+      "supersedes": "2024 年初版",
+      "question_time_scope": "2025 修订版（现行）"
+    }
+  },
+  "provenance_recipe": {
+    "source_sha256": "单 gold 文档=该文件 SHA-256；多 gold 文档=按 doc_id 排序后以 | 拼接各 SHA-256 再取 SHA-256；T7 无 gold 为空字符串",
+    "doc_version": "取 manifest.version_label，缺失时从文档标题提取 vN.N，否则 n/a",
+    "dataset_version": "pilot-v2",
+    "annotation_version": "ann-v2",
+    "chunk_config": "500/20",
+    "embedding_model": "Xenova/bge-small-zh-v1.5",
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+  },
+  "checks": [
+    {
+      "name": "total_168",
+      "passed": true,
+      "actual": 168
+    },
+    {
+      "name": "t9_version_context_8",
+      "passed": true,
+      "actual": 8
+    },
+    {
+      "name": "t7_no_gold",
+      "passed": true,
+      "actual": 0
+    },
+    {
+      "name": "non_t7_has_primary_gold",
+      "passed": true,
+      "actual": 0
+    }
+  ]
+}

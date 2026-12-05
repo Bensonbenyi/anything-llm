@@ -1,0 +1,343 @@
+{
+  "summary": {
+    "questions": 168,
+    "near_duplicate_questions_error": 0,
+    "near_duplicate_questions_warn": 0,
+    "duplicate_answers_error": 0,
+    "duplicate_answers_warn": 0,
+    "gold_reuse_error_docs": 18,
+    "gold_reuse_warn_docs": 14
+  },
+  "near_duplicate_questions": {
+    "error": [],
+    "warn": []
+  },
+  "duplicate_answers": {
+    "error": [],
+    "warn": []
+  },
+  "gold_reuse": {
+    "error": [
+      {
+        "doc_id": "d1-01",
+        "count": 7,
+        "questions": [
+          "seed-t1-d1-0001",
+          "seed-t2-d1-0001",
+          "seed-t3-d1-0001",
+          "t6-d1-0001",
+          "t8-d1-0001",
+          "t9-d1-0001",
+          "syn-t3-d1-0002"
+        ]
+      },
+      {
+        "doc_id": "d1-03",
+        "count": 4,
+        "questions": [
+          "seed-t3-d1-0001",
+          "t6-d1-0001",
+          "t8-d1-0001",
+          "syn-t4-d1-0001"
+        ]
+      },
+      {
+        "doc_id": "d2-02",
+        "count": 6,
+        "questions": [
+          "seed-t1-d2-0001",
+          "seed-t2-d2-0001",
+          "t6-d2-0001",
+          "t9-d2-0001",
+          "syn-t3-d2-0001",
+          "syn-t5-d2-0001"
+        ]
+      },
+      {
+        "doc_id": "d2-09",
+        "count": 4,
+        "questions": [
+          "seed-t5-d2-0001",
+          "t8-d2-0003",
+          "syn-t3-d2-0002",
+          "syn-t4-d2-0001"
+        ]
+      },
+      {
+        "doc_id": "d3-03",
+        "count": 4,
+        "questions": [
+          "seed-t2-d3-0001",
+          "t6-d3-0001",
+          "syn-t3-d3-0002",
+          "syn-t5-d3-0001"
+        ]
+      },
+      {
+        "doc_id": "d3-09",
+        "count": 4,
+        "questions": [
+          "seed-t3-d3-0001",
+          "seed-t4-d3-0001",
+          "t8-d3-0003",
+          "syn-t3-d3-0002"
+        ]
+      },
+      {
+        "doc_id": "d4-01",
+        "count": 7,
+        "questions": [
+          "seed-t1-d4-0001",
+          "seed-t2-d4-0001",
+          "seed-t5-d4-0001",
+          "t6-d4-0001",
+          "t8-d4-0001",
+          "syn-t3-d4-0001",
+          "syn-t3-d4-0002"
+        ]
+      },
+      {
+        "doc_id": "d4-02",
+        "count": 4,
+        "questions": [
+          "seed-t5-d4-0001",
+          "t6-d4-0001",
+          "syn-t2-d4-0001",
+          "syn-t3-d4-0001"
+        ]
+      },
+      {
+        "doc_id": "d5-05",
+        "count": 6,
+        "questions": [
+          "seed-t4-d5-0001",
+          "t6-d5-0001",
+          "t6-d5-0004",
+          "t8-d5-0001",
+          "syn-t1-d5-0002",
+          "syn-t3-d5-0001"
+        ]
+      },
+      {
+        "doc_id": "d5-09",
+        "count": 4,
+        "questions": [
+          "seed-t3-d5-0001",
+          "t6-d5-0002",
+          "t6-d5-0004",
+          "syn-t3-d5-0002"
+        ]
+      },
+      {
+        "doc_id": "d5-10",
+        "count": 5,
+        "questions": [
+          "seed-t3-d5-0001",
+          "t6-d5-0002",
+          "t6-d5-0003",
+          "t9-d5-0001",
+          "syn-t3-d5-0002"
+        ]
+      },
+      {
+        "doc_id": "d6-02",
+        "count": 4,
+        "questions": [
+          "seed-t1-d6-0001",
+          "t9-d6-0001",
+          "syn-t3-d6-0001",
+          "syn-t5-d6-0001"
+        ]
+      },
+      {
+        "doc_id": "d6-03",
+        "count": 4,
+        "questions": [
+          "seed-t2-d6-0001",
+          "seed-t3-d6-0001",
+          "syn-t3-d6-0001",
+          "syn-t4-d6-0001"
+        ]
+      },
+      {
+        "doc_id": "d6-04",
+        "count": 4,
+        "questions": [
+          "t6-d6-0001",
+          "t8-d6-0001",
+          "syn-t1-d6-0001",
+          "syn-t3-d6-0001"
+        ]
+      },
+      {
+        "doc_id": "d7-01",
+        "count": 5,
+        "questions": [
+          "t6-d7-0001",
+          "t9-d7-0001",
+          "syn-t1-d7-0001",
+          "syn-t3-d7-0001",
+          "syn-t5-d7-0001"
+        ]
+      },
+      {
+        "doc_id": "d7-05",
+        "count": 4,
+        "questions": [
+          "seed-t2-d7-0001",
+          "seed-t3-d7-0001",
+          "t8-d7-0001",
+          "syn-t4-d7-0001"
+        ]
+      },
+      {
+        "doc_id": "d8-01",
+        "count": 4,
+        "questions": [
+          "seed-t1-d8-0001",
+          "seed-t4-d8-0001",
+          "t6-d8-0003",
+          "syn-t3-d8-0001"
+        ]
+      },
+      {
+        "doc_id": "d8-07",
+        "count": 4,
+        "questions": [
+          "t6-d8-0002",
+          "t8-d8-0001",
+          "syn-t2-d8-0001",
+          "syn-t3-d8-0002"
+        ]
+      }
+    ],
+    "warn": [
+      {
+        "doc_id": "d1-07",
+        "count": 3,
+        "questions": [
+          "seed-t4-d1-0001",
+          "syn-t3-d1-0001",
+          "syn-t4-d1-0002"
+        ]
+      },
+      {
+        "doc_id": "d2-05",
+        "count": 3,
+        "questions": [
+          "seed-t3-d2-0001",
+          "seed-t4-d2-0001",
+          "t8-d2-0002"
+        ]
+      },
+      {
+        "doc_id": "d2-10",
+        "count": 3,
+        "questions": [
+          "t8-d2-0003",
+          "syn-t1-d2-0003",
+          "syn-t3-d2-0002"
+        ]
+      },
+      {
+        "doc_id": "d3-02",
+        "count": 3,
+        "questions": [
+          "t8-d3-0001",
+          "syn-t2-d3-0001",
+          "syn-t3-d3-0001"
+        ]
+      },
+      {
+        "doc_id": "d4-06",
+        "count": 3,
+        "questions": [
+          "t9-d4-0001",
+          "syn-t1-d4-0001",
+          "syn-t3-d4-0002"
+        ]
+      },
+      {
+        "doc_id": "d4-07",
+        "count": 3,
+        "questions": [
+          "t8-d4-0001",
+          "syn-t2-d4-0003",
+          "syn-t3-d4-0002"
+        ]
+      },
+      {
+        "doc_id": "d4-10",
+        "count": 3,
+        "questions": [
+          "seed-t3-d4-0001",
+          "seed-t4-d4-0001",
+          "syn-t1-d4-0003"
+        ]
+      },
+      {
+        "doc_id": "d5-02",
+        "count": 3,
+        "questions": [
+          "seed-t1-d5-0001",
+          "seed-t2-d5-0001",
+          "syn-t3-d5-0001"
+        ]
+      },
+      {
+        "doc_id": "d6-09",
+        "count": 3,
+        "questions": [
+          "seed-t3-d6-0001",
+          "t8-d6-0002",
+          "syn-t4-d6-0002"
+        ]
+      },
+      {
+        "doc_id": "d7-04",
+        "count": 3,
+        "questions": [
+          "seed-t1-d7-0001",
+          "seed-t4-d7-0001",
+          "syn-t3-d7-0001"
+        ]
+      },
+      {
+        "doc_id": "d7-06",
+        "count": 3,
+        "questions": [
+          "seed-t3-d7-0001",
+          "t8-d7-0001",
+          "syn-t4-d7-0002"
+        ]
+      },
+      {
+        "doc_id": "d8-02",
+        "count": 3,
+        "questions": [
+          "seed-t4-d8-0001",
+          "t6-d8-0001",
+          "syn-t3-d8-0001"
+        ]
+      },
+      {
+        "doc_id": "d8-06",
+        "count": 3,
+        "questions": [
+          "seed-t5-d8-0001",
+          "t8-d8-0001",
+          "syn-t3-d8-0002"
+        ]
+      },
+      {
+        "doc_id": "d8-08",
+        "count": 3,
+        "questions": [
+          "t6-d8-0002",
+          "syn-t1-d8-0002",
+          "syn-t3-d8-0002"
+        ]
+      }
+    ]
+  }
+}
