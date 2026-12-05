@@ -73,11 +73,11 @@ describe("retrieval metrics", () => {
 ```json
 {
   "snapshot_id": "baseline-2026-12-02",
-  "corpus_id": "anythingllm-docs-v1",
+  "corpus_id": "multi-domain-8-v1",
   "dataset_version": "rag-eval-v1",
-  "config": { "topN": 4, "similarityThreshold": 0.25, "vectorSearchMode": "default", "chunkSize": 1000 },
-  "embedding_model": "text-embedding-3-small",
-  "llm_model": "gpt-4o-mini",
+  "config": { "topN": 4, "similarityThreshold": 0.25, "vectorSearchMode": "default", "chunkSize": 500 },
+  "embedding_model": "Xenova/bge-small-zh-v1.5",
+  "llm_model": "glm-5.3-flash",
   "metrics": {
     "recall_at_4": 0.72, "ndcg_at_4": 0.66, "context_recall": 0.78,
     "faithfulness": 0.86, "correctness": 0.75, "refusal_accuracy": 0.91,
@@ -122,7 +122,7 @@ function evaluateGate({ baseline, current, stats }) {
 
 | Suite | 语料 | 题量 | 评分 | 用途 |
 |---|---|---|---|---|
-| `quick` | corpus-small | regression 集 ~60 | 确定性指标全量 + LLM-judge 抽 10 题 | PR 门禁（快） |
+| `quick` | corpus-small | regression 集（PoC ~24 / 正式基线 ~60） | 确定性指标全量 + LLM-judge 抽 10 题 | PR 门禁（快） |
 | `full` | corpus-large | test 集全量 | 全部 LLM-judge + 性能压测 | nightly（全） |
 
 ### 8.5 GitHub Actions 集成（新 workflow 示例）
@@ -168,7 +168,7 @@ jobs:
         with: { name: rag-eval-report, path: evals/reports/ }
 ```
 
-> **成本控制要点**：PR 只跑 `suite=quick`（60 题、小语料、LLM-judge 仅抽检），把 token 成本压到可接受；全量 LLM-judge 与压测放 nightly。若不便在 CI 用云 API，可用本地 Ollama + 本地 embedding（仓库已支持 `EmbeddingEngines/ollama`、`localAi` 等）实现零外部依赖回归。
+> **成本控制要点**：PR 只跑 `suite=quick`（regression 集，PoC ~24 / 正式基线 ~60，小语料、LLM-judge 仅抽检），把 token 成本压到可接受；全量 LLM-judge 与压测放 nightly。若不便在 CI 用云 API，可用本地 Ollama + 本地 embedding（仓库已支持 `EmbeddingEngines/ollama`、`localAi` 等）实现零外部依赖回归。
 
 ### 8.6 触发矩阵
 

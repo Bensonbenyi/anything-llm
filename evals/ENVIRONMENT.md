@@ -84,7 +84,7 @@ API 限流：智谱按**账户×模型的并发数**限制（无固定 RPM 数�
 ## 8. 数据外发结论（方案 10.2 两问）
 
 1. **成本可承受**：glm-5.3-flash 定价为 GLM-5.3 的 1/10（限时 1/20）；评测调用量（题集 × 实验轮 × judge 2~3 次/题）量级下成本可控。已实测两轮 RAG 问答正常返回。
-2. **数据允许外发**：评测语料为**自建虚构内容**（`evals/corpus/guanlan-rag-whitepaper.md`，无 PII/无真实企业数据）→ chat/judge 外发合规。embedding 与 rerank 全本地 ONNX，语料文本不出域。trace 中禁止出现 API key 与密钥值（已遵守）。
+2. **数据允许外发**：评测语料为**自建虚构内容**（阶段 03 扩展为多领域虚构语料集，种子为 `evals/corpus/guanlan-rag-whitepaper.md`；真实领域+虚构内容，无 PII、无真实企业数据、无第三方 license）→ chat/judge 外发合规。embedding 与 rerank 全本地 ONNX，语料文本不出域。trace 中禁止出现 API key 与密钥值（已遵守）。
 
 ## 9. 评测隔离规则
 
@@ -135,4 +135,4 @@ curl -s -N -X POST localhost:3001/api/workspace/rag-eval-baseline/stream-chat \
 - 首次 RAG 问答基准：`evals/artifacts/01-first-rag-chat.sse`（原始流）+ `01-first-rag-baseline.json`（结构化，sources 含 vectorId + cosine_similarity）
 - chunk 文本映射：`evals/artifacts/01-chunk-map.json`（vectorId → 完整 chunk 文本，用于核对引用）
 - rerank 验证留档：`evals/artifacts/01-rerank-verification.sse`
-- 评测语料种子：`evals/corpus/guanlan-rag-whitepaper.md`
+- 评测语料种子：`evals/corpus/guanlan-rag-whitepaper.md`（阶段 03 将扩展为 8 领域、每领域 10 篇共 80 篇的多领域虚构语料集）

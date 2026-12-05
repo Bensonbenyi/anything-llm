@@ -31,7 +31,7 @@
 |---|---|---|---|---|
 | 1 | [01-environment-setup.md](01-environment-setup.md) | Phase 0（上半） | 可运行的 AnythingLLM + Phoenix 环境、模型与环境清单 | 第 5.2 章、附录 A |
 | 2 | [02-tracing-instrumentation.md](02-tracing-instrumentation.md) | Phase 0（下半） | OTEL 埋点（默认关闭）、Phoenix 中第一条完整 span 树 | 第 5 章 |
-| 3 | [03-dataset-construction.md](03-dataset-construction.md) | Phase 1 | 语料指纹 + T1–T7 题集 JSONL + dev/test/regression 三集 + Phoenix Dataset | 第 3 章 |
+| 3 | [03-dataset-construction.md](03-dataset-construction.md) | Phase 1 | 8 领域多格式虚构语料 + 语料指纹 + T1–T9 题集 JSONL + dev/test/regression 三集 + Phoenix Dataset | 第 3 章 |
 | 4 | [04-evaluators-and-baseline.md](04-evaluators-and-baseline.md) | Phase 2 | 评分器全集、judge 校准记录、评测执行器、baseline 快照与基线报告 | 第 4、6 章 |
 | 5 | [05-version-comparison-experiments.md](05-version-comparison-experiments.md) | Phase 3 | 三个样板实验的对比报告（三表一图 + 显著性 + traceId 索引） | 第 7 章 |
 | 6 | [06-automation-regression.md](06-automation-regression.md) | Phase 4 | T1 单测、quick/full suite、gate 门禁、`rag-eval.yaml` CI、PR 自动评论 | 第 8 章 |
@@ -50,7 +50,7 @@
 
 ## 五、交付物总清单（验收时对照）
 
-- 数据：语料库 + 题集 JSONL + 语料指纹 + 标注 SOP 与 κ 记录
+- 数据：多领域虚构语料库 + 题集 JSONL + 语料指纹 + 标注 SOP 与 LLM–LLM 一致性（κ）/人工仲裁记录
 - 代码：tracing 初始化与链路包装（默认关闭）、评分器、评测执行器、gate 脚本
 - 报告：基线报告、三份对比实验报告（含帕累托图）、回归报告与趋势
 - CI：`rag-eval.yaml` + 并入 `yarn test` 的评分器/契约单测

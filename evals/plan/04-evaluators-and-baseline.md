@@ -46,7 +46,7 @@
 
 ### 6. 跑 baseline 并冻结快照
 
-17. 用仓库默认配置（topN=4、similarityThreshold=0.25、vectorSearchMode=default、chunkSize=1000、chunkOverlap=20）作为 `baseline` variant，先预热再完整跑题集。
+17. 用仓库默认检索配置（topN=4、similarityThreshold=0.25、vectorSearchMode=default）作为 `baseline` variant；评测语料切分按 bge-small-zh 窗口校准为 `chunkSize=500`、`chunkOverlap=20`（见环境清单 K9）。先预热再完整跑题集。
 18. 重跑至少一次确认可复现：确定性指标应完全一致，judge 指标差异在容差内。
 19. 产出基线报告：五层指标全量 + 切片 + 失败样例清单（题号/期望/实际/检索到的 chunk/错误类型），失败样例如实呈现，不许只挑成功题。
 20. 生成 `evals/baselines/baseline.json` 基线快照，与语料指纹、题集版本、配置、模型标识绑定（第 8.4.1 节），作为阶段 06 门禁的比较基准。

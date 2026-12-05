@@ -157,7 +157,7 @@ function isRefusal(answer) {
 ### 6.5 人工评审（Human Eval）
 
 用于：① 校准 judge（6.4）；② 对高价值题/争议题做金标准；③ 主观满意度。
-- **抽样策略**：分层抽样（覆盖 T1–T7、easy/hard、通过/失败 case 各半），避免只抽成功题。
+- **抽样策略**：分层抽样（覆盖 D1–D8 领域与子领域、T1–T9、easy/hard、通过/失败 case 各半），避免只抽成功题。
 - **评审界面**：展示 question / 检索到的上下文 / 模型回答 / 引用 / 标准答案，按 rubric 打分并记录"错误类型"（召回缺失 / 引用错误 / 幻觉 / 拒答错误 / 跑题）。
 - **成本**：每轮正式评测抽 30–50 题人工复核即可，不必全量。
 
@@ -168,7 +168,7 @@ function isRefusal(answer) {
   success_score = 0.4*correctness + 0.3*faithfulness + 0.2*citation_precision + 0.1*answer_relevance
   ```
   阈值（如 ≥ 0.7）判为成功。权重需在文档中固定并版本化，不可随结果反复调。
-- **集合聚合**：报均值 + 95% 置信区间（bootstrap），并给出切片（category × difficulty）。
+- **集合聚合**：报均值 + 95% 置信区间（bootstrap），并给出切片（domain × category × difficulty），便于按领域归因。
 - **注意**：加权分的权重选择会显著影响结论，因此正式报告应**同时给出各分项指标的原始均值**，不只给加权总分，避免"用权重掩盖问题"。
 
 ### 6.7 评测方法（如何组织一次严谨的评测）

@@ -226,7 +226,7 @@ await phoenix.experiments.runExperiment({
 ```
 rag.chat                          [CHAIN]  1.82s  case=t2-0003 variant=rerank-on
 ├─ rag.routing                    [CHAIN]  0.05s
-├─ embedding.query                [EMBEDDING] 0.09s  model=text-embedding-3-small dim=1536
+├─ embedding.query                [EMBEDDING] 0.09s  model=Xenova/bge-small-zh-v1.5 dim=512
 ├─ retrieval.similarity_search    [RETRIEVER] 0.91s top_k=4 threshold=0.25
 │   ├─ retrieval.vector_search    [RETRIEVER] 0.11s  candidates=24 (searchLimit=24)
 │   └─ retrieval.rerank           [RERANKER]  0.78s  model=ms-marco-MiniLM-L-6-v2 before=21 after=4
