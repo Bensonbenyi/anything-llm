@@ -10,3 +10,40 @@ aws_cf_deploy_anything_llm.json
 yarn.lock
 *.bak
 .idea
+
+
+#Benson local files
+
+issue_pr_template/
+FIX_*/
+
+sync-upstream.sh
+# ============================================================
+# 评测数据与实验结果（本地保留，不进入 GitHub）
+# 原则：GitHub 只保存逻辑（脚本 / 计划 / 文档 / schema）；
+#       语料、chunks、题集、指纹、灌库日志等数据全部忽略。
+# ============================================================
+
+# corpus-small：数据忽略；保留 README 与 tools 生成脚本
+evals/corpus-small/*
+!evals/corpus-small/README.md
+!evals/corpus-small/tools/
+!evals/corpus-small/tools/**
+evals/corpus-small/tools/__pycache__/
+
+# corpus-full：数据忽略；保留 README / planning / tools / reports
+evals/corpus-full/sources/
+evals/corpus-full/files/
+evals/corpus-full/facts/
+evals/corpus-full/manifest.json
+evals/corpus-full/source-sha256.json
+evals/corpus-full/planning/doc-groups.json
+
+# corpus-robustness：全部为 overlay / base 数据
+evals/corpus-robustness/
+
+# 数据集：chunks / qset / fingerprint / ingest report / 分集
+evals/datasets/
+
+# 实验产物与灌库日志
+evals/artifacts/
