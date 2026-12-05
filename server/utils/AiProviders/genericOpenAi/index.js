@@ -332,6 +332,17 @@ class GenericOpenAiLLM {
           const token = message?.delta?.content;
           const reasoningToken = extractReasoningContent(message?.delta);
 
+          // Eval: record time-to-first-token on the monitored stream. This only
+          // adds a metrics field; it does not change stream behavior or output.
+          if (
+            (token || reasoningToken) &&
+            stream?.metrics &&
+            stream.metrics.ttft_ms == null &&
+            Number.isFinite(stream.start)
+          ) {
+            stream.metrics.ttft_ms = Date.now() - stream.start;
+          }
+
           if (
             chunk.hasOwnProperty("usage") && // exists
             !!chunk.usage && // is not null

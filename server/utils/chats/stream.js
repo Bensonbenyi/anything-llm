@@ -18,7 +18,7 @@ const {
   resolveReasoningEffort,
   usesModelRouter,
 } = require("../helpers/reasoningEffort");
-const { withSpan } = require("../eval/tracing");
+const { withSpan, truncateText } = require("../eval/tracing");
 
 const VALID_CHAT_MODE = ["automatic", "chat", "query"];
 
@@ -403,6 +403,12 @@ async function _streamChatWithWorkspace(
         "context.token_count",
         LLMPerformanceMonitor.countTokens(assembled)
       );
+      span.setAttribute(
+        "context.final_context_texts",
+        JSON.stringify(
+          (contextTexts || []).slice(0, 20).map((text) => truncateText(text))
+        )
+      );
       return assembled;
     }
   );
@@ -412,48 +418,81 @@ async function _streamChatWithWorkspace(
     sessionReasoningEffort
   );
 
-  // If streaming is not explicitly enabled for connector
-  // we do regular waiting of a response and send a single chunk.
-  if (LLMConnector.streamingEnabled() !== true) {
-    console.log(
-      `\x1b[31m[STREAMING DISABLED]\x1b[0m Streaming is not available for ${LLMConnector.constructor.name}. Will use regular chat method.`
-    );
-    const { textResponse, metrics: performanceMetrics } =
-      await LLMConnector.getChatCompletion(messages, {
-        user: user,
-        reasoningEffort,
-      });
+  await withSpan(
+    "llm.generate",
+    evalContext,
+    {
+      "openinference.span.kind": "LLM",
+      "llm.model": LLMConnector.model ?? null,
+      "llm.temperature": LLMConnector.temperature ?? null,
+    },
+    async (span) => {
+      // If streaming is not explicitly enabled for connector
+      // we do regular waiting of a response and send a single chunk.
+      if (LLMConnector.streamingEnabled() !== true) {
+        console.log(
+          `\x1b[31m[STREAMING DISABLED]\x1b[0m Streaming is not available for ${LLMConnector.constructor.name}. Will use regular chat method.`
+        );
+        const { textResponse, metrics: performanceMetrics } =
+          await LLMConnector.getChatCompletion(messages, {
+            user: user,
+            reasoningEffort,
+          });
 
-    completeText = textResponse;
-    metrics = addChatCostToMetrics(performanceMetrics, {
-      routingMetadata,
-      workspace,
-      connector: LLMConnector,
-    });
-    writeResponseChunk(response, {
-      uuid,
-      sources,
-      type: "textResponseChunk",
-      textResponse: completeText,
-      close: true,
-      error: false,
-      metrics,
-    });
-  } else {
-    const stream = await LLMConnector.streamGetChatCompletion(messages, {
-      user: user,
-      reasoningEffort,
-    });
-    completeText = await LLMConnector.handleStream(response, stream, {
-      uuid,
-      sources,
-    });
-    metrics = addChatCostToMetrics(stream.metrics, {
-      routingMetadata,
-      workspace,
-      connector: LLMConnector,
-    });
-  }
+        completeText = textResponse;
+        metrics = addChatCostToMetrics(performanceMetrics, {
+          routingMetadata,
+          workspace,
+          connector: LLMConnector,
+        });
+        writeResponseChunk(response, {
+          uuid,
+          sources,
+          type: "textResponseChunk",
+          textResponse: completeText,
+          close: true,
+          error: false,
+          metrics,
+        });
+      } else {
+        const stream = await LLMConnector.streamGetChatCompletion(messages, {
+          user: user,
+          reasoningEffort,
+        });
+        completeText = await LLMConnector.handleStream(response, stream, {
+          uuid,
+          sources,
+        });
+        metrics = addChatCostToMetrics(stream.metrics, {
+          routingMetadata,
+          workspace,
+          connector: LLMConnector,
+        });
+      }
+
+      span.setAttribute(
+        "llm.prompt_tokens",
+        Number(metrics?.prompt_tokens) || 0
+      );
+      span.setAttribute(
+        "llm.completion_tokens",
+        Number(metrics?.completion_tokens) || 0
+      );
+      span.setAttribute("output.value", truncateText(completeText ?? ""));
+      span.setAttribute(
+        "output.sources",
+        JSON.stringify(
+          (sources || []).map((source) => ({
+            chunk_id: source?.id ?? null,
+            doc_id: source?.docId ?? null,
+            score: source?.score ?? null,
+          }))
+        )
+      );
+      if (metrics?.ttft_ms != null)
+        span.setAttribute("llm.ttft_ms", Number(metrics.ttft_ms));
+    }
+  );
 
   if (completeText?.length > 0) {
     const completedChat = {
