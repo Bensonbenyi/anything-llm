@@ -1,7 +1,7 @@
 # 任务 4：路径 A 人工精标（种子集 + T6/T7/T8/T9）
 
-> 所属：[阶段 03 评测数据集与题集构建](../../../plan/03-dataset-construction.md#任务-4路径-a-人工精标t6t7t8t9--种子集) ｜ 语料：[corpus-small](../../../corpus-small/README.md) ｜ 灌库台账：[corpus-small-0e483c54a04d](../README.md)
-> 状态：任务 4 已完成（2026-12-05）。本目录是任务 5 合成、任务 6 质检、任务 7 分集的直接输入。
+> 所属：[阶段 03 计划](../../../plan/03-dataset-construction.md) ｜ 语料：[corpus-small](../../../corpus-small/README.md) ｜ 灌库台账：[corpus-small-0e483c54a04d](../README.md)
+> 状态：任务 4 已完成（2026-12-05）。本目录是任务 5 合成的样板与 Pilot 流程验证输入；420 扩量已暂停，98 题保留为 Pilot 资产，不进入 v1.0 的 1,000 + 200 配额。
 
 ---
 
@@ -20,7 +20,7 @@ evals/datasets/corpus-small-0e483c54a04d/path-a/
 
 - 所有题均以 `source_corpus_id=corpus-small-0e483c54a04d` 绑定任务 2 的真实灌库台账。
 - `gold_chunk_ids` 一律来自 [`../chunks.jsonl`](../chunks.jsonl) 的真实 `chunk_id`；T7 的 `gold_doc_ids` 与 `gold_chunk_ids` 均为空数组。
-- 本目录只做任务 4 的精标；dev/test/regression 分层抽样在任务 7 完成。任务 5 合成题已完成并另存于 [`../path-b/`](../path-b/)（70 题，T1–T5）。
+- 本目录只做任务 4 的精标；旧 dev/test/regression 分层抽样原计划在任务 7 完成（已随 420 暂停）。任务 5 合成题已完成并另存于 [`../path-b/`](../path-b/)（70 题，T1–T5）。
 
 ## 2. 题量与配比
 
@@ -185,4 +185,4 @@ python3 evals/schema/validate_questions.py --strict \
 3. **T8 干扰项已落独立字段**：13 组 `distractor_chunk_ids` 已写入 JSONL，并通过存在性、与 gold 不重叠校验；T7 的干扰素材仍只写 `notes`（T7 无 gold，不进入该字段）。
 4. **T6 已升至 2–3 轮**：覆盖“跨轮累积指代”，但仍以单实体指代为主；更长的 4 轮以上指代与主题漂移留任务 5/6 补。
 5. **WARN 白名单随题面变化失效**：白名单按 `id + 数值` 精确匹配；若题面或答案改动导致数值集合变化，对应 WARN 会重新变为未复核，strict 会失败。这是预期的保护机制，改动后需重新复核并更新白名单。
-5. **任务 4 未做分集**：`dev/test/regression` 在任务 7 产出；当前题集不得直接用于 test 结论。
+5. **任务 4 未做分集**：旧口径 `dev/test/regression` 原计划在任务 7 产出（已暂停）；当前题集不得直接用于 test 结论。

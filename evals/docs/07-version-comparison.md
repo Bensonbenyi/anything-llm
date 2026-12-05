@@ -52,7 +52,7 @@ Step 2  准备语料：固定 corpus（指纹一致），清空历史向量库
 Step 3  灌库：ingest 文档 → TextSplitter 切分 → embedding → 写入 LanceDB
         （记录 chunk_count、embed 总耗时、向量库大小）
 Step 4  预热：跑 3~5 条无关 query，让 embedding/rerank 模型加载完成
-Step 5  跑题集：对 dev/test 集逐题调用（LLM 温度=0），每题产生一条 trace
+Step 5  跑题集：对 Dev/Hidden 集逐题调用（LLM 温度=0），每题产生一条 trace
 Step 6  评分：确定性评分器 + LLM-judge（judge 版本固定），写回 Phoenix Experiment
 Step 7  聚合：按整体 + 切片（domain×category×difficulty）汇总，计算均值/置信区间
 Step 8  显著性：paired bootstrap / McNemar，产出对比报告（第 7.7 模板）

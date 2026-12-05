@@ -22,8 +22,8 @@
 ### 2. T2/T3：quick / full 两套回归 suite
 
 4. 在执行器上实现 suite 分层（第 8.4.3 节）：
-   - `quick`：corpus-small + regression 集（PoC ~24 / 正式基线 ~60）+ 确定性指标全量 + LLM-judge 仅抽约 10 题，用于 PR 门禁；
-   - `full`：corpus-large + test 集全量 + 全量 LLM-judge + 性能压测，用于 nightly 与发版前。
+   - `quick`：corpus-full + regression-smoke（约 100 题）+ 确定性指标全量 + LLM-judge 仅抽约 10 题，用于 PR 门禁；
+   - `full`：corpus-full + Hidden 200 + Regression-full 600 + 全量 LLM-judge + 性能压测，用于 nightly 与发版前。
 5. 两个 suite 都输出统一格式的报告 JSON/Markdown（含与基线的 diff 和失败样例），供门禁与 PR 评论消费。
 
 ### 3. 门禁判定（gate）

@@ -1,7 +1,7 @@
 # corpus-small 灌库数据集（corpus_id: `corpus-small-0e483c54a04d`）
 
-> 所属：[阶段 03 任务 2](../../plan/03-dataset-construction.md#任务-2真实摄取灌库chunk-台账与语料指纹) ｜ 语料：[corpus-small](../../corpus-small/README.md) ｜ 方案依据：[第 3.2.3 节](../../docs/03-dataset-design.md)
-> 状态：任务 2 已完成（80/80 篇灌库成功，实测 842 chunk）；任务 4/5 题集已产出（path-a 98 + path-b 70 = 168 题）。本目录是后续 gold 标注与题集版本的唯一数据地基。
+> 所属：[阶段 03 计划](../../plan/03-dataset-construction.md) ｜ 语料：[corpus-small](../../corpus-small/README.md) ｜ 方案依据：[第 3.2.3 节](../../docs/03-dataset-design.md)
+> 状态：任务 2 已完成（80/80 篇灌库成功，实测 842 chunk）；任务 4/5 题集已产出（path-a 98 + path-b 70 = 168 题 Pilot 子集）。2026-12-05 拍板：420 扩量暂停，阶段 03 转向 v1.0（800 篇 corpus-full / 1,000 正式 + 200 鲁棒性）；本目录的 168 题保留为 Pilot 流程验证资产，不进入 v1.0 配额。
 
 ---
 
@@ -14,10 +14,11 @@ evals/datasets/corpus-small-0e483c54a04d/
 ├── corpus-fingerprint.json    # 语料指纹（文件集合哈希 + 切分参数 + embedding + chunk_count）
 ├── ingest-report.json         # 逐篇耗时/chunk 数、领域与格式汇总、向量库大小
 ├── path-a/                    # 任务 4：路径 A 人工精标（种子集 + T6/T7/T8/T9，共 98 题）
-└── path-b/                    # 任务 5：路径 B 合成（T1–T5，共 70 题）
+├── path-b/                    # 任务 5：路径 B 合成（T1–T5，共 70 题）
+└── scaling/                   # 任务 5.5：420 扩量配额（已暂停，冻结为历史记录）
 ```
 
-> 题集总量：`path-a/` 98 题 + `path-b/` 70 题 = **168 题**（8 领域 × 21）；任务 6 质检、任务 7 分集的直接输入。
+> 题集总量：`path-a/` 98 题 + `path-b/` 70 题 = **168 题**（8 领域 × 21，Pilot 阶段）；420 扩量已暂停，`scaling/` 仅作历史记录；v1.0 的 1,000 + 200 题在 corpus-full 数据集上重建，不复用本目录题集配额。
 
 - 台账字段：`chunk_id`（LanceDB vectorId）、`doc_id`（workspace_documents.docId）、`doc_path`、`corpus_doc_id`（d1-01…）、`source_file`、`domain`、`sub_domain`、`format`、`doc_title`、`chunk_index`（文档内顺序）、`char_count`、`chunk_token_count_estimate`（按该 chunk 文本用 cl100k_base 重算）、`source_doc_token_count_estimate`（整篇文档级参考值，来自 collector，勿当 chunk 级使用）、`text`（含 `<document_metadata>` 头的完整 chunk 文本）。
 - 字段修正（2026-12-05）：早期台账把 collector 的文档级 `token_count_estimate` 原样复制到每个 chunk（首行 566 字符的 chunk 显示 4592，而真实 chunk token 为 521），会高估 chunk token 约 9 倍；现已改为 chunk 级重算并保留文档级字段。`corpus_id` 与指纹不受影响。

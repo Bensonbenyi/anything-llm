@@ -9,7 +9,7 @@
 | 编号 | 风险 | 影响 | 缓解措施 |
 |---|---|---|---|
 | R1 | LLM-judge 与人工不一致，评分失真 | 结论不可信 | 黄金对齐集 + κ/Spearman 校准 + 版本冻结（6.4） |
-| R2 | 评测集过拟合（反复按 test 调参） | 报告虚高、泛化差 | dev/test/regression 严格隔离（3.8） |
+| R2 | 评测集过拟合（反复按 test 调参） | 报告虚高、泛化差 | Dev/Regression/Hidden 严格隔离（3.8） |
 | R3 | 语料/配置漂移导致不可比 | 版本对比无效 | 语料指纹 + 配置快照 + trace 记录（5.6.3/7.1） |
 | R4 | 外部 API（LLM/embedding）成本与限流 | 评测跑不动/超支 | quick/full 分层、本地模型兜底、缓存（8.5） |
 | R5 | 评测 flaky（LLM 非确定性、并发） | 门禁误报 | 温度 0、多次多数投票、独占机器、error≠wrong（8.7） |
@@ -141,6 +141,8 @@ yarn test -- server/__tests__/evals
 | v1.0 | 2026-12-02 | 初稿：完成 0–10 章，覆盖背景/架构/数据集/指标/trace/评分器/对比实验/自动化回归/路线图/风险与附录 |
 | v1.1 | 2026-12-05 | 数据集口径统一：8 领域两层语料（真实领域+虚构内容，pdf/docx/xlsx/md 四格式）、Schema 增 domain/sub_domain/format/version_sensitive、双 LLM 交叉 κ + 人工仲裁、PoC 160 题（8×20）、评测切分 chunkSize=500 |
 | v1.2 | 2026-12-05 | T7 负样本改为每领域绝对/近似/时效三类各 1 题，PoC 由 160（8×20）扩至 168（8×21），分集 88/56/24，其余题型数量不变 |
+| v1.3 | 2026-12-05 | 题集目标由 PoC 168 提升为正式基线 420（8 领域 × 52–53，T1 80 / T2 52 / T3 56 / T4 48 / T5 32 / T6 32 / T7 56 / T8 32 / T9 32），dev/test/regression = 200/160/60；保持 80 篇语料与 corpus_id 不变，新增 252 题按题型分批补齐 |
+| v1.4 | 2026-12-05 | 题集目标升级为 v1.0 企业级基线：800 篇（8 领域 × 100）、1,000 正式题（T1 160 / T2 140 / T3 200 / T4 110 / T5 100 / T6 90 / T7 80 / T8 70 / T9 50）+ 200 独立鲁棒性题；难度 300/500/200 按题判定；分集 Dev/Regression/Hidden = 200/600/200（Regression 拆 full 600 + smoke 约 100）；Schema v2（Primary/Alternative/Evidence Groups/version_context/robustness/provenance）；420 扩量暂停，168 题保留为 Pilot |
 
 ---
 

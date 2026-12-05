@@ -14,11 +14,11 @@
 - **交付物**：`evals/harness/tracing.js`、Phoenix 本地实例、一条可见 trace 截图。
 - **DoD**：能在 Phoenix 中看到 `retrieval.similarity_search` 及其耗时、候选。
 
-#### Phase 1：数据集 v1
-- **目标**：产出一套可用的评测题集。
-- **任务**：定 8 领域多格式虚构语料（corpus-small 起步）；按第 3 章 Schema 造 PoC 168 题（8 领域 × 21，T7 每领域 3 题，含 T1–T9）；由两个独立 LLM 交叉复核核心题 + 人工仲裁；按领域×子领域×题型分层划分 dev/test/regression（88/56/24）。
-- **交付物**：`evals/datasets/<corpus_id>/*.jsonl` + 语料指纹清单 + 标注规范。
-- **DoD**：每领域 T1–T9 各 ≥ 1 且三难度齐全；整体每类 ≥ 10（T9 ≥ 8）；T1–T6/T8/T9 标了 gold_chunk；T7 标了不可回答原因；双 LLM 交叉标注抽样 κ ≥ 0.6（如实记为 LLM–LLM agreement）且争议题有人工仲裁记录。
+#### Phase 1：数据集 v1.0（1,200 题企业级基线）
+- **目标**：产出 800 篇语料 + 1,000 正式题 + 200 鲁棒性题的 v1.0 评测集。
+- **任务**：Pilot 用 corpus-small 80 篇跑通流程；v1.0 用 corpus-full 800 篇（8 领域 × 100，分 40 批生成，每批 20 篇）承载正式题。按第 3 章 Schema v2 造题：1,000 正式题（8 领域 × 125）+ 200 鲁棒性题；路径 A 约 290（T6/T7/T8/T9）+ 路径 B 约 710（T1–T5）；双 LLM 交叉复核 1,000 题 + 鲁棒性抽检 ≥30% + 人工仲裁；按文档 20 / 60 / 20 分组划分 Dev / Regression / Hidden（200 / 600 / 200；Regression 拆 full 600 + smoke 约 100）。
+- **交付物**：`evals/datasets/corpus-full-<id>/qset-v1/*.jsonl` + 鲁棒性 suite + 语料指纹 + SHA-256 清单 + `dataset-version.json` + 标注 SOP v2。
+- **DoD**：T1–T9 精确 160 / 140 / 200 / 110 / 100 / 90 / 80 / 70 / 50；难度 300 / 500 / 200；T3 四子类型 50 / 75 / 25 / 50；T7 五类负样本；T1–T6/T8/T9 有 Primary Gold + Evidence Groups；T6 history；T9 version_context；T8 distractor；鲁棒性 200 六场景 40/40/40/30/30/20；双 LLM κ ≥ 0.6；Dev/Regression/Hidden 200/600/200 且文档无重叠。
 
 #### Phase 2：评分器与基线
 - **目标**：能对题集打出一套完整指标。
@@ -38,11 +38,11 @@
 - **交付物**：`evals/harness/run.js`、`gate.js`、CI workflow、PR 自动评论。
 - **DoD**：一次人为制造的"质量退化"能被门禁拦截；PR 上能看到指标 diff。
 
-#### Phase 5：规模化与固化
-- **目标**：从"能跑"到"可靠、可复用"。
-- **任务**：扩到 corpus-large + 800 题库；nightly 全量 + 趋势曲线；补 judge 校准文档、失败样例库；沉淀成团队可复用的评测 SOP。
-- **交付物**：全量基线与趋势看板、评测 SOP 文档、可复现的一键脚本。
-- **DoD**：新同学按 SOP 能在一天内复现任意一次历史实验。
+#### Phase 5：v1.1 扩展与固化
+- **目标**：在 v1.0 1,200 题基线上，从"能跑"到"可靠、可复用、可扩展"。
+- **任务**：在 v1.0 之外扩展 Agent 任务（工具调用/多步规划）、跨 workspace 安全测试、可选 corpus-large；nightly 全量 + 趋势曲线；补 judge 校准文档、失败样例库；沉淀成团队可复用的评测 SOP。
+- **交付物**：v1.1 扩展题集、全量基线与趋势看板、评测 SOP 文档、可复现的一键脚本。
+- **DoD**：新同学按 SOP 能在一天内复现任意一次历史实验；v1.1 扩展有独立版本号且不与 v1.0 混比。
 
 ### 9.2 交付物清单（Deliverables）
 

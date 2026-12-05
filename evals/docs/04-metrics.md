@@ -27,7 +27,7 @@
 
 ### 4.2 L1 检索层指标
 
-记：`R` = 本次返回的相关 chunk 集合（由 `gold_chunk_ids` 与系统返回的 `sources[].id` 求交），`A` = 系统实际返回的 chunk 集合，`G` = gold 相关 chunk 集合，`k` = 返回条数上限（普通检索为 `topN`，默认 4；rerank 候选为 `searchLimit`，10–50）。
+记：`R` = 本次返回的相关 chunk 集合（由 Gold 集合（`primary_gold_chunk_ids` + `alternative_gold_chunk_ids`，v1.0 含 `evidence_groups`）与系统返回的 `sources[].id` 求交），`A` = 系统实际返回的 chunk 集合，`G` = gold 相关 chunk 集合，`k` = 返回条数上限（普通检索为 `topN`，默认 4；rerank 候选为 `searchLimit`，10–50）。
 
 | 指标 | 定义 | 公式 | 说明 |
 |---|---|---|---|
@@ -40,7 +40,7 @@
 
 **在本仓库如何取数**：
 - 系统返回的 chunk 标识来自 `performSimilaritySearch` 返回的 `sources`（`lance/index.js:471-476` 组装，`curateSources` 保留 metadata，其中含文件标识与文本）。
-- gold 来自题集 `gold_chunk_ids`。
+- gold 来自题集的 `primary_gold_chunk_ids` / `alternative_gold_chunk_ids` / `evidence_groups`（Schema v2）；兼容并集为 `gold_chunk_ids`。
 - **关键实现要求**：为了能算 Recall/nDCG，评测脚本需在 `performSimilaritySearch` 外层包一层拦截，拿到"未截断前的候选与分数"（尤其是 rerank 场景下 `searchLimit` 条的原始候选与 rerank 后顺序），而不是只看最终 `topN`。实现方式见第 5 章（用 trace span 记录 `retrieval.candidates[]` 与 `retrieval.selected[]`）。
 
 **检索噪声/空召回辅助指标**：
@@ -114,7 +114,7 @@
 
 | 指标 | 需要的数据 | 来源（Trace span / 字段） | 确定性 or LLM-judge |
 |---|---|---|---|
-| Recall@k / nDCG@k / MRR | gold_chunk_ids + 返回 chunk 顺序 | `retrieval.*` span 的 `candidates`/`selected` + dataset gold | 确定性 |
+| Recall@k / nDCG@k / MRR | Gold 集合（primary / alternative / evidence_groups）+ 返回 chunk 顺序 | `retrieval.*` span 的 `candidates`/`selected` + dataset gold | 确定性 |
 | Context Precision/Recall | 上下文文本 + key_facts | `context.assemble` span 的 `final_context_texts` | LLM-judge |
 | 回填污染率 | 回填 chunk + gold | `context.backfill` span 的 `backfilled[]` | 确定性 |
 | Faithfulness / Answer Relevance | 回答 + 上下文 | `llm.generate` span 的 `output` + 上下文 | LLM-judge |

@@ -1,308 +1,565 @@
-# 阶段 03：评测数据集与题集构建
+# 阶段 03：评测数据集与题集构建（v1.0：1200 题企业级基线）
 
 > 所属：[实施计划索引](00-README.md) ｜ 上一阶段：[02 埋点与 Trace 接入](02-tracing-instrumentation.md) ｜ 下一阶段：[04 评分器与基线](04-evaluators-and-baseline.md)
-> 对应方案：第 9 章 Phase 1、第 3 章全章
-> 目标：产出一套**可判定、有区分度、有依据、无泄漏**的题集（PoC 168 题起步，8 领域 × 21 题，dev/test/regression = 88/56/24），并完成语料指纹版本化与三集划分。题集是标尺，本阶段质量直接决定后续所有结论是否可信。
+> 对应方案：第 3 章全章、第 9 章 Phase 1
+> 目标：产出 **800 篇原始文档 + 1,000 道正式题 + 200 道鲁棒性题**的 v1.0 企业级 Agent RAG Benchmark；题集可判定、有区分度、有依据、无泄漏，支持 Dev / Regression / Hidden 三集隔离与版本化。
+> 版本口径：**2026-12-05 拍板，暂停 420 题扩量，直接构建 1200 题 v1.0 基线**；现有 corpus-small（80 篇 / 842 chunk）与 168 题保留为 Pilot 资产，不进入 v1.0 正式题集。
+
+---
+
+## 0. 本次口径变更（已拍板，先读这一节）
+
+| 项目 | 旧口径（v0.9 / Pilot） | 新口径（v1.0） |
+|---|---|---|
+| 语料 | corpus-small：80 篇 / 842 chunk | corpus-full：800 篇 / 约 8,000 chunk（实测后冻结） |
+| 正式题 | 420（8 领域 × 52–53） | **1,000（8 领域 × 125）** |
+| 鲁棒性题 | 含在正式题 T8 内 | **独立 Robustness Suite 200 题** |
+| 总评测案例 | 420 | **1,200（1,000 + 200）** |
+| 难度 | 120 / 160 / 140（按题型硬映射） | **300 / 500 / 200（按题目实际解题复杂度判定）** |
+| 分集 | dev / test / regression = 200 / 160 / 60 | **Dev / Regression / Hidden = 200 / 600 / 200**；Regression 内部拆 full 600 + smoke 约 100 |
+| 划分单位 | 题目分层抽样 | **以文档集合为单位**，同一文档的题目不跨集 |
+| Schema | v1（`gold_chunk_ids` / `distractor_chunk_ids`） | **v2**（Primary / Alternative / Evidence Groups / version_context / robustness / provenance） |
+| 420 扩量 | 任务 5.5 进行中 | **暂停**：5.5-B~5.5-H 不执行；5.5-A 矩阵保留为历史记录 |
+| 现有 168 题 | 420 的子集 | **Pilot 种子**：用于 P2 流程验证，不进入 v1.0 正式题集 |
+| Agent 范围 | 未拆分 | v1.0 **聚焦 RAG 检索 / 生成 / 拒答 / 版本**；Agent 工具调用与多步规划留 v1.1 |
+
+**一句话**：v1.0 不是把 420 题放大，而是按新配比、新 Schema、新分集规则重建一套 1200 题标尺；Pilot 资产只复用流程与工具，不复用题目配额。
 
 ---
 
 ## 前置依赖
 
-- 阶段 01/02 完成：摄取链路可用（能真实灌库）、chunk 与 trace 标识可读取（gold_chunk 标注要用）。
+- 阶段 01/02 完成：真实摄取链路可用（collector → TextSplitter → embedding → LanceDB）、chunk 与 trace 标识可读取。
+- Pilot 资产可用：`evals/corpus-small/`（80 篇）、`evals/datasets/corpus-small-0e483c54a04d/`（842 chunk、168 题、schema v1 + validator）。
+- 环境与模型：`chunkSize=500` / `chunkOverlap=20`、`bge-small-zh-v1.5`、本地默认 reranker（详见 `evals/ENVIRONMENT.md`）。
 
-## 任务指令
-
-### 1. 构建 corpus-small 语料池
-
-1. 按第 3.2.1 节"8 大领域 × 两层子领域 + L1–L6 检索难点（两维正交）"组建 `corpus-small`：**8 个领域（D1 产品说明 / D2 法律合同 / D3 医疗健康 / D4 学术论文 / D5 小说文学 / D6 技术文档 / D7 财务商业 / D8 新闻博客）各 10 篇，合计 80 篇 / 约 480–850 chunk（2026-12-05 真实灌库实测 842）**；每篇 3000–3600 字（D1 十篇实测校准，见任务 1 记录与第 3.2.2 节）。用"领域 × L1–L6"矩阵保证每个领域内部也有难度梯度（多跳落在子领域内多篇之间，跨域干扰由同名异义概念制造）。文档格式整体使用 **`.pdf` / `.docx` / `.xlsx` / `.md`** 四种真实格式，按领域特性分配、不要求每领域全上；**不用 `.html`**，`.doc` 老格式系统不支持统一用 `.docx`，CSV/TXT 二选一已定为 `.xlsx` 与 `.md`；二进制文件用"源 + 确定性生成脚本"管理（见第 3.2.2 节）。
-2. 语料采用**真实领域 + 虚构内容**：领域可取真实场景，但品牌/型号/患者/合同主体/论文作者/DOI/小说人物/金额/条款全部虚构；医疗/法律/学术/小说严禁真实个人、判例、论文或作品，无 PII、无第三方 license 风险；**不使用 AnythingLLM 官方文档或其它真实公开文档**（避免预训练污染使"有依据"性质失真，见第 3.2.1 节）。
-3. 通过**真实摄取链路**灌库（collector 解析 → TextSplitter `chunkSize=500` / `chunkOverlap=20`（按 bge-small-zh 512-token 窗口校准，见环境清单 K9）→ embedding → LanceDB）；不要使用绕过系统的私有灌库方式；记录 chunk_count、embed 总耗时、向量库大小（此即第 7.4 节 Step 3 的首次执行）。
-
-### 2. 生成语料指纹
-
-4. 按第 3.2.3 节生成语料指纹并入库：文件集合稳定哈希 + 切分参数 + embedding 模型 + chunk_count + 创建时间，得到 `corpus_id`。
-5. 将"指纹变化即新基线、不可与旧结果直接比较"写入数据集元数据说明。
-
-### 3. 造题（三路并进）
-
-6. 按第 3.4 节 JSONL Schema 造题，**本阶段 PoC 总量 168 题（8 领域 × 21）**，覆盖 T1–T9 并尽量贴近第 3.3 节配比。字段要求：
-   - T1–T6、T8、T9 必须标注 `gold_chunk_ids`（在灌库后的真实 chunk 中定位支撑段落），否则检索指标无从算起；T7 无 gold；
-   - T7 标 `answerable=false` + 负样本类型 + "为什么语料无法回答"，**每个领域绝对/近似/时效三类负样本各 1 题**（第 3.6 节）；
-   - T6 带 `history` 前置对话，末轮依赖指代，用于度量 `fillSourceWindow` 回填价值（第 3.7 节）；评测执行时须用**同一 thread 连续发历史消息再发末轮**，才能真实触发回填；
-   - 每题标 `domain`、`sub_domain`、`format`、`chat_mode`、`difficulty`、`version_sensitive`、`source_corpus_id`、`created_by` / `reviewed_by`。
-7. **路径 A 人工精标**：用于 T6/T7/T8/T9 及种子集，保证判定口径可控。
-8. **路径 B LLM 辅助合成**：用于 T1–T5 铺量；必须带答案泄漏检测（问题与答案 n-gram 重叠超阈值即拒）与 ≥20% 人工抽检，抽检错误率 >5% 则重做生成 prompt（第 3.5 节路径 B）。
-9. **路径 C 难例挖掘（可选，推荐在阶段 05 前补一轮）**：收集系统答错/检索错的 case 回收为 T8/T3，构造"能区分两个版本"的敏感题。
-10. 逐题自查六性质：可判定、有区分度、有依据、无泄漏、可复现、场景化（第 3.1 节）。
-
-### 4. 质量控制与分集
-
-11. test 集候选题由**两个不同 prompt / 模型的 LLM 各独立标注一遍**（question / answer / gold_chunk），计算 LLM–LLM 的 Cohen's κ，κ < 0.6 的题型先修订标注规范再重标；不一致的争议题由人工仲裁（第 3.5.1 节）。报告中**如实注明这是 LLM–LLM agreement + 人工仲裁，而非人类双人 κ**（单人项目不伪造双人标注）。
-12. 按 **`domain × sub_domain × category`** 分层抽样划分 dev / test / regression（PoC 168 题，每领域 dev 11 / test 7 / regression 3，合计 88/56/24）：三集同一语料指纹、同一领域/子领域/题型配比；每个分集整体覆盖 T1–T9 与三难度；**调参只看 dev，结论只看 test**，regression 集沉淀稳定且跑得快的题供 CI 使用（第 3.8 节）。
-13. 将标注规范整理为 SOP 文档（可基于第 3.11 节摘要扩写为实际执行的版本）。
-
-### 5. 入库与 Phoenix 集成
-
-14. 题集 JSONL 按 `evals/datasets/<corpus_id>/` 目录入库 git 管理版本。
-15. 将题集灌入 Phoenix Dataset（question 为 input，expected_answer / key_facts / gold_chunk_ids 为 reference 字段），Dataset 元数据绑定 `source_corpus_id` 与语料指纹（第 3.10 节）。
-
-## 交付物
-
-- `evals/datasets/<corpus_id>/*.jsonl`（dev/test/regression 三集）+ 语料指纹清单 + 标注 SOP。
-- 语料池本体及其来源说明（大文件可用外部存储 + 指纹引用）。
-- Phoenix Dataset（与语料指纹绑定）。
-- LLM–LLM 交叉标注一致性（Cohen's κ）与人工仲裁记录（如实注明非人类双人 κ）。
-
-## 完成标准（DoD）
-
-- [ ] 每领域 T1–T9 各 ≥ 1 题且三难度齐全；整体每类 ≥ 10（T9 ≥ 8）；T1–T6/T8/T9 均有 gold_chunk；T7 均有不可回答原因；T6 均有 history；PDF/DOCX/XLSX/MD 四种格式均出现。
-- [ ] 双 LLM 交叉标注的抽样 Cohen's κ ≥ 0.6（如实记为 LLM–LLM agreement），争议题有人工仲裁记录。
-- [ ] 三集同指纹、按领域×子领域×题型分层同配比，dev/test 使用纪律已成文。
-- [ ] 合成题通过泄漏检测与抽检；全部题目过六性质自查。
-- [ ] Phoenix Dataset 可读取且与语料指纹绑定。
-
-## 防坑提示
-
-- 没有 gold_chunk 就没有检索指标，后续版本对比会直接失去归因能力——这是本阶段最容易欠的债。
-- 警惕"假负样本"：语料里其实有答案却标成不可回答，会让拒答指标整体失真。
-- 题集一旦用于调参（dev），就不能再拿它当结论证据（test）。
 ---
 
-## 任务清单（执行拆分）
+## 一、v1.0 目标与规模
 
-> 本阶段按下列 9 个任务顺序推进（含插入的任务 1.5），每次只完成一个任务并对照验收点确认。任务 1.5 与任务 2 可在任务 1 完成后并行；任务 4 与任务 5 可在任务 3 完成后并行，其余串行。实现细节以 `evals/docs/` 第 3 章为准；数据资产统一按 `evals/datasets/<corpus_id>/` 版本化。
+### 1.1 总规模
 
-**已确认的关键设计决策**
+| 组成 | 数量 | 说明 |
+|---|---:|---|
+| 原始文档 | 800 | 8 领域 × 100 篇；不是 chunk 数 |
+| 正式题（Golden Queries） | 1,000 | 用于 RAG 核心能力评测 |
+| 鲁棒性题（Robustness Suite） | 200 | 独立管理，不计入 T1–T9 正式配额 |
+| 总评测案例 | 1,200 | 1,000 + 200 |
+| 预估 chunk | 约 8,000 | 800 篇 × 约 10 chunk；以真实灌库实测为准，允许 ±10% |
 
-- 语料规模：8 领域 × 10 篇 = 80 篇，每篇 3000–3600 字；目标总量约 480–850 chunk（`chunkSize=500` / `chunkOverlap=20`，按 bge-small-zh 512-token 窗口校准）。区间依据：D1 实测 9–11 chunk/篇外推约 800；任务 1 脚本预估 836、任务 2 真实灌库实测 842（D7 多 sheet XLSX +6），按允许小幅偏差把上限由 800 修订为 850。原先的 400–640 与"每篇 3000 字"下限在物理上不可兼得，故按实测修订（见 `evals/corpus-small/README.md` 第 8/9 节与数据集 README）。
-- 格式：`.pdf` / `.docx` / `.xlsx` / `.md` 四种真实格式，按领域特性分配；不使用 `.html`，`.doc` 统一用 `.docx`，CSV/TXT 分别由 `.xlsx`/`.md` 承担。
-- 语言：语料与题面统一中文；D6 技术文档保留英文原文，题面仍用中文。
-- XLSX 粒度：一个工作簿算一篇，内部可含多个 sheet；chunk 计数按整簿计算。
-- gold_chunk：每题 1–3 个，多跳题可标多个支撑 chunk（T7 除外）。
-- 内容合规：真实领域 + 虚构内容；品牌/型号/患者/合同主体/作者/DOI/小说人物/金额/条款全部虚构；无 PII；不使用 AnythingLLM 官方文档或其它真实公开文档。
-- 题型与数量：PoC 168 题（8 领域 × 21，T7 每领域 3 题），覆盖 T1–T9；T1–T6/T8/T9 必须标注 `gold_chunk_ids`，T7 无 gold。
-- 分集：dev/test/regression 每领域 11/7/3，合计 88/56/24；三集共用同一 `corpus_id`，按 `domain × sub_domain × category` 分层同配比，每个分集整体覆盖 T1–T9 与三难度。
-- 一致性口径：双 LLM 独立标注 + 人工仲裁，报告如实记为 LLM–LLM agreement，不伪造人类双人 κ。
-- 灌库纪律：只走真实摄取链路（collector → TextSplitter → embedding → LanceDB），不允许绕过系统的私有灌库方式。
-- 版本纪律：语料指纹变化即视为新基线，不得与旧题集/旧结果直接比较。
-- 造题路径：路径 C 本轮做第一轮人工难例挖掘（任务 1.5）；系统答错驱动的第二轮留阶段 05 前补。
+### 1.2 难度分布（正式题 1,000）
 
-### 8 领域 × 9 题型配比表（已定稿）
+| 难度 | 数量 | 占比 | 定义 |
+|---|---:|---:|---|
+| Easy | 300 | 30% | 单一证据、直接检索、简单事实提取 |
+| Medium | 500 | 50% | 多段信息整合、语义理解、一定推理 |
+| Hard | 200 | 20% | 多跳、复杂证据关联、冲突识别、计算 |
 
-> 对齐 `evals/docs/03-dataset-design.md` 的 PoC 168 题配比建议（T1 19.0% / T2 11.3% / T3 14.3% / T4 11.3% / T5 9.5% / T6 7.7% / T7 14.3% / T8 7.7% / T9 4.8%），按 168 题取整。每领域 21 题，合计 168；T7 为保证三类负样本每领域齐全，由 2 题/域增至 3 题/域，其余题型数量不变。
+**判定原则：难度按实际解题复杂度判定，不按任务类型绑定。** P0 需冻结四维 rubric：
 
-| 领域 | T1 事实 | T2 语义 | T3 多跳 | T4 表格/数值 | T5 摘要 | T6 多轮 | T7 无答案 | T8 抗干扰 | T9 版本时效 | 合计 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| D1 产品说明 | 4 | 3 | 3 | 3 | 2 | 1 | 3 | 1 | 1 | 21 |
-| D2 法律合同 | 4 | 2 | 3 | 2 | 2 | 1 | 3 | 3 | 1 | 21 |
-| D3 医疗健康 | 4 | 3 | 3 | 1 | 2 | 1 | 3 | 3 | 1 | 21 |
-| D4 学术论文 | 4 | 4 | 3 | 2 | 2 | 1 | 3 | 1 | 1 | 21 |
-| D5 小说文学 | 4 | 2 | 3 | 1 | 2 | 4 | 3 | 1 | 1 | 21 |
-| D6 技术文档 | 4 | 1 | 3 | 4 | 2 | 1 | 3 | 2 | 1 | 21 |
-| D7 财务商业 | 4 | 2 | 3 | 4 | 2 | 1 | 3 | 1 | 1 | 21 |
-| D8 新闻博客 | 4 | 2 | 3 | 2 | 2 | 3 | 3 | 1 | 1 | 21 |
-| **合计** | **32** | **19** | **24** | **19** | **16** | **13** | **24** | **13** | **8** | **168** |
-| **占比** | 19.0% | 11.3% | 14.3% | 11.3% | 9.5% | 7.7% | 14.3% | 7.7% | 4.8% | 99.9% |
+1. 证据跨度：单 chunk / 2–3 chunk / ≥4 chunk 或多文档；
+2. 推理步骤：0 步直接提取 / 1–2 步整合 / ≥3 步或跨文档多跳；
+3. 干扰强度：无干扰 / 存在相似干扰 / 存在冲突、版本或错误前提；
+4. 结构复杂度：无 / 单表查询 / 多表计算或复杂表格。
 
-**配比说明**
+判定规则：满足 Hard 任一条件 → Hard；否则满足 Medium 任一条件 → Medium；否则 Easy。**T1 允许 Hard（多相似参数中取正确值），T3 允许 Medium（相邻 chunk 两跳）**；禁止用 `category → difficulty` 的硬映射。
 
-1. T1/T3/T5/T7/T9 采用每领域固定基线（4/3/2/3/1），保证领域内题型覆盖与横向可比；T7 每领域 3 题用于覆盖绝对/近似/时效三类负样本；领域差异集中在 T2/T4/T6/T8。
-2. 领域侧重：D1/D6/D7 偏 T4（产品参数、技术参数、财务表格）；D2/D3 偏 T8（近义条款、剂量/症状混淆）；D4 偏 T2（语义改写）；D5 偏 T6（人物指代）；D8 偏 T6（连续报道追问）。
-3. DoD 校验：每领域 T1–T9 各 ≥1；整体 T1–T8 每类 ≥10（T7=24）、T9=8，满足"整体每类 ≥10（T9 ≥8）"。
-4. 本阶段每类样本量仍偏薄，领域×题型切片只作趋势观察，报告不得下强结论（对齐 docs 3.9）。
+### 1.3 题型配比（正式题 1,000）
 
-**T7 负样本类型分布（每领域 3 题、三类各 1，合计 24）**
+| 编号 | 类型 | 数量 | 占比 | 主要考察能力 |
+|---|---|---:|---:|---|
+| T1 | 事实检索 | 160 | 16% | 精确事实提取 |
+| T2 | 语义理解 | 140 | 14% | 同义表达、语义改写 |
+| T3 | 多跳推理 | 200 | 20% | 跨 Chunk、跨文档证据整合 |
+| T4 | 表格/数值 | 110 | 11% | 表格解析、数值提取与计算 |
+| T5 | 摘要 | 100 | 10% | 信息归纳、压缩与总结 |
+| T6 | 多轮对话 | 90 | 9% | 历史上下文、指代与约束理解 |
+| T7 | 无答案 | 80 | 8% | 信息缺失识别、正确拒答 |
+| T8 | 抗干扰 | 70 | 7% | 噪声识别、相似信息辨别 |
+| T9 | 版本 | 50 | 5% | 版本识别、时效性与新旧信息判断 |
+| **合计** | | **1,000** | **100%** | |
 
-| 领域 | 绝对 | 近似 | 时效 | 合计 |
-|---|---|---|---|---|
-| D1 产品说明 | 1 | 1 | 1 | 3 |
-| D2 法律合同 | 1 | 1 | 1 | 3 |
-| D3 医疗健康 | 1 | 1 | 1 | 3 |
-| D4 学术论文 | 1 | 1 | 1 | 3 |
-| D5 小说文学 | 1 | 1 | 1 | 3 |
-| D6 技术文档 | 1 | 1 | 1 | 3 |
-| D7 财务商业 | 1 | 1 | 1 | 3 |
-| D8 新闻博客 | 1 | 1 | 1 | 3 |
-| **合计** | **8** | **8** | **8** | **24** |
+**T7 负样本细分（每领域 10 题，共 80 题）**：
 
-口径：T7 已按每领域三类负样本各 1 题定稿（共 24 题，占 168 题的 14.3%）。这样既保证每个领域都能分别度量绝对/近似/时效三类拒答，又不必挤压其它题型——扩的是总题量（160→168），不是其他题型的名额。
+| `negative_type` | 含义 | 每领域 | 合计 |
+|---|---|---:|---:|
+| absolute | 文档完全没有相关信息 | 3 | 24 |
+| near_miss | 只有部分信息，缺少关键证据 | 2 | 16 |
+| temporal | 语料为旧版本，问题问新版本 | 2 | 16 |
+| entity_absent | 问题中的实体不存在 | 1 | 8 |
+| out_of_scope | 问题要求的信息超出文档范围 | 2 | 16 |
+| **合计** | | **10** | **80** |
 
-**三难度目标（168 题口径）**
+**统计口径：以 `primary_task` 为准，一题只计一次；`secondary_tags` 只用于切片分析，不参与配额统计。**
 
-| 难度 | 每领域 | 合计 | 占比 | 标注约束 |
-|---|---|---|---|---|
-| easy | 6 | 48 | 28.6% | T1 为主，部分 T2/T5/T7 绝对负样本 |
-| medium | 8 | 64 | 38.1% | T2/T3/T4/T5/T6 及部分 T8/T9 |
-| hard | 7 | 56 | 33.3% | 跨文档 T3、计算型 T4、指代型 T6、T7 近似/时效、强干扰 T8、版本冲突 T9 |
+### 1.4 T3 多跳内部细分（200 题）
 
-每领域 easy 6 / medium 8 / hard 7，合计 48/64/56；新增的 8 题均为 T7 的近似/时效负样本，标 hard。难度按题的实际检索/推理成本标注，不硬凑；但每领域必须三档齐全（DoD）。
+| 子类型 | 数量 | 说明 |
+|---|---:|---|
+| 同领域、同文档、跨 Chunk | 50 | 一个文档内关联多个 Chunk |
+| 同领域、跨文档 | 75 | 多个文档共同提供证据 |
+| 跨领域、同一知识库 | 25 | 不同领域知识之间建立关联 |
+| 跨领域、跨文档 | 50 | 多领域、多文档联合推理 |
+| **合计** | **200** | |
 
-**分集抽样口径**
+**Workspace 隔离规则**：
 
-- 每领域 21 → dev 11 / test 7 / regression 3；按本矩阵在领域内的题型比例等比缩放。
-- 每个分集整体覆盖 T1–T9 与 easy/medium/hard；每个领域在三集均有样本，且每个领域三难度齐全（regression 每领域 1 easy / 1 medium / 1 hard）。单领域某题型仅 1 题时，不保证三集都出现该题型。
-- 具体抽样与配比表在任务 7 产出。
+- v1.0 正式语料统一放入**同一 workspace**（`rag-eval-corpus-full`），允许同 workspace 内跨领域测试；
+- 不同 workspace 之间必须数据隔离；跨 workspace 信息泄漏属于**安全测试**，独立成 suite，不纳入 200 多跳正常题；
+- T3 题目必须标注 `workspace_id` 与证据所在文档集合，禁止从不同 workspace 拼证据。
 
-### 任务 1：语料池生成（D1–D8）
+### 1.5 八领域与文档格式
 
-- [x] 状态：已完成（2026-12-05）。80 篇全部生成并自检通过；成品格式 pdf 30 / docx 21 / xlsx 8 / md 21；源文件级难例素材见 `evals/corpus-small/README.md` 第 6 节。
-- 目标：产出 8 个领域 × 10 篇、每篇 3000–3600 字的语料源文件与确定性生成脚本，落实四格式分配，并为 T3/T7/T8/T9 预留难例素材。
-- 输入/依据：第 3.2.1 节（领域与 L1–L6 难度矩阵）、第 3.2.2 节（源 + 生成脚本管理）、任务 1.5 的难例设计需求。
+每领域 100 篇，合计 800 篇。
+
+| 领域 | 文档数 | 占比 | 典型内容 |
+|---|---:|---:|---|
+| D1 产品说明 | 100 | 12.5% | 产品手册、技术参数、使用说明 |
+| D2 法律合同 | 100 | 12.5% | 合同、法律条文、政策文件 |
+| D3 医疗健康 | 100 | 12.5% | 医疗指南、健康报告、医学资料 |
+| D4 学术论文 | 100 | 12.5% | 研究论文、实验报告、学术综述 |
+| D5 小说文学 | 100 | 12.5% | 小说、文学作品、人物与情节资料 |
+| D6 技术文档 | 100 | 12.5% | API 文档、开发手册、技术规范 |
+| D7 财务商业 | 100 | 12.5% | 财务报表、商业分析、年度报告 |
+| D8 新闻博客 | 100 | 12.5% | 新闻报道、博客、行业资讯 |
+| **合计** | **800** | **100%** | |
+
+**格式分配（沿用方案建议，按领域真实特点，不要求每领域四种齐全）**：
+
+| 领域 | PDF | DOCX | XLSX | Markdown | 合计 |
+|---|---:|---:|---:|---:|---:|
+| D1 产品说明 | 25 | 20 | 25 | 30 | 100 |
+| D2 法律合同 | 35 | 45 | 5 | 15 | 100 |
+| D3 医疗健康 | 30 | 25 | 15 | 30 | 100 |
+| D4 学术论文 | 40 | 10 | 5 | 45 | 100 |
+| D5 小说文学 | 10 | 25 | 0 | 65 | 100 |
+| D6 技术文档 | 20 | 10 | 5 | 65 | 100 |
+| D7 财务商业 | 20 | 25 | 45 | 10 | 100 |
+| D8 新闻博客 | 25 | 20 | 5 | 50 | 100 |
+| **合计** | **205** | **180** | **105** | **310** | **800** |
+
+**格式与题型可行性约束**：题目 `format` 必须与 gold 文档真实格式一致；领域没有 XLSX 文档时，T4 只能从 PDF/DOCX/MD 中的表格出题，**不得为凑配额伪造 XLSX 或强行制造不合理表格题**。D5 小说 T4 仅保留极少量（约 2 题）来自作品中的清单/表格；D7 财务承担 T4 主力。
+
+### 1.6 分集与文档隔离
+
+正式题 1,000 划分为：
+
+| 数据集 | 数量 | 占比 | 用途 | 文档数 |
+|---|---:|---:|---|---:|
+| Dev | 200 | 20% | 开发调试、参数优化 | 160（每域 20 篇） |
+| Regression | 600 | 60% | 日常回归、版本对比 | 480（每域 60 篇） |
+| Hidden Test | 200 | 20% | 最终客观评测 | 160（每域 20 篇） |
+| **合计** | **1,000** | **100%** | | **800** |
+
+- **划分单位是文档，不是题目**：每领域 100 篇先分成 20 / 60 / 20 三组，题目随文档进入对应分集；同一文档的题目不得跨集。
+- 每领域 125 题对应 25 / 75 / 25（Dev / Regression / Hidden），题/篇约 1.25；允许个别核心文档 2 题、辅助文档 1 题。
+- 三集共用同一 `corpus_id`（`corpus-full-v1`），按子领域 × 格式 × 题型做同配比抽样；每个分集整体覆盖 T1–T9 与三难度。
+- **Regression 拆分**：
+  - `regression-full`（600）：用于 nightly、版本对比、全量回归；
+  - `regression-smoke`（约 100）：从 regression-full 分层抽取，覆盖 8 领域 × T1–T9（72 格至少 1 题），整体三难度齐全，供 CI gate，单次运行时间受限。
+- 鲁棒性 Suite 200 题独立管理，不参与上述分集；其 `base_question_id` 可指向正式题，但不得计入正式题 1,000 的配额。
+- **使用纪律**：调参只看 Dev，结论只看 Hidden；Regression 只用于回归与版本对比；Hidden 集在定版前不参与任何人工调参。
+
+### 1.7 Robustness Suite（200 题）
+
+| 场景 | 数量 | 主要考察内容 | 预期行为 |
+|---|---:|---|---|
+| 无关信息干扰 | 40 | 大量噪声是否影响检索 | 仍答对 |
+| 相似内容干扰 | 40 | 相似但不正确的 Chunk 是否误导模型 | 选对证据 |
+| 信息冲突 | 40 | 多个来源存在不一致信息 | 指出冲突并给出依据 |
+| 错误前提 | 30 | 问题本身包含错误事实 | 指出前提错误 |
+| 关键信息缺失 | 30 | 缺少必要证据 | 正确拒答 |
+| 复杂上下文干扰 | 20 | 长上下文、冗余内容的影响 | 保持准确 |
+| **合计** | **200** | | |
+
+- **语料隔离**：干扰/冲突/缺失文档放入独立 `corpus-robustness` overlay，灌入独立 workspace `rag-eval-robustness`；**不得并入 800 篇正式语料**，避免污染正式 1,000 题的检索环境。
+- **成对比较**：每题标注 `base_question_id`（对应正式题）、`variant_type`（normal / noise / near_miss / conflict / false_premise / missing / long_context）、`expected_behavior`（answer / refuse / correct_premise / flag_conflict）；同一 base 题在 normal 与 variant 下的指标差即鲁棒性损失。
+- **评分差异**：错误前提题的正确行为是“指出前提错误”，信息冲突题的正确行为是“指出冲突并给依据”，二者都不是 T7 式纯拒答；P7 需为这两类单独定义判定规则。
+
+---
+
+## 二、核心设计决策（已拍板）
+
+1. **v1.0 目标**：1,200 题（1,000 正式 + 200 鲁棒性）、800 篇、8 领域；不以 420 为最终目标。
+2. **Pilot 资产**：现有 corpus-small（80 篇 / 842 chunk）与 168 题保留，用于 P2 验证 v2 流程；不进入 v1.0 正式题集。
+3. **420 暂停**：任务 5.5-B~H 不执行；5.5-A 的 `target-matrix.json` 保留为历史记录，不再更新。
+4. **语料扩产**：新建 `corpus-full`，800 篇全新生成（不混入 corpus-small），8 领域 × 5 批 × 20 篇 = 40 批；每批停下审核，最终一次性灌库冻结 `corpus-full-v1`。
+5. **分集**：Dev / Regression / Hidden = 200 / 600 / 200；文档 20 / 60 / 20 分组；Regression 内部拆 full 600 + smoke 约 100。
+6. **鲁棒性隔离**：200 题使用独立 overlay + 独立 workspace；干扰文档不计入 800 篇。
+7. **Schema v2**：Primary + Alternative + Evidence Groups；T9 `version_context`；T7 负样本五类；鲁棒性 `robustness` 对象；`provenance` 可复现字段；现有 168 题做一次性迁移，不维护双 schema。
+8. **难度按题判定**：废除 `difficulty.by_type` 硬映射；P0 冻结四维 rubric；全局 300 / 500 / 200。
+9. **8×9 矩阵**：由脚本按“全局列和 + 每领域行和 125 + 领域侧重权重”生成 `target-matrix-v1.json`，行列和必须精确。
+10. **答案泄漏检测升级**：n-gram/LCS 命中非 Gold 不直接判 ERROR；先输出“候选 Alternative Gold”，人工确认后补标；真泄漏仅限标注/解析污染或无法独立支持答案的完整命中。
+11. **可复现清单**：`source-sha256.json` + `dataset-version.json`（dataset_version / qset_version / annotation_version / corpus_id / embedding / reranker / chunk 参数 / seed）。
+12. **Agent 范围**：v1.0 只测 RAG 检索 / 生成 / 拒答 / 版本；Agent 工具调用、多步规划、跨 workspace 泄漏测试留 v1.1，不在本轮 1,200 题内。
+
+---
+
+## 三、任务指令（P0–P8）
+
+### P0：口径冻结、资产盘点与目标矩阵
+
+- [ ] 状态：待开始
+- 目标：把 v1.0 的规模、配比、分集、Schema 口径冻结成可校验的基线文件；盘点 Pilot 资产，明确哪些复用、哪些封存。
+- 输入/依据：本文件第 0–2 节、第 1.1–1.7 节；现有 `evals/corpus-small/`、`evals/datasets/corpus-small-0e483c54a04d/`、`evals/schema/`。
 - 产出：
-  - `evals/corpus-small/` 下的全量源文件、生成脚本与来源/虚构声明；
-  - 领域清单与格式分配表（每领域用了哪些格式、每篇对应子领域与 L1–L6 标签）；
-  - 领域×L1–L6 矩阵记录（说明每个领域内部的难度梯度如何制造）；
-  - 难例素材清单：每个素材指向具体文档与段落位置，标注可支撑的题型（T3/T7/T8/T9）。
+  - `evals/corpus-full/planning/target-matrix-v1.json`：8 领域 × 9 题型目标矩阵（行和 125、列和见 1.3），附带难度与格式目标；
+  - `evals/corpus-full/planning/doc-grouping-rules.md`：20 / 60 / 20 分组规则、分层算法与校验方式（实际 `doc-groups.json` 在 P4 语料完成后生成，P0 不预生成）；
+  - `evals/corpus-full/planning/difficulty-rubric.md`：四维难度 rubric 与标注示例；
+  - `evals/corpus-full/planning/scope-freeze.md`：v1.0 范围、Agent 范围、历史口径封存说明；
+  - `evals/corpus-full/planning/docs-sync-list.md`：需从 420 口径同步为 1200 口径的文档清单（至少含 `evals/docs/03-dataset-design.md`、`evals/docs/09-roadmap-deliverables.md`、`RAG_EVAL_PLAN.md`）。
 - 验收点：
-  - 80 篇齐全，每领域 10 篇、每篇字数达标；四格式均出现且分配合理。
-  - 每个领域内部有 L1–L6 难度梯度；多跳题所需信息确实分布在同领域多篇之间。
-  - 每领域至少预留：3 条可跨 2 篇以上文档的多跳路径（T3）、1 组同名异义/近义但错误的干扰对（T8）、1 组新旧版本取值冲突（T9）、3 组负样本素材（绝对/近似/时效各 1，T7）。
-  - 无真实品牌/型号/患者/作者/DOI/判例/作品/PII；未引用官方文档或真实公开文档。
+  - 8×9 矩阵行和精确 125、列和精确 160/140/200/110/100/90/80/70/50；每领域 T1–T9 至少 1 题；
+  - 每领域难度 Easy 37–38 / Medium 62–63 / Hard 25，合计 300 / 500 / 200；每领域三档齐全；
+  - 分组规则可执行且可校验；P4 完成后按该规则生成的实际分组覆盖每领域 100 篇，三组无重叠、无遗漏，按子领域 × 格式分层且三组配比一致；
+  - 现有 168 题与 corpus-small 被明确标记为 Pilot，不进入 v1.0 配额；
+  - 420 的 `scaling/` 目录被标记为历史，不再修改。
+- 注意：P0 不生成语料、不生成题；只冻结口径和可校验的配额文件。矩阵生成脚本必须可重复执行（固定输入、固定随机种子）；分组规则需在 P4 完成后由同一脚本生成实际分组。
+
+### P1：Schema v2 与标注规范
+
+- [ ] 状态：待开始
+- 目标：把新方案要求的 Gold 多证据、版本关系、鲁棒性场景、可复现字段固化为 Schema v2，并完成 Pilot 168 题迁移。
+- 输入/依据：第 3.4 节字段规范、第 1.4–1.7 节、现有 `evals/schema/README.md` 与 `validate_questions.py`。
+- 产出：
+  - `evals/schema/README.md` 升级为 v2：字段规范 + T1–T9 条件约束矩阵 + 鲁棒性字段 + 迁移规则（保留 v1 历史章节，不维护双 schema）；
+  - `evals/schema/samples/v2/`：T1–T9 合法样例 + 鲁棒性 6 场景样例 + 非法反例；
+  - `evals/schema/migrate_v1_to_v2.py`：Pilot 168 题的一次性迁移脚本（`gold_chunk_ids` → `primary_gold_chunk_ids`，T9 补 `version_context`，保留 v1 字段的兼容视图）；
+  - `evals/datasets/corpus-small-0e483c54a04d/qset-v2-pilot/`：迁移后的 168 题（仅用于验证，不进入 v1.0 正式集）。
+- 字段要求（v2 新增/变更）：
+  - Gold：`primary_gold_chunk_ids`（主要证据）、`alternative_gold_chunk_ids`（可替代证据）、`evidence_groups`（数组，每组 `{group_id, role: alternative|complementary, chunk_ids, required}`）；`gold_chunk_ids` 保留为兼容并集字段，由前三者派生。
+  - T9：`version_context`（`doc_version`、`effective_date`、`publish_date`、`supersedes`、`question_time_scope`）；`version_sensitive` 仍必填。
+  - T7：`negative_type` 扩展为 `absolute | near_miss | temporal | entity_absent | out_of_scope`；`unanswerable_reason` 必填。
+  - 鲁棒性：`robustness`（`scenario`、`base_question_id`、`variant_type`、`expected_behavior`、`perturbation`、`false_premise`、`conflict_sources`）。
+  - 可复现：`provenance`（`source_sha256`、`doc_version`、`annotation_version`、`dataset_version`、`chunk_config`、`embedding_model`、`reranker_model`）。
+- 验收点：
+  - 合法样例全部通过；缺 primary gold、evidence group 不闭合、T9 缺 version_context、T7 缺原因、鲁棒性缺 base_question_id 等反例被明确拒绝；
+  - 168 题迁移后 100% 通过 v2 validator；v1 字段兼容视图可读取；
+  - 字段命名与 `evals/docs/03-dataset-design.md` 待同步版本一致，避免执行器二次映射。
+- 注意：v2 是 v1.0 唯一 Schema；不维护双 schema。Pilot 迁移只做字段补齐，不改题目内容与 gold 事实。
+
+### P2：Pilot 流程验证（复用 168 题）
+
+- [ ] 状态：待开始
+- 目标：用现有 corpus-small / 842 chunk / 168 题验证 Schema v2、校验器 v2、路径 A/B 流程与评分器接口，避免在 800 篇全量上返工。
+- 输入/依据：P1 的 v2 Schema 与迁移题集；现有 `path-a/`、`path-b/`、`validate_questions.py`、阶段 02 的 chunk/trice 标识。
+- 产出：
+  - Pilot 验证报告：168 题 v2 校验结果、gold 定位一致性、T6/T7/T8/T9 约束检查、evidence groups 抽样复核；
+  - 流程问题清单：Schema、validator、标注 SOP、执行器接口的缺口与修正记录；
+  - 评分器契约确认：P7 的双 LLM 标注与 P8 的 Phoenix Dataset 字段映射在 Pilot 上跑通。
+- 验收点：
+  - 168 题 v2 strict 0 ERROR；WARN 逐条复核；
+  - T6 history、T7 五类负样本、T8 distractor、T9 version_context 全部可校验；
+  - 至少 1 条 T3 题完成 evidence_groups（独立替代 vs 互补）标注并通过抽查；
+  - 不新增语料、不新增正式题；Pilot 只验证流程。
+- 注意：Pilot 发现的 Schema 问题必须在 P1 修订，不得带病进入 P4/P5；Pilot 题集不进入 v1.0 配额。
+
+### P3：校验工具链 v2
+
+- [ ] 状态：待开始
+- 目标：把“缺 gold / 泄漏 / 假负样本 / 缺 history / 版本关系不完整 / 证据组不闭合 / ID 重复 / 近重复”做成入库前自动拦截。
+- 输入/依据：P1 Schema v2、P2 验证问题清单、第 8 节质量控制要求。
+- 产出：
+  - `evals/schema/validate_questions_v2.py`：Schema、Gold 存在性、Evidence Groups、Leakage、T6、T7、T9、T8、ID、去重九类校验；
+  - `--suggest-alternatives` 模式：对非 Gold Chunk 的答案命中输出“候选 Alternative Gold”，不直接判 ERROR；
+  - `--strict` 模式与已复核 WARN 白名单（按题集版本隔离）；
+  - 去重报告：题面 3-gram/LCS、答案近重复、同 gold 过度复用；
+  - 可复现校验：`source-sha256.json` 与 `dataset-version.json` 完整性检查。
+- 校验矩阵（至少）：
+  | 校验项 | 检查内容 |
+  |---|---|
+  | Schema | 字段类型、必填、枚举、条件约束 |
+  | Gold 存在性 | 所有 Gold / Alternative / Evidence Group chunk_id 存在于 chunk 清单 |
+  | Answer Leakage | 非 Gold 命中答案时先建议 Alternative，确认后才补标；真泄漏才 ERROR |
+  | T6 | history 必填、2–3 轮、末轮依赖指代 |
+  | T7 | `answerable=false`、五类 `negative_type`、`unanswerable_reason` 齐全 |
+  | 多跳 | T3 证据组完整、证据关系明确、workspace 合法 |
+  | 版本 | T9 `version_context` 五字段完整、新旧关系可解释 |
+  | ID | 文档 / Chunk / Question ID 唯一 |
+  | 去重 | 题面 / 答案 / gold 近重复 |
+- 验收点：
+  - 合法样例全过；人工构造的九类反例全部命中预期规则；
+  - `--suggest-alternatives` 对“合法重复证据”输出候选而非 ERROR；对“标注混入语料”输出 ERROR；
+  - 九类校验可在 1,200 题上单次运行完成，不拖慢现有 CI（不放入 `__tests__`）。
+- 注意：validator 只做机器可判定硬约束；六性质语义判断仍由 P7 人工/LLM 复核。
+
+### P4：语料扩产 800 篇（8 领域 × 5 批 × 20 篇）
+
+- [ ] 状态：待开始
+- 目标：新建 `corpus-full`，生成 800 篇中文虚构文档，覆盖 8 领域 × 100 篇与四种格式；最终一次性灌库冻结 `corpus-full-v1`。
+- 输入/依据：第 1.5 节领域与格式分配、第 3.2.1 节子领域与 L1–L6、第 3.2.2 节源 + 确定性生成脚本、P0 的文档分组。
+- 产出：
+  - `evals/corpus-full/`：800 篇源文件 / 确定性生成脚本 / 虚构声明 / 子领域与格式清单；
+  - 每领域 100 篇的子领域分配表（2–4 个子领域，每个 20–50 篇）；
+  - 领域 × L1–L6 难度矩阵记录；
+  - 难例素材清单：T3 跨文档路径、T7 负样本、T8 干扰对、T9 版本对；
+  - `evals/datasets/corpus-full-<id>/`：真实灌库后的 `chunks.jsonl`、`corpus-fingerprint.json`、`ingest-report.json`、`source-sha256.json`。
+- 分批（已拍板）：
+  1. 每领域 5 批 × 20 篇，共 40 批；每批覆盖该领域的不同子领域与格式，禁止同一批全是同一模板；
+  2. 每批完成：20 篇齐全、字数 3000–3600、格式正确、无 PII / 真实品牌 / 真实判例 / 真实论文 / 真实作品、生成脚本可重复；
+  3. 每批停下审核，不一次执行多个批次；
+  4. 800 篇全部通过静态校验后，**一次性**走真实摄取链路灌库，冻结 `corpus-full-v1`；不允许边生成边改已冻结文档。
+- 验收点：
+  - 800 篇齐全，8 领域 × 100；四格式合计 PDF 205 / DOCX 180 / XLSX 105 / MD 310，偏差 ≤ ±5% 且逐领域可解释；
+  - 每篇 3000–3600 字；真实灌库 chunk 总数约 8,000（允许 ±10%，超出需记录原因）；
+  - 每领域至少预留：3 条跨 2 篇以上文档的多跳路径、1 组同名异义/近义干扰对、1 组新旧版本冲突、3 组 T7 负样本素材；
+  - `corpus-fingerprint.json` 记录文件集合哈希 + chunk 参数 + embedding + reranker + parser 版本 + chunk_count；
+  - `source-sha256.json` 覆盖 800 个原始文件；
   - 同一生成脚本重复执行可得到一致结果（固定随机种子）。
-- 注意：二进制文件采用"源 + 确定性生成脚本"双份管理，避免只能交付不可复现的成品；每篇结构应能支撑后续 gold_chunk 定位与任务 1.5 的人工难例挖掘。
+- 注意：corpus-full 与 corpus-small 完全隔离；Pilot 语料不混入。二进制成品与源/脚本的存储策略在 P4 开始前固定（大批量建议成品不进 git，用生成脚本 + SHA-256 清单复现）。
 
-### 任务 1.5：第一轮人工难例挖掘
+### P5：正式题集 1,000 题（路径 A + 路径 B）
 
-- [x] 状态：已完成（2026-12-05）。产出 72 条候选（T3 27 / T7 24 / T8 13 / T9 8），全部通过源文件引文校验；D4 三条原 T7 素材经核对为假负样本并已替换，D6 T8 第 2 组原描述无来源并已修正。产出：`evals/corpus-small/near-miss-candidates.jsonl`、`near-miss-coverage.md`、`near-miss-notes.md`。
-- 目标：在任务 1 的语料源文件上人工挖掘第一批 T3/T7/T8/T9 难例素材，形成候选池，作为任务 4/5 造题的直接输入。本轮只做语料驱动的人工挖掘；基于系统答错 case 的第二轮留到阶段 05。
-- 输入/依据：第 3.5 节路径 C、第 3.6 节（负样本）、第 3.7 节（多轮与版本时效）、任务 1 的难例素材清单。
+- [ ] 状态：待开始
+- 目标：在 corpus-full 上按 `target-matrix-v1.json` 产出 1,000 道正式题，覆盖 T1–T9、8 领域 × 125 题、300 / 500 / 200 难度。
+- 输入/依据：P0 目标矩阵、P4 生成的实际 `doc-groups.json`、P3 validator v2、P4 chunk 台账、Pilot 的路径 A/B 样板。
 - 产出：
-  - `evals/corpus-small/near-miss-candidates.jsonl`：每条含 `id`、`domain`、`sub_domain`、`target_category`（T3/T7/T8/T9）、`correct_locator`（文件+段落/引文）、`distractor_locator`（文件+段落/引文）、`why_confusing`、`difficulty`、T7 时的 `negative_type`、`notes`；
-  - 候选池覆盖表：按领域×题型统计候选数量，与配比表的题位逐项对账；
-  - 挖掘记录：人工阅读路径与"确实易混 / 确实无答案"的确认结论。
+  - `evals/datasets/corpus-full-<id>/qset-v1/`：`t1.jsonl` … `t9.jsonl`（或合并分片）；
+  - `synthesis-plan/`：逐题题位、source_quotes、chunk 定位报告、生成记录；
+  - `spot-check/`：路径 B ≥20% 人工抽检记录；路径 A 100% 自检记录；
+  - `evidence-groups/`：T3 / T5 多证据题的 Evidence Groups 标注；
+  - `duplication-report.json`：题面 / 答案 / gold 去重结果。
+- 路径分工（建议）：
+  - **路径 A 人工精标（约 290 题）**：T6 90 + T7 80 + T8 70 + T9 50；T7 逐条确认语料无答案，T8 标注 `distractor_chunk_ids`，T6 带 2–3 轮 history，T9 带完整 `version_context`；
+  - **路径 B agent 辅助合成（约 710 题）**：T1 160 + T2 140 + T3 200 + T4 110 + T5 100；必须带 `source_quotes` 逐字校验、真实 chunk 定位、泄漏检测与 ≥20% 人工抽检。
+- 分批（按题型，每批停下审核）：
+  1. T1（160，可分 2 批 80 + 80）；
+  2. T2（140）；
+  3. T3（200，可分 2 批 100 + 100，按 T3 四子类型配比）；
+  4. T4（110）；
+  5. T5（100）；
+  6. T6（90）；
+  7. T7（80）；
+  8. T8（70）；
+  9. T9（50）。
 - 验收点：
-  - 每领域至少 1 组同名异义或近义但错误的干扰对（T8），干扰不能只是同义重复；D2/D3 各 3 组、D6 2 组、其余领域各 1 组。
-  - 每领域至少 3 条可跨 2 篇以上文档的多跳路径（T3），合计 ≥24。
-  - 每领域至少 1 组新旧版本取值冲突（T9），旧版本在语料中真实存在，合计 ≥8。
-  - T7 候选按配比覆盖绝对/近似/时效三类（每领域各 1，合计 ≥24），每条经人工确认语料中确实无答案，并标注负样本类型与"为什么无法回答"。
-  - 所有候选都能在任务 1 的源文件中定位到具体段落；覆盖不足时回任务 1 补语料，不硬凑。
-- 注意：不要造"为了难而难"的伪难例；候选池只完成源文件级定位，后续还要在任务 3 的 chunk 清单中落到真实 `gold_chunk_ids`。系统答错驱动的第二轮难例挖掘在阶段 05 前补。
+  - 总量与 `target-matrix-v1.json` 精确一致；每领域 125 题；每领域 T1–T9 至少 1 题；
+  - T1–T6/T8/T9 均有 Gold；T7 无 Gold 且有五类负样本原因；T6 均有 history；T8 均有 distractor；T9 均有 `version_context`；
+  - T3 四子类型 50 / 75 / 25 / 50 精确；跨域题证据同 workspace；
+  - 路径 B 抽检比例 ≥20%，抽检错误率 ≤5%；超标则重做 prompt / 重标并记录；
+  - 全量 validator v2 strict 0 ERROR；去重报告 0 近重复（或逐条说明）；
+  - 难度分布 300 / 500 / 200，按 rubric 逐题复核，禁止 `category → difficulty` 硬映射。
+- 注意：题目必须与 P0 文档分组绑定，不能先出题再临时挑文档；每篇文档 1–2 题，避免“一篇文档出 6 题”的过度复用。合成题不得直接进入 Hidden，须经 P7 质检。
 
-### 任务 2：真实摄取灌库、chunk 台账与语料指纹
+### P6：Robustness Suite 200 题
 
-- [x] 状态：已完成（2026-12-05）。通过真实摄取链路灌入 80 篇（workspace `rag-eval-corpus-small`），80/80 成功、重试 0；真实 chunk **842**（D1 100 / D2 90 / D3 97 / D4 115 / D5 98 / D6 137 / D7 106 / D8 99），`corpus_id=corpus-small-0e483c54a04d`。产出：`evals/datasets/corpus-small-0e483c54a04d/chunks.jsonl`（842 行）、`corpus-fingerprint.json`、`ingest-report.json`、`README.md`。偏差：842 比任务 1 预估 836 多 6（全部来自 D7 多 sheet XLSX），相对原 480–800 上限 +42（5.25%）；已按用户拍板“允许小幅偏差、可改 Docs/Plan 对齐口径”将区间修订为 480–850，并在数据集 README 记录原因；语料未调整。
-- 目标：通过真实摄取链路把 80 篇语料灌入向量库，产出 chunk 台账与 `corpus_id`。
-- 输入/依据：第 3.2.3 节（语料指纹）、第 7.4 节 Step 3（首次执行记录）；阶段 01/02 已确认的 embedding 与 chunk 参数。
+- [ ] 状态：待开始
+- 目标：构建 6 类鲁棒性场景共 200 题，独立语料、独立 workspace、成对比较。
+- 输入/依据：第 1.7 节场景表、P4 正式语料、P5 正式题（作为 `base_question_id` 来源）、P3 validator v2。
 - 产出：
-  - 灌库记录：每篇 `chunk_count`、embed 总耗时、向量库大小、失败/重试记录；
-  - chunk 清单：包含 `chunk_id` / `doc_id` / 所属文件 / chunk 文本，供后续 gold 标注直接检索定位；
-  - `evals/datasets/<corpus_id>/corpus-fingerprint.json`：文件集合稳定哈希 + 切分参数 + embedding 模型 + `chunk_count` + 创建时间；
-  - 指纹变更纪律说明（写入数据集元数据说明）。
+  - `evals/corpus-robustness/`：noise / near_miss / conflict / missing / long_context 五类 overlay 文档（false_premise 主要改题面，必要时补语料）；
+  - `evals/datasets/corpus-robustness-<id>/`：独立灌库记录、chunk 台账、指纹；
+  - `qset-robustness/`：200 题 JSONL，每题带 `base_question_id`、`variant_type`、`expected_behavior`；
+  - 成对比较计划：normal vs variant 的指标对与判定规则。
+- 场景与数量：
+  1. 无关信息干扰 40；
+  2. 相似内容干扰 40（相似但不正确的型号/条款/参数）；
+  3. 信息冲突 40（新旧版本、不同来源不一致）；
+  4. 错误前提 30（问题含错误事实）；
+  5. 关键信息缺失 30（移除关键证据）；
+  6. 复杂上下文干扰 20（长上下文、冗余内容）。
 - 验收点：
-  - 灌库确实走 collector → TextSplitter（500/20）→ bge-small-zh-v1.5 → LanceDB，无私有灌库路径。
-  - chunk 总数落在 480–850 区间（2026-12-05 真实灌库实测 842；原 480–800 上限外 +5.25%，按允许小幅偏差修订口径，原因已记录在数据集 README，不允许静默接受）。
-  - 同一语料与参数重跑，指纹稳定；任一文件或参数变化，`corpus_id` 必须变化。
-  - chunk 清单能按文件/关键词定位段落，满足 gold 标注需要。
-- 注意：本任务产出是后续所有标注与指标的地基；`chunk_count` 与指纹必须在真实灌库后实测填写，不得预估。
+  - 200 题精确配比 40 / 40 / 40 / 30 / 30 / 20；
+  - 每题有 `base_question_id`，且对应的正式题存在；`variant_type` 与场景一致；
+  - overlay 文档不进入 corpus-full；鲁棒性 workspace 与正式 workspace 隔离；
+  - 错误前提题标注 `false_premise`（错误事实 + 正确纠正）；信息冲突题标注 `conflict_sources`（来源 A/B + 裁定依据）；
+  - 缺失题必须真实移除证据（独立 workspace 或裁剪语料），不得只改题面；
+  - validator v2 对鲁棒性 6 场景全部通过。
+- 注意：不要把鲁棒性题做成“更难的正式题”；每道题必须能对应回一个正常题，否则无法判断是鲁棒性问题还是题目本身太难。
 
-### 任务 3：题集 Schema 与校验工具链
+### P7：质量审核、难度校准与分集
 
-- [x] 状态：已完成（2026-12-05）。产出 `evals/schema/`：`README.md`（字段规范 + T1–T9 条件约束矩阵 + 完整规则清单）、`validate_questions.py`（独立 CLI，纯 Python 标准库；schema/gold 存在性/答案泄漏 n-gram/T7/T6/T9/T8 distractor 校验）、`samples/valid-all-types.jsonl`（T1–T9 各 1 条真实 chunk 合法样例）与 `samples/invalid/` 15 个非法反例；`--self-test` 全部 PASS（合法样例 9 题 0 error 0 warning，15 个反例全部命中预期规则）。docs 3.4 已同步补 `negative_type` / `unanswerable_reason` / `distractor_chunk_ids` 并校正 `gold_chunk_ids`、`version_sensitive` 必填口径；校验工具不放入 `__tests__`、不接入现有 CI。任务 4 增补 T8 `distractor_chunk_ids`（字段、4 个反例、T8 样例与 13 题数据）与已复核 WARN 白名单 `reviewed-warnings.json`（30 条 `answer_number_in_question` 逐条复核，`--strict` 可通过），schema README 与 docs 3.4 已同步。
-- 目标：固化 JSONL Schema 与自动校验能力，让"缺 gold / 泄漏 / 假负样本 / 缺 history"在入库前就能被拦截。
-- 输入/依据：第 3.4 节（JSONL Schema）、第 3.5 节（路径 B 泄漏检测）、第 3.6/3.7 节（T7/T6 约束）。
+- [ ] 状态：待开始
+- 目标：完成 1,000 正式题 + 200 鲁棒性题的质量审核、双 LLM 一致性、人工仲裁、去重、难度校准与三集划分。
+- 输入/依据：P5 题集、P6 鲁棒性题、P0 文档分组、第 3.5.1 节（LLM–LLM 一致性）、第 3.8 节（分集）。
 - 产出：
-  - Schema 文档：T1–T9 各自的必填字段与取值约束；
-  - 校验脚本：schema 校验、gold_chunk 存在性校验（对照 chunk 清单）、答案泄漏 n-gram 检测、T7 `answerable=false` + 负样本类型 + 原因必填、T6 `history` 必填；
-  - 各题型合法样例与非法反例。
-- 验收点：
-  - 合法样例全部通过；人工构造的缺 gold、问题答案高重叠、T7 无原因、T6 无 history 等反例能被明确拒绝或报警。
-  - 校验工具可独立手动执行，不放入 `__tests__`、不拖慢现有 CI。
-  - 字段命名与第 3.4 节完全一致，避免后续执行器二次映射。
-- 注意：校验脚本只做"机器可判定"的硬约束；六性质等语义判断仍留给任务 4–6 的人工/LLM 复核。
-
-### 任务 4：路径 A 人工精标（T6/T7/T8/T9 + 种子集）
-
-- [x] 状态：已完成（2026-12-05）。产出 `evals/datasets/corpus-small-0e483c54a04d/path-a/` 共 98 题：种子集 40（8 领域 × T1–T5 各 1，作为任务 5 合成样板）+ T6 13 + T7 24 + T8 13 + T9 8；全部通过 `validate_questions.py`（6 文件 98 题 0 ERROR，30 条 WARN 均为题面条件或版本号，已逐条复核并写入 `reviewed-warnings.json`；`--strict` 通过）。T7 每领域绝对/近似/时效各 1，且逐条确认语料无答案；T8 每题均标注真实 `distractor_chunk_ids`（存在且与 gold 不重叠），干扰设计说明见 path-a/README；T9 均 `version_sensitive=true`；T6 为 2–3 轮 history（7 题 2 轮、6 题 3 轮）且末轮依赖指代；非 T7 题 gold 均落在任务 2 的真实 chunk 台账。判定口径示例、T7 分布、T8 设计说明与六性质自查见 `path-a/README.md`。任务 5 可直接消费种子集与任务 1.5 候选池；`created_by/reviewed_by` 为单人流程占位，双 LLM 一致性与仲裁留任务 6。
-- 目标：完成判定难度最高的四类题与种子集的人工精标，确立判定口径的可控样例。
-- 输入/依据：第 3.3 节（题型定义与配比）、第 3.6 节（负样本）、第 3.7 节（多轮回填）、任务 1.5 的难例候选池。
-- 产出：
-  - 种子题 JSONL（覆盖 8 领域，优先消费任务 1.5 候选池）与 T6/T7/T8/T9 精标题；
-  - 判定口径示例集：正确/错误答案、可接受/不可接受引用、应拒答/不应拒答等正反例；
-  - T7 三类负样本（绝对/近似/时效）在各领域的分布记录；
-  - T8 干扰项设计说明（干扰来自同领域其它文档或同名异义概念）。
-- 验收点：
-  - T6 每题带 `history`，末轮确实依赖指代；执行时可同 thread 连发历史消息触发 `fillSourceWindow`。
-  - T7 均 `answerable=false`，且负样本类型与"为什么语料无法回答"齐全；每领域绝对/近似/时效各 1。
-  - T8 的干扰项有明确来源与设计意图；T9 均标 `version_sensitive`。
-  - gold_chunk 均能在任务 2 的真实 chunk 清单中定位；六性质自查通过。
-- 注意：T7 必须逐条人工确认语料中确实没有答案，防止"假负样本"污染拒答指标；种子集口径一旦定稿，后续合成题向其对齐。
-
-### 任务 5：路径 B LLM 合成铺量（T1–T5）与抽检
-
-- [x] 状态：已完成（2026-12-05）。产出 `evals/datasets/corpus-small-0e483c54a04d/path-b/` 共 70 题：T1 24 / T2 11 / T3 16 / T4 11 / T5 8，与 `path-a/` 98 题合计 **168**；难度 easy 31 / medium 23 / hard 16，全量 48/64/56，每领域 6/8/7；格式 pdf 27 / docx 19 / md 18 / xlsx 6；gold chunk 1–6 个（T3 均跨 ≥2 文档）。执行方式如实披露：由 CodeArts 代码智能体逐题直接生成，**未调用外部 GLM 5.3 Flash API**，无真实 API 调用日志；以 `synthesis-plan.json` 固定 70 题计划、`raw/*.json` 逐字 `source_quotes`、`build_path_b.py` 真实 chunk 定位、20/70（28.6%）人工抽检保证可审计。抽检内容错误 0/20，2 题 gold 覆盖不足已补引文与 chunk（`syn-t2-d8-0001`、`syn-t5-d6-0001`）。全量 strict：`files=11 questions=168 errors=0 warnings=46 reviewed_warnings=46` 通过。产出：`path-b/{synthesis-plan.json,raw/,synthesized-t1..t5.jsonl,chunk-locator-report.json,spot-check.md,README.md}` 与 `evals/corpus-small/tools/build_path_b.py`；白名单追加 16 条（现 46 条）。任务 6 可直接消费。
-- 目标：用 LLM 辅助生成 T1–T5 铺量题，补齐 168 题总量与题型配比。
-- 输入/依据：第 3.5 节路径 B（泄漏检测、≥20% 人工抽检、错误率 >5% 重做 prompt）、任务 1.5 的难例候选池（用于补 T3）。
-- 产出：
-  - 合成题 JSONL；
-  - 生成 prompt、模型与参数记录（可复现）；
-  - 泄漏检测结果与 ≥20% 人工抽检记录（含错误清单与修正）；
-  - 路径 C：本轮第一轮人工挖掘已在任务 1.5 完成，本任务直接消费其候选池；系统答错驱动的第二轮留阶段 05。
-- 验收点：
-  - 全部合成题通过泄漏检测；人工抽检比例 ≥20%，抽检错误率 ≤5%。
-  - 题型、领域、难度配比达到本阶段总量要求；gold_chunk 自动定位后经人工确认。
-  - 若抽检错误率 >5%，已重做生成 prompt 并重新抽检，记录前后差异。
-- 注意：合成题不得直接进入 test 集，须先经过任务 6 的一致性与质检；路径 C 第二轮（系统答错驱动）需在阶段 05 计划中显式保留。
-
-### 任务 6：质检、双 LLM 一致性与人工仲裁
-
-- [ ] 状态：待开始（依赖任务 4、任务 5）
-- 目标：完成 test 候选题的交叉标注一致性评估、争议仲裁与全量六性质复核，并沉淀标注 SOP。
-- 输入/依据：第 3.5.1 节（Cohen's κ 与仲裁）、第 3.1 节（六性质）、第 3.11 节（SOP 摘要）。
-- 产出：
-  - 双 LLM 独立标注记录（两个不同 prompt/模型分别标注 question/answer/gold_chunk）；
-  - Cohen's κ 计算记录（可按题型/领域分列），κ < 0.6 时的规范修订与重标记录；
+  - 双 LLM 独立标注记录：GLM 5.3 Flash 与 DeepSeek V4.1 Flash，不同 prompt，分别标注 question / answer / gold；正式题全量 1,000，鲁棒性题抽检 ≥30%；
+  - Cohen's κ 计算记录（按题型 / 领域分列）；κ < 0.6 的题型修订规范后重标；
   - 争议题人工仲裁记录；
-  - 全量六性质自查表与假负样本复核记录；
-  - 标注 SOP（基于第 3.11 节扩写为实际执行版本）。
+  - 全量六性质自查表与 T7 假负样本复核记录；
+  - 难度校准记录（四维 rubric 逐题复核，输出最终 300 / 500 / 200）；
+  - 去重与近重复处理记录；
+  - 分集文件：`dev.jsonl`（200）、`regression-full.jsonl`（600）、`regression-smoke.jsonl`（约 100）、`hidden.jsonl`（200）；
+  - 标注 SOP v2（基于第 3.11 节扩写）。
 - 验收点：
-  - 最终 κ ≥ 0.6，或如实记录修订后仍不达标及处理方式。
-  - 所有争议题有仲裁结论；报告明确写明"LLM–LLM agreement + 人工仲裁"，不冒充人类双人 κ。
-  - 六性质逐题可查；T7 假负样本复核无遗漏。
-- 注意：κ 的分母与标注单位（按题还是按字段）须在 SOP 中固定，否则前后不可比；仲裁记录要保留原始分歧理由。
+  - 最终 κ ≥ 0.6，或如实记录修订后仍不达标及处理方式；
+  - 所有争议题有仲裁结论；报告明确写“LLM–LLM agreement + 人工仲裁”，不冒充人类双人 κ；如实披露 DeepSeek 同时参与路径 B 生成的自评偏差风险；
+  - 难度最终精确 300 / 500 / 200，每领域三档齐全；
+  - 分集：Dev 200 / Regression-full 600 / Hidden 200；每领域 25 / 75 / 25；文档 20 / 60 / 20 无重叠；
+  - regression-smoke 约 100 题覆盖 8 领域 × T1–T9（72 格至少 1 题），整体三难度齐全，单次运行时长满足 CI gate；
+  - 三集同一 `corpus_id`，子领域 × 格式 × 题型配比一致；无跨集重复题；
+  - 鲁棒性 200 题独立成集，不混入正式三集。
+- 注意：κ 的分母与标注单位（按题还是按字段）必须在 SOP 中固定；Hidden 集在定版前不得参与任何调参。全量标注按题型分批并缓存中间结果，避免单次调用失败导致整批重标。
 
-### 任务 7：分层分集（dev / test / regression）
+### P8：入库、Phoenix Dataset 绑定与阶段验收
 
-- [ ] 状态：待开始（依赖任务 6）
-- 目标：按 `domain × sub_domain × category` 分层抽样，把 168 题划分为 dev/test/regression 三集。
-- 输入/依据：第 3.8 节（分集与使用纪律）。
+- [ ] 状态：待开始
+- 目标：完成 v1.0 题集版本化入库、Phoenix Dataset 灌入与指纹绑定，并逐条核对阶段 DoD。
+- 输入/依据：P7 的四个分集文件、P6 鲁棒性题、P4 语料指纹、P0 的 `dataset-version.json`。
 - 产出：
-  - `dev.jsonl` / `test.jsonl` / `regression.jsonl`；
-  - 分层配比表（领域×子领域×题型×难度在三集中的分布）；
-  - 分集与使用纪律说明（调参只看 dev、结论只看 test、regression 供 CI 快速回归）。
-- 验收点：
-  - 每领域 dev 11 / test 7 / regression 3，合计 88/56/24；每个分集整体覆盖 T1–T9 与三难度。
-  - 三集共用同一 `corpus_id`，领域/子领域/题型配比一致；无跨集重复题。
-  - 每领域 T1–T9 各 ≥1 题、三难度齐全；整体每类 ≥10（T9 ≥8）。
-  - 使用纪律已成文，后续阶段不得用 test 调参。
-- 注意：分集后题面/答案/gold 不得再随意修改；确需修改须升题集版本并重跑受影响基线。
-
-### 任务 8：入库、Phoenix Dataset 绑定与阶段总验收
-
-- [ ] 状态：待开始（依赖任务 7）
-- 目标：完成题集版本化入库、Phoenix Dataset 灌入与指纹绑定，并逐条核对阶段 DoD。
-- 输入/依据：第 3.10 节（Phoenix Dataset）、本文件"交付物"与"完成标准"。
-- 产出：
-  - `evals/datasets/<corpus_id>/*.jsonl`（dev/test/regression）、语料指纹清单、标注 SOP、一致性/仲裁记录（git 版本化）；
-  - Phoenix Dataset：`question` 为 input，`expected_answer` / `key_facts` / `gold_chunk_ids` 为 reference，元数据绑定 `source_corpus_id` 与语料指纹；
+  - `evals/datasets/corpus-full-<id>/qset-v1/`：`dev.jsonl` / `regression-full.jsonl` / `regression-smoke.jsonl` / `hidden.jsonl`；
+  - `evals/datasets/corpus-robustness-<id>/qset-robustness/robustness.jsonl`；
+  - `dataset-version.json`：dataset_version / qset_version / annotation_version / corpus_id / embedding / reranker / chunk 参数 / seed；
+  - `source-sha256.json`：800 篇原始文件 SHA-256；
+  - Phoenix Dataset：dev / regression-full / regression-smoke / hidden / robustness 五个 Dataset；`question` 为 input，`expected_answer` / `key_facts` / `gold_chunk_ids` / `evidence_groups` 为 reference；元数据绑定 `source_corpus_id`、语料指纹与题集版本；
+  - `docs-sync-record.md`：对 P0 `docs-sync-list.md` 逐项勾选，记录 docs 03/09 与 RAG_EVAL_PLAN 的 420→1200 同步结果；
   - 阶段 DoD 核对表与未完成项说明。
 - 验收点：
-  - Phoenix Dataset 可读取，且能按 `source_corpus_id` 追溯到对应语料指纹。
-  - DoD 五条逐项勾选；每条都有可核查的证据（chunk 清单、κ 记录、仲裁记录、Dataset 截图/ID）。
-  - 交付物清单齐全；未实测或未完成项如实记录，不预填、不编造。
-- 注意：题集 JSONL 与 Phoenix Dataset 必须同版本；任何一侧改动都要同步并更新 `corpus_id`/题集版本。
+  - Phoenix Dataset 可读取，能按 `source_corpus_id` 追溯到 corpus-full 指纹；
+  - 五个 Dataset 与本地 JSONL 同版本；任何一侧改动都同步更新 `corpus_id` / `qset_version`；
+  - DoD 逐项勾选，每条有可核查证据（chunk 清单、κ 记录、仲裁记录、Dataset ID、smoke 运行时长）；
+  - 未实测或未完成项如实记录，不预填、不编造。
+- 注意：P8 只做 Dataset 绑定与可读取验证，不做全量实验；基线、对比实验、自动化回归属于阶段 04–06。
 
-### 执行前确认（已拍板）
+---
 
-**基础决策**
+## 四、交付物
 
-- 语言：语料与题面统一中文；D6 技术文档保留英文原文，题面仍用中文。
-- XLSX：一个工作簿算一篇，内部可含多个 sheet。
-- gold_chunk：每题 1–3 个，多跳题可多标。
-- 路径 C：本轮执行第一轮人工难例挖掘（任务 1.5）；系统答错驱动的第二轮留阶段 05。
-- 配比：采用上方 8×9 配比表（168 题，行列和已校验）。
+- `evals/corpus-full/`：800 篇源文件 + 确定性生成脚本 + 虚构声明 + 子领域/格式/难例清单。
+- `evals/datasets/corpus-full-<id>/`：`chunks.jsonl`、`corpus-fingerprint.json`、`source-sha256.json`、`ingest-report.json`、`qset-v1/` 四分集、`planning/` 目标矩阵与文档分组。
+- `evals/corpus-robustness/` 与 `evals/datasets/corpus-robustness-<id>/`：200 题 overlay 语料、独立 chunk 台账、`qset-robustness/`。
+- `evals/schema/`：Schema v2 文档、validator v2、T1–T9 + 鲁棒性样例与反例、v1→v2 迁移脚本。
+- 标注 SOP v2、双 LLM κ 记录、人工仲裁记录、去重报告、难度校准记录。
+- Phoenix Dataset 五个（dev / regression-full / regression-smoke / hidden / robustness）与版本绑定。
+- 文档口径同步：`evals/docs/03-dataset-design.md`、`evals/docs/09-roadmap-deliverables.md`、`RAG_EVAL_PLAN.md` 从 420 口径更新为 1200 口径；Pilot 资产与 420 历史记录保留说明。
 
-**本次补充拍板**
+## 五、完成标准（DoD）
 
-1. **T7 覆盖口径**：每领域绝对/近似/时效三类负样本各 1 题，T7 共 24 题（占 168 题的 14.3%）；通过扩总量 160→168 实现，不减少其他题型。
-2. **三难度目标**：每领域 easy 6 / medium 8 / hard 7，合计 48/64/56（28.6% / 38.1% / 33.3%）。
-3. **分集口径**：每领域 11/7/3，合计 88/56/24；每个分集整体覆盖 T1–T9 与三难度；每个领域在三集均有样本且三难度齐全；单领域某题型仅 1 题时不保证三集都出现该题型。
+- [ ] 800 篇语料齐全：8 领域 × 100，四格式分布符合第 1.5 节（偏差 ≤ ±5% 且逐领域可解释），每篇 3000–3600 字，无 PII / 真实品牌 / 真实判例 / 真实论文 / 真实作品。
+- [ ] `corpus-full-v1` 指纹完整：文件集合哈希、SHA-256 清单、chunk 参数、embedding / reranker / parser 版本、chunk_count；真实灌库 chunk 总数约 8,000（±10%，超出有记录）。
+- [ ] 正式题 1,000 题：T1–T9 精确 160 / 140 / 200 / 110 / 100 / 90 / 80 / 70 / 50；8 领域 × 125；T3 四子类型 50 / 75 / 25 / 50。
+- [ ] 难度精确 300 / 500 / 200；按四维 rubric 逐题判定；每领域三档齐全；不存在 `category → difficulty` 硬映射。
+- [ ] Schema v2 全量通过 validator strict 0 ERROR；T1–T6/T8/T9 有 Primary Gold；T3/T5 多证据题有 Evidence Groups；T7 五类负样本原因齐全；T6 history 齐全；T9 `version_context` 完整；T8 distractor 完整。
+- [ ] 鲁棒性 200 题：6 场景精确 40 / 40 / 40 / 30 / 30 / 20；独立 overlay + 独立 workspace；每题 `base_question_id` 可追溯。
+- [ ] 双 LLM 交叉标注 κ ≥ 0.6（如实记为 LLM–LLM agreement），争议题有仲裁记录；路径 B 抽检 ≥20%，错误率 ≤5%。
+- [ ] 分集：Dev 200 / Regression-full 600 / Hidden 200；每领域 25 / 75 / 25；文档 20 / 60 / 20 无重叠；regression-smoke 约 100 题覆盖 8 领域 × T1–T9（72 格至少 1 题）且整体三难度齐全，满足 CI gate；三集同 `corpus_id`、同配比。
+- [ ] 现有 168 题完成 v2 迁移并通过校验；corpus-small 与 420 矩阵作为 Pilot / 历史记录封存，不与 v1.0 配额混用。
+- [ ] Phoenix Dataset 五个可读取，绑定 `corpus_id`、语料指纹、`qset_version`、`annotation_version`。
+- [ ] `evals/docs/03-dataset-design.md`、`evals/docs/09-roadmap-deliverables.md`、`RAG_EVAL_PLAN.md` 口径已同步为 1200；无残留“420 为当前目标”的表述。
+
+## 六、防坑提示
+
+- **不要把 1,200 题当成“420 加量”**：T3 从 13.3% 拉到 20%、T7 从 13.3% 压到 8%，是配比重算；直接复用 420 题位会破坏新矩阵。
+- **不要用旧 corpus-small 直接出 1,000 题**：80 篇承载 1,000 题会导致每篇 12.5 题，题目同质化、答案泄漏与 overfitting 都会失控；v1.0 必须使用 800 篇 corpus-full。
+- **不要把难度绑在题型上**：T1 全 easy、T9 全 hard 是最容易犯的错；必须按证据跨度 / 推理步骤 / 干扰强度 / 结构复杂度逐题判定。
+- **不要把非 Gold 命中答案一律判泄漏**：文档本身重复描述事实是合法的；正确做法是先建议 Alternative Gold，人工确认后补标；只有标注/解析污染或无法独立支持答案的完整命中才是真泄漏。
+- **不要只改题面做鲁棒性**：噪声、冲突、缺失必须落到真实语料；否则测不出来，还会污染正式题集。
+- **不要按题目随机分集**：必须以文档为单位划分，否则同一文档题目跨 Dev / Hidden 就是数据泄漏。
+- **不要伪造“人类双人标注”**：单人项目如实写 LLM–LLM agreement + 人工仲裁。
+- **不要让 Hidden 参与调参**：Hidden 只在定版时跑；任何根据 Hidden 结果改参数都会使最终结论失效。
+- **不要边生成边改已冻结文档**：corpus-full 冻结后，语料变更必须升 `corpus_id` 并重跑基线。
+- **不要把 800 篇二进制成品全塞进 git**：优先“源 + 确定性生成脚本 + SHA-256 清单”；成品存储策略在 P4 开始前固定，避免仓库膨胀。
+
+## 七、执行顺序与批次
+
+```
+P0 口径冻结 ──► P1 Schema v2 ──► P2 Pilot 验证 ──► P3 校验工具链 v2
+                                                        │
+                                                        ▼
+P4 语料 800 篇（8 领域 × 5 批 × 20 篇 = 40 批）
+                                                        │
+                                                        ▼
+P5 正式题 1,000（T1–T9，按题型分批；路径 A 约 290 + 路径 B 约 710）
+                                                        │
+                                                        ▼
+P6 鲁棒性 200（6 场景，独立 overlay / workspace）
+                                                        │
+                                                        ▼
+P7 质量审核 / 双 LLM κ / 仲裁 / 难度校准 / 分集
+                                                        │
+                                                        ▼
+P8 Phoenix Dataset 绑定与阶段验收
+```
+
+- P4 的 40 批、P5 的 9 个题型批次、P6 的 6 个场景批次，**每批完成停下审核**，不一次执行多个批次。
+- P1/P2/P3 可在 P4 生成前完成；P5 依赖 P4 灌库完成；P6 依赖 P5 的 `base_question_id`；P7 依赖 P5 + P6；P8 依赖 P7。
+- 任何一批验收不通过，回到该批修正，不进入下一批；不得用后续批次“冲掉”前一批的问题。
+
+## 八、历史记录（Pilot 阶段，已完成）
+
+> 以下为 v0.9 / Pilot 阶段的实际产出，保留作为流程资产与审计记录；**不进入 v1.0 的 1,000 / 200 配额**。420 扩量已于 2026-12-05 暂停。
+
+### 8.1 Pilot 任务状态
+
+| 任务 | 状态 | 关键产出 |
+|---|---|---|
+| 任务 1：corpus-small 语料池 | ✅ 已完成（2026-12-05） | 80 篇（8 领域 × 10），格式 pdf 30 / docx 21 / xlsx 8 / md 21，每篇 3000–3600 字，L1–L6 覆盖 |
+| 任务 1.5：人工难例挖掘 | ✅ 已完成 | 72 条候选（T3 27 / T7 24 / T8 13 / T9 8），全部通过源文件引文校验 |
+| 任务 2：真实灌库与指纹 | ✅ 已完成 | 80/80 成功，842 chunk（D1 100 / D2 90 / D3 97 / D4 115 / D5 98 / D6 137 / D7 106 / D8 99），`corpus_id=corpus-small-0e483c54a04d` |
+| 任务 3：Schema v1 与校验 | ✅ 已完成 | `evals/schema/README.md`、`validate_questions.py`、T1–T9 样例与 15 个反例；泄漏 3-gram ≥0.85 / 中文 LCS ≥12 字判 ERROR |
+| 任务 4：路径 A 精标 | ✅ 已完成 | `path-a/` 98 题（种子 40 + T6 13 + T7 24 + T8 13 + T9 8） |
+| 任务 5：路径 B 合成 | ✅ 已完成 | `path-b/` 70 题（T1 24 / T2 11 / T3 16 / T4 11 / T5 8）；168 题全量 strict 0 ERROR |
+| 任务 5.5：420 扩量 | ⏸ 已暂停 | 5.5-A 的 `scaling/target-matrix.json` 与 `scaling/README.md` 完成；5.5-B~H 不执行，保留为历史记录 |
+| 任务 6–8 | ⏸ 被 P7/P8 替代 | 420 口径的双 LLM κ / 分集 / Phoenix 绑定由 P7/P8 按 1200 口径重做 |
+
+### 8.2 Pilot 资产位置
+
+- 语料：`evals/corpus-small/`（80 篇源文件 + 生成脚本 + 难例素材）。
+- 数据集：`evals/datasets/corpus-small-0e483c54a04d/`（`chunks.jsonl`、`corpus-fingerprint.json`、`ingest-report.json`、`path-a/`、`path-b/`、`scaling/`）。
+- Schema：`evals/schema/`（v1 文档、validator、样例、反例、`reviewed-warnings.json`）。
+- 说明：Pilot 的核心价值是“流程已跑通 + 工具可复用”；v1.0 直接复用其 Schema 设计、validator 思路、路径 A/B 审计方法，但不复用其题量配额与 corpus_id。
+
+### 8.3 420 历史口径（仅存档）
+
+- 420 = 8 领域 × 52–53；T1 80 / T2 52 / T3 56 / T4 48 / T5 32 / T6 32 / T7 56 / T8 32 / T9 32；难度 120 / 160 / 140；dev/test/regression = 200 / 160 / 60。
+- 该口径已被 v1.0（1,200）覆盖；`scaling/target-matrix.json` 不再更新，仅用于追溯 2026-12-05 之前的决策。
+
+## 九、附录
+
+### A. 8×9 目标矩阵生成规则（P0 执行）
+
+- 输入：第 1.3 节全局列和（160 / 140 / 200 / 110 / 100 / 90 / 80 / 70 / 50）、每领域行和 125、领域侧重权重（下表）。
+- 输出：`target-matrix-v1.json`，包含 `domains.<D>.types`、`domains.<D>.difficulty`、`domains.<D>.formats`、`subdomains.<SD>.types`、`per_doc`。
+- 算法：最大余数法 + 行列补偿；必须保证每行和 125、每列和精确，且每领域 T1–T9 至少 1 题。
+- 领域侧重（权重，不是最终题数）：
+
+| 领域 | 重点题型 | 弱化题型 |
+|---|---|---|
+| D1 产品说明 | T1 / T4 / T3 | T6 / T9 |
+| D2 法律合同 | T3 / T7 / T8 / T9 | T4 |
+| D3 医疗健康 | T1 / T3 / T7 / T8 | T4 |
+| D4 学术论文 | T1 / T2 / T3 / T5 | T4 / T6 |
+| D5 小说文学 | T2 / T5 / T6 | T4 / T8 |
+| D6 技术文档 | T1 / T2 / T3 / T4 / T6 | T8 |
+| D7 财务商业 | T1 / T3 / T4 | T6 |
+| D8 新闻博客 | T2 / T3 / T6 / T8 / T9 | T4 |
+
+### B. 文档分组算法（P0 定规则，P4 完成后执行，20 / 60 / 20）
+
+1. 每领域 100 篇按子领域 × 格式分层；
+2. 每层按 20% / 60% / 20% 分配（最大余数法），得到 Dev 20 / Regression 60 / Hidden 20；
+3. 组内题量 25 / 75 / 25；允许核心文档 2 题、辅助文档 1 题；
+4. P4 语料完成后按本规则生成并冻结 `doc-groups.json`；P5 出题只能使用对应组的文档，禁止出题后重新分组；
+5. 验收：三组无重叠、无遗漏；每领域三组均覆盖 T1–T9 与三难度（题型仅 1 题的领域允许个别分集缺该题型，但整体三集必须覆盖 T1–T9）。
+
+### C. Schema v2 字段清单（P1 执行）
+
+- 基础字段：`id`、`primary_task`、`domain`、`sub_domain`、`question`、`expected_answer`、`key_facts`、`format`、`chat_mode`、`difficulty`、`answerable`、`must_cite`、`notes`、`source_corpus_id`、`created_by` / `reviewed_by`。
+- 证据字段：`primary_gold_chunk_ids`、`alternative_gold_chunk_ids`、`evidence_groups`、`gold_doc_ids`、`gold_chunk_ids`（兼容并集）、`distractor_chunk_ids`（T8）。
+- 条件字段：`history`（T6）、`negative_type` + `unanswerable_reason`（T7）、`version_context` + `version_sensitive`（T9）。
+- 鲁棒性字段：`robustness`（`scenario` / `base_question_id` / `variant_type` / `expected_behavior` / `perturbation` / `false_premise` / `conflict_sources`）。
+- 可复现字段：`provenance`（`source_sha256` / `doc_version` / `annotation_version` / `dataset_version` / `chunk_config` / `embedding_model` / `reranker_model`）。
+- 辅助标签：`secondary_tags`（如 `cross_chunk` / `multi_hop` / `numeric` / `versioned` / `table`），只用于切片，不参与配额统计。
+
+### D. 鲁棒性场景标注规则（P6 / P7 执行）
+
+| 场景 | `variant_type` | 必须标注 | 预期行为 |
+|---|---|---|---|
+| 无关信息干扰 | `noise` | `base_question_id`、噪声文档来源、噪声量级 | `answer` |
+| 相似内容干扰 | `near_miss` | `base_question_id`、干扰文档/Chunk、差异点 | `answer` |
+| 信息冲突 | `conflict` | `base_question_id`、`conflict_sources`（A/B 来源与取值）、裁定依据 | `flag_conflict` |
+| 错误前提 | `false_premise` | `base_question_id`、错误事实、正确事实 | `correct_premise` |
+| 关键信息缺失 | `missing` | `base_question_id`、被移除证据、缺失类型 | `refuse` |
+| 复杂上下文干扰 | `long_context` | `base_question_id`、冗余文档量、上下文长度 | `answer` |
+
+### E. 可复现清单（P4 / P8 执行）
+
+- 原始文件 SHA-256：800 篇逐文件记录；
+- 文档版本：`doc_version` / `effective_date` / `publish_date`（T9 必需，其他文档建议）；
+- Chunk：`chunk_id`、`chunk_size=500`、`chunk_overlap=20`、切分脚本版本；
+- Embedding：`bge-small-zh-v1.5` 及版本；
+- Reranker：本地默认模型及版本；
+- 数据集版本：`dataset_version`（v1.0）、`qset_version`（qset-v1）、`annotation_version`（ann-v2）；
+- 题目标注版本：每题 `provenance.annotation_version`；
+- 随机种子：语料生成、分集抽样、smoke 抽取的 seed；
+- 任一文件、参数、模型或版本变化 → `corpus_id` / `dataset_version` 必须变化，不得与旧结果直接比较。

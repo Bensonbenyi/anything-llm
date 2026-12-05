@@ -1,7 +1,7 @@
 # AnythingLLM RAG 检索与 Agent 质量评测方案（企业级）
 
 > 文档类型：评测计划书 / Evaluation Plan
-> 版本：v1.0（草稿，随调研逐步补全）
+> 版本：v1.0（草稿，随调研逐步补全；2026-12-05 数据集口径升级为 v1.0 1,200 题基线）
 > 评测对象：AnythingLLM 的 RAG 检索链路（WorkSpace 知识库问答）
 > 评测平台：Arize Phoenix（Trace / Dataset / Experiment / Evaluator）+ Coding Harness Tracing
 > 目标读者：项目维护者、求职面试官、评测工程师
@@ -29,7 +29,7 @@
 | 第 0 章 | [00-document-guide.md](docs/00-document-guide.md) | 文档定位与阅读指南 | 说明方案解决什么问题、按兴趣的阅读路径、五条贯穿全文的设计原则（可复现/分层归因/成本受控/统计显著/自动化回归）。 |
 | 第 1 章 | [01-background-goals-scope.md](docs/01-background-goals-scope.md) | 背景、目标与评测范围 | AnythingLLM RAG 链路现状与度量缺口，7 个可验证目标 G1–G7，In/Out Scope，以及「基于证据」的金标准判定口径。 |
 | 第 2 章 | [02-system-architecture.md](docs/02-system-architecture.md) | 被测系统架构与可评测点拆解 | 全方案地基：`stream.js` 主链路图、普通检索 vs rerank 两条路径差异、`distanceToSimilarity` 换算、`fillSourceWindow` 回填、可评测点总览表（锚定真实代码行号）。 |
-| 第 3 章 | [03-dataset-design.md](docs/03-dataset-design.md) | 评测数据集与题集设计 | 题集六性质、8 领域两层多格式语料（真实领域+虚构内容，pdf/docx/xlsx/md）与 L1–L6 检索难点正交、语料指纹版本化、T1–T9 题型分类法与配比、JSONL Schema（含 domain/sub_domain/format/version_sensitive）、三条造题路径、双 LLM 交叉标注 κ + 人工仲裁、dev/test/regression 三分与规模建议。 |
+| 第 3 章 | [03-dataset-design.md](docs/03-dataset-design.md) | 评测数据集与题集设计 | 题集六性质、8 领域两层多格式语料（Pilot 80 篇 / v1.0 800 篇，真实领域+虚构内容，pdf/docx/xlsx/md）与 L1–L6 检索难点正交、语料指纹与 dataset/qset/annotation 三版本号、T1–T9 题型分类法与 v1.0 配比（1,000 正式 + 200 鲁棒性）、JSONL Schema v2（Primary/Alternative/Evidence Groups/version_context/robustness/provenance）、三条造题路径、双 LLM 交叉标注 κ + 人工仲裁、Dev/Regression/Hidden 三分与规模建议。 |
 | 第 4 章 | [04-metrics.md](docs/04-metrics.md) | 指标体系（检索/生成/端到端/性能） | 五层指标 L1–L5：检索 Recall/nDCG/MRR、上下文 Precision/Recall、生成忠实度/正确性/引用/拒答、分阶段性能 TTFT/P95/RSS、业务成功率；含指标→数据来源映射与 SLO 建议。 |
 | 第 5 章 | [05-observability-tracing.md](docs/05-observability-tracing.md) | 可观测性与 Trace 设计（含 Phoenix 接入） | 可观测性三层次（含 Coding Harness Tracing）、Phoenix Docker 部署、OpenInference + OTLP 接入、span 树与属性规范、最小侵入埋点（默认关闭）、Phoenix Experiment 范式、隐私脱敏。 |
 | 第 6 章 | [06-evaluators.md](docs/06-evaluators.md) | 评分器设计与评测方法 | 评分器选型矩阵（确定性优先）、确定性评分器代码、LLM-as-judge 设计与校准（黄金对齐集 + κ/Spearman + 偏差缓解 + 版本冻结）、人工评审、分数聚合与六种评测方法。 |
@@ -50,7 +50,7 @@
 全方案地基，所有指标与实验都锚定真实代码。以 `stream.js` 的 `streamChatWithWorkspace` 为主干画出主链路；对比普通检索 `similarityResponse` 与 rerank 检索 `rerankedSimilarityResponse` 的内部差异（含 `searchLimit = min(50, max(10, topN, ceil(total*0.1)))`）；解释 `distanceToSimilarity` 的相似度换算；剖析 `fillSourceWindow` 回填的双向影响；最后给出「阶段 × 代码位置 × 可调变量 × 主要指标」的可评测点总览表。
 
 **第 3 章 · 评测数据集与题集设计**
-评测的「标尺」。定义题集六性质（可判定/有区分度/有依据/无泄漏/可复现/场景化）；设计"8 个互不相关领域 × 两层子领域（真实领域+虚构内容，pdf/docx/xlsx/md 四种真实格式）"的多领域语料，并用 L1–L6 检索难点维度与领域维度正交铺开、配语料指纹版本化规则；给出 T1–T9 九类题型分类法及配比；规定 JSONL Schema 字段（含 domain/sub_domain/format/version_sensitive）；描述人工精标/LLM 合成/难例挖掘三条造题路径及质量控制（双 LLM 交叉标注 + Cohen's κ + 人工仲裁，如实标注非人类双人 κ）；专章设计 T7 负样本与 T6 多轮；用 dev/test/regression 三分防过拟合；给规模建议与 Phoenix Dataset 集成；最后是标注 SOP。
+评测的「标尺」。定义题集六性质（可判定/有区分度/有依据/无泄漏/可复现/场景化）；设计"8 个互不相关领域 × 两层子领域（真实领域+虚构内容，pdf/docx/xlsx/md 四种真实格式）"的多领域语料（Pilot corpus-small 80 篇 / v1.0 corpus-full 800 篇），并用 L1–L6 检索难点维度与领域维度正交铺开、配语料指纹与 dataset/qset/annotation 三版本号规则；给出 T1–T9 九类题型分类法及 v1.0 配比（1,000 正式 + 200 鲁棒性）；规定 Schema v2 字段（Primary/Alternative/Evidence Groups/version_context/robustness/provenance）；描述人工精标/LLM 合成/难例挖掘三条造题路径及质量控制（双 LLM 交叉标注 + Cohen's κ + 人工仲裁，如实标注非人类双人 κ）；专章设计 T7 五类负样本与 T6 多轮；用 Dev/Regression/Hidden 三分防过拟合；给规模建议与 Phoenix Dataset 集成；最后是标注 SOP。
 
 **第 4 章 · 指标体系**
 解决「分辨率」问题。给出五层指标体系总览图：L1 检索质量（Recall@k/Precision@k/MRR/nDCG@k/MAP@k）、L2 上下文质量（Context Precision/Recall、回填污染率）、L3 生成质量（忠实度/答案相关性/正确性/引用/拒答三指标）、L4 性能成本（分阶段 t_embed/t_vector_search/t_rerank/t_backfill/t_ttft、TTFT、P50/P95、RSS）、L5 端到端业务（任务成功率、每正确回答成本）。附指标→数据来源映射表、SLO 建议、聚合与切片方法。

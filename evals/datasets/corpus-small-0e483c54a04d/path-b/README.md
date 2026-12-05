@@ -1,7 +1,7 @@
 # 任务 5：路径 B LLM 合成铺量（T1–T5）
 
-> 所属：[阶段 03 评测数据集与题集构建](../../../plan/03-dataset-construction.md#任务-5路径-b-llm-合成铺量t1t5与抽检) ｜ 语料：[corpus-small](../../../corpus-small/README.md) ｜ 灌库台账：[corpus-small-0e483c54a04d](../README.md)
-> 状态：任务 5 已完成（2026-12-05）。本目录与 [`path-a/`](../path-a/) 合计 168 题，构成本阶段完整题集；任务 6 质检与任务 7 分集的直接输入。
+> 所属：[阶段 03 计划](../../../plan/03-dataset-construction.md) ｜ 语料：[corpus-small](../../../corpus-small/README.md) ｜ 灌库台账：[corpus-small-0e483c54a04d](../README.md)
+> 状态：任务 5 已完成（2026-12-05）。本目录与 [`path-a/`](../path-a/) 合计 168 题，作为阶段 03 Pilot 题集；420 扩量已暂停，168 题保留为 Pilot 资产，不进入 v1.0 的 1,000 + 200 配额；v1.0 题集在 corpus-full 上重建。
 
 ---
 
@@ -147,6 +147,6 @@ python3 evals/schema/validate_questions.py --strict \
 
 ## 9. 与后续任务的关系
 
-- **任务 6**：对 168 题做全量六性质复核、双 LLM 交叉标注（Cohen's κ）与人工仲裁；本目录的 `raw/` 引文可作为 gold 复核的直接证据。
-- **任务 7**：按 `domain × sub_domain × category` 分层抽 dev/test/regression（88/56/24）；本目录与 `path-a/` 合并后按配比表抽样。
+- **任务 6（历史）**：原计划对 420 题做全量复核；420 扩量暂停后，本目录不再作为 v1.0 质检输入，仅保留 `raw/` 引文供追溯。
+- **任务 7（历史）**：原计划按 dev/test/regression 200/160/60 抽样；v1.0 改为在 corpus-full 上按文档 20/60/20 分组划分 Dev/Regression/Hidden 200/600/200。
 - **任务 8**：题集入 git、Phoenix Dataset 绑定；`source_corpus_id` 不变，任何题面/答案改动须升题集版本并重跑受影响基线。

@@ -122,8 +122,8 @@ function evaluateGate({ baseline, current, stats }) {
 
 | Suite | 语料 | 题量 | 评分 | 用途 |
 |---|---|---|---|---|
-| `quick` | corpus-small | regression 集（PoC ~24 / 正式基线 ~60） | 确定性指标全量 + LLM-judge 抽 10 题 | PR 门禁（快） |
-| `full` | corpus-large | test 集全量 | 全部 LLM-judge + 性能压测 | nightly（全） |
+| `quick` | corpus-full | regression-smoke（约 100） | 确定性指标全量 + LLM-judge 抽 10 题 | PR 门禁（快） |
+| `full` | corpus-full | Hidden 200 + Regression-full 600 | 全部 LLM-judge + 性能压测 | nightly（全） |
 
 ### 8.5 GitHub Actions 集成（新 workflow 示例）
 
@@ -168,7 +168,7 @@ jobs:
         with: { name: rag-eval-report, path: evals/reports/ }
 ```
 
-> **成本控制要点**：PR 只跑 `suite=quick`（regression 集，PoC ~24 / 正式基线 ~60，小语料、LLM-judge 仅抽检），把 token 成本压到可接受；全量 LLM-judge 与压测放 nightly。若不便在 CI 用云 API，可用本地 Ollama + 本地 embedding（仓库已支持 `EmbeddingEngines/ollama`、`localAi` 等）实现零外部依赖回归。
+> **成本控制要点**：PR 只跑 `suite=quick`（regression-smoke 约 100 题，LLM-judge 仅抽检），把 token 成本压到可接受；全量 LLM-judge 与压测放 nightly。若不便在 CI 用云 API，可用本地 Ollama + 本地 embedding（仓库已支持 `EmbeddingEngines/ollama`、`localAi` 等）实现零外部依赖回归。
 
 ### 8.6 触发矩阵
 
