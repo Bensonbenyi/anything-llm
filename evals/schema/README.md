@@ -1,7 +1,7 @@
 # 题集 JSONL Schema 与校验工具（阶段 03 任务 3）
 
 > 所属：[阶段 03 评测数据集与题集构建](../../plan/03-dataset-construction.md#任务-3题集-schema-与校验工具链) ｜ 方案依据：[第 3.4 节](../../docs/03-dataset-design.md#34-题集-schema字段规范)、[第 3.5 节](../../docs/03-dataset-design.md#35-题集生成的三条路径)、[第 3.6/3.7 节](../../docs/03-dataset-design.md#36-负样本与应当拒答设计t7)
-> 状态：任务 3 已完成；2026-12-05 任务 4 增补 T8 `distractor_chunk_ids`（字段、校验规则、合法样例与 4 个反例已同步）与已复核 WARN 白名单 `reviewed-warnings.json`。本目录是后续任务 4–7 产出题集的统一校验入口。
+> 状态：任务 3 已完成；2026-12-05 任务 4 增补 T8 `distractor_chunk_ids`（字段、校验规则、合法样例与 4 个反例已同步）与已复核 WARN 白名单 `reviewed-warnings.json`；任务 5 追加 16 条 path-b 已复核 WARN（白名单现共 46 条）。本目录是后续任务 4–7 产出题集的统一校验入口。
 
 ---
 
@@ -236,7 +236,7 @@ python3 evals/schema/validate_questions.py --strict --allowlist evals/schema/rev
 - 只把**逐条人工确认过**的 WARN 写入白名单，`reason` 必须写清“为什么不是泄漏/为什么可接受”；
 - 题面或答案改动后重跑校验；若 WARN 数值集合变化，旧条目不再匹配，strict 会失败，需重新复核；
 - 不要用白名单掩盖真正的答案泄漏（如问题直接抄了答案价格/比例）；数值类 WARN 至少逐条核对一次语义。
-- 当前 30 条全部是 `answer_number_in_question`，覆盖 `path-a/` 的 98 题；逐条理由见文件本身。
+- 当前 46 条全部是 `answer_number_in_question`：30 条覆盖 `path-a/` 的 98 题，16 条覆盖 `path-b/` 的 70 题；逐条理由见文件本身。
 
 ## 8. 与后续任务的关系
 

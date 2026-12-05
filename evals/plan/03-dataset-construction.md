@@ -229,7 +229,7 @@
 
 ### 任务 5：路径 B LLM 合成铺量（T1–T5）与抽检
 
-- [ ] 状态：待开始（依赖任务 3，可与任务 4 并行）
+- [x] 状态：已完成（2026-12-05）。产出 `evals/datasets/corpus-small-0e483c54a04d/path-b/` 共 70 题：T1 24 / T2 11 / T3 16 / T4 11 / T5 8，与 `path-a/` 98 题合计 **168**；难度 easy 31 / medium 23 / hard 16，全量 48/64/56，每领域 6/8/7；格式 pdf 27 / docx 19 / md 18 / xlsx 6；gold chunk 1–6 个（T3 均跨 ≥2 文档）。执行方式如实披露：由 CodeArts 代码智能体逐题直接生成，**未调用外部 GLM 5.3 Flash API**，无真实 API 调用日志；以 `synthesis-plan.json` 固定 70 题计划、`raw/*.json` 逐字 `source_quotes`、`build_path_b.py` 真实 chunk 定位、20/70（28.6%）人工抽检保证可审计。抽检内容错误 0/20，2 题 gold 覆盖不足已补引文与 chunk（`syn-t2-d8-0001`、`syn-t5-d6-0001`）。全量 strict：`files=11 questions=168 errors=0 warnings=46 reviewed_warnings=46` 通过。产出：`path-b/{synthesis-plan.json,raw/,synthesized-t1..t5.jsonl,chunk-locator-report.json,spot-check.md,README.md}` 与 `evals/corpus-small/tools/build_path_b.py`；白名单追加 16 条（现 46 条）。任务 6 可直接消费。
 - 目标：用 LLM 辅助生成 T1–T5 铺量题，补齐 168 题总量与题型配比。
 - 输入/依据：第 3.5 节路径 B（泄漏检测、≥20% 人工抽检、错误率 >5% 重做 prompt）、任务 1.5 的难例候选池（用于补 T3）。
 - 产出：

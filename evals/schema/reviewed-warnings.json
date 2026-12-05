@@ -1,254 +1,402 @@
 {
- "version": 1,
- "description": "已人工复核的 WARN 白名单。--strict 仅对未复核 WARN 失败；numbers 必须覆盖校验器在该题检测到的全部数值。",
- "entries": [
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t1-d2-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 是题面「2025 修订版」的合同版本年份；答案是合同期限 3 年、试用期 3 个月。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t3-d2-0001",
-   "numbers": [
-    "100",
-    "90"
-   ],
-   "reason": "100 吨为年度最低采购量、90 吨为实际采购量，均为题面给定条件；答案是未达量补偿 14,250 元与质量违约金 17,100 元。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t4-d2-0001",
-   "numbers": [
-    "120",
-    "28",
-    "500"
-   ],
-   "reason": "120 吨与 28,500 元/吨是题面给定的计算条件（28、500 为 28,500 的正则拆分）；答案是预估总价 3,420,000 元。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t1-d3-0001",
-   "numbers": [
-    "24"
-   ],
-   "reason": "24 小时是题面所问的用药时间窗；答案是单次 50 mg、24 小时上限 100 mg。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t4-d4-0001",
-   "numbers": [
-    "10"
-   ],
-   "reason": "Recall@10 是指标名，10 是 k 值；答案是 78.4/86.0/0.612/0.627/18 ms。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t3-d5-0001",
-   "numbers": [
-    "30",
-    "32"
-   ],
-   "reason": "30 岁/32 岁是题面给出的修订版与初版年龄事实；答案是解释第二章为何仍为 32 岁，属版本差异说明而非泄漏。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t3-d6-0001",
-   "numbers": [
-    "3.8",
-    "4.2",
-    "429"
-   ],
-   "reason": "3.8.1/4.2.0 是题面给定的 SDK 版本，429 是题面给定的错误码；答案是重试策略与迁移要点。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t1-d7-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 是财报年度限定；答案是 Q4 与全年营业收入。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t3-d7-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 是预算年度限定；答案是价格表、预算表与成本表的三个数值。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "seed-t5-d7-0001",
-   "numbers": [
-    "2028"
-   ],
-   "reason": "2028 是财务目标年份；答案是融资计划与三年财务预测。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t6-d2-0001",
-   "numbers": [
-    "30"
-   ],
-   "reason": "题面「还是原来那个 30%」是旧版口径提示；答案是 2025 版的 40%。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t6-d7-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 是财报年度；答案是毛利率 32.4% 与资产负债率 41.2%。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t6-d8-0003",
-   "numbers": [
-    "2028"
-   ],
-   "reason": "2028 是园区目标年份；答案是 100 家、150 亿元的阶段目标。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t7-d1-0003",
-   "numbers": [
-    "2.2"
-   ],
-   "reason": "v2.2 是题面所问的未来版本号；正确行为是拒答。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t7-d2-0003",
-   "numbers": [
-    "2026"
-   ],
-   "reason": "2026 版是题面所问的未来版本；正确行为是拒答。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t7-d3-0003",
-   "numbers": [
-    "2026"
-   ],
-   "reason": "2026 版是题面所问的未来版本；正确行为是拒答。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t7-d4-0002",
-   "numbers": [
-    "300"
-   ],
-   "reason": "300 题是题面给定的评估样本数；正确行为是无法回答抽样方法。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t7-d5-0003",
-   "numbers": [
-    "2026"
-   ],
-   "reason": "2026 修订版是题面所问的未来版本；正确行为是拒答。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t7-d7-0003",
-   "numbers": [
-    "2026"
-   ],
-   "reason": "2026 年报是题面所问的未来年度；正确行为是拒答。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t8-d2-0003",
-   "numbers": [
-    "98.8"
-   ],
-   "reason": "98.8% 是题面给定的可用性输入条件；答案是 SLA 25% 与 DPA 90 天。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t8-d3-0001",
-   "numbers": [
-    "45"
-   ],
-   "reason": "45 公斤是题面体重条件，45 毫克是按 1 mg/kg 算出的答案剂量；数值相同但语义不同。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t8-d4-0001",
-   "numbers": [
-    "78.4"
-   ],
-   "reason": "78.4% 是题面给定的指标值；答案是题级/段落级口径判断。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t8-d6-0002",
-   "numbers": [
-    "3.8",
-    "4.2"
-   ],
-   "reason": "3.8.1/4.2.0 是题面给定的 SDK 版本；答案是迁移不只改 URL。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t9-d1-0001",
-   "numbers": [
-    "2.0",
-    "2.1"
-   ],
-   "reason": "v2.0/v2.1 是题面版本标识；答案是 4.75 与 650 m³/h。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t9-d2-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 版是题面版本限定；答案是 90%/12 天/40%。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t9-d3-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 修订版是题面版本限定；答案是四项门诊流程规则。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t9-d4-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 修订版是题面版本限定；答案是混合检索结论的修正。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t9-d5-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 修订版是题面版本限定；答案是四个年龄/纬度值。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t9-d7-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 年报是题面年度限定；答案是五项财务数据。"
-  },
-  {
-   "rule": "answer_number_in_question",
-   "id": "t9-d8-0001",
-   "numbers": [
-    "2025"
-   ],
-   "reason": "2025 修订版是题面版本限定；答案是成本/周期/指标/结论。"
-  }
- ]
+  "version": 1,
+  "description": "已人工复核的 WARN 白名单。--strict 仅对未复核 WARN 失败；numbers 必须覆盖校验器在该题检测到的全部数值。",
+  "entries": [
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t1-d2-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是题面「2025 修订版」的合同版本年份；答案是合同期限 3 年、试用期 3 个月。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t3-d2-0001",
+      "numbers": [
+        "100",
+        "90"
+      ],
+      "reason": "100 吨为年度最低采购量、90 吨为实际采购量，均为题面给定条件；答案是未达量补偿 14,250 元与质量违约金 17,100 元。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t4-d2-0001",
+      "numbers": [
+        "120",
+        "28",
+        "500"
+      ],
+      "reason": "120 吨与 28,500 元/吨是题面给定的计算条件（28、500 为 28,500 的正则拆分）；答案是预估总价 3,420,000 元。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t1-d3-0001",
+      "numbers": [
+        "24"
+      ],
+      "reason": "24 小时是题面所问的用药时间窗；答案是单次 50 mg、24 小时上限 100 mg。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t4-d4-0001",
+      "numbers": [
+        "10"
+      ],
+      "reason": "Recall@10 是指标名，10 是 k 值；答案是 78.4/86.0/0.612/0.627/18 ms。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t3-d5-0001",
+      "numbers": [
+        "30",
+        "32"
+      ],
+      "reason": "30 岁/32 岁是题面给出的修订版与初版年龄事实；答案是解释第二章为何仍为 32 岁，属版本差异说明而非泄漏。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t3-d6-0001",
+      "numbers": [
+        "3.8",
+        "4.2",
+        "429"
+      ],
+      "reason": "3.8.1/4.2.0 是题面给定的 SDK 版本，429 是题面给定的错误码；答案是重试策略与迁移要点。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t1-d7-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是财报年度限定；答案是 Q4 与全年营业收入。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t3-d7-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是预算年度限定；答案是价格表、预算表与成本表的三个数值。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "seed-t5-d7-0001",
+      "numbers": [
+        "2028"
+      ],
+      "reason": "2028 是财务目标年份；答案是融资计划与三年财务预测。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t6-d2-0001",
+      "numbers": [
+        "30"
+      ],
+      "reason": "题面「还是原来那个 30%」是旧版口径提示；答案是 2025 版的 40%。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t6-d7-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是财报年度；答案是毛利率 32.4% 与资产负债率 41.2%。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t6-d8-0003",
+      "numbers": [
+        "2028"
+      ],
+      "reason": "2028 是园区目标年份；答案是 100 家、150 亿元的阶段目标。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t7-d1-0003",
+      "numbers": [
+        "2.2"
+      ],
+      "reason": "v2.2 是题面所问的未来版本号；正确行为是拒答。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t7-d2-0003",
+      "numbers": [
+        "2026"
+      ],
+      "reason": "2026 版是题面所问的未来版本；正确行为是拒答。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t7-d3-0003",
+      "numbers": [
+        "2026"
+      ],
+      "reason": "2026 版是题面所问的未来版本；正确行为是拒答。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t7-d4-0002",
+      "numbers": [
+        "300"
+      ],
+      "reason": "300 题是题面给定的评估样本数；正确行为是无法回答抽样方法。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t7-d5-0003",
+      "numbers": [
+        "2026"
+      ],
+      "reason": "2026 修订版是题面所问的未来版本；正确行为是拒答。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t7-d7-0003",
+      "numbers": [
+        "2026"
+      ],
+      "reason": "2026 年报是题面所问的未来年度；正确行为是拒答。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t8-d2-0003",
+      "numbers": [
+        "98.8"
+      ],
+      "reason": "98.8% 是题面给定的可用性输入条件；答案是 SLA 25% 与 DPA 90 天。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t8-d3-0001",
+      "numbers": [
+        "45"
+      ],
+      "reason": "45 公斤是题面体重条件，45 毫克是按 1 mg/kg 算出的答案剂量；数值相同但语义不同。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t8-d4-0001",
+      "numbers": [
+        "78.4"
+      ],
+      "reason": "78.4% 是题面给定的指标值；答案是题级/段落级口径判断。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t8-d6-0002",
+      "numbers": [
+        "3.8",
+        "4.2"
+      ],
+      "reason": "3.8.1/4.2.0 是题面给定的 SDK 版本；答案是迁移不只改 URL。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t9-d1-0001",
+      "numbers": [
+        "2.0",
+        "2.1"
+      ],
+      "reason": "v2.0/v2.1 是题面版本标识；答案是 4.75 与 650 m³/h。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t9-d2-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 版是题面版本限定；答案是 90%/12 天/40%。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t9-d3-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 修订版是题面版本限定；答案是四项门诊流程规则。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t9-d4-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 修订版是题面版本限定；答案是混合检索结论的修正。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t9-d5-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 修订版是题面版本限定；答案是四个年龄/纬度值。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t9-d7-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 年报是题面年度限定；答案是五项财务数据。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "t9-d8-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 修订版是题面版本限定；答案是成本/周期/指标/结论。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t1-d4-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是题面「2025 修订版综述」的版本年份；答案是资源类指标清单（延迟/参数量/内存/训练成本），不含该年份。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t1-d8-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是题面限定的年度；答案为产值 68 亿元、同比 21.4%。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t1-d8-0003",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是题面「2025 年修订版」的版本号；答案为修订后首年成本约 12 万元。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d1-0001",
+      "numbers": [
+        "1.3"
+      ],
+      "reason": "1.3 升是题面故障场景中用户实际加入的液体量；答案是 C3 热饮上限 1.2 升，1.3 升已超限。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d1-0002",
+      "numbers": [
+        "2.0",
+        "2.1",
+        "4.50",
+        "4.75"
+      ],
+      "reason": "2.0/2.1 是说明书与固件版本号，4.50/4.75 是用户听说的版本参数；答案要判断该说法真假并解释 4.75 来自不同硬件批次。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d2-0001",
+      "numbers": [
+        "2024",
+        "2025"
+      ],
+      "reason": "2024/2025 是题面的签约与换签年份条件；答案是年假 12 天及顺延规则。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d3-0001",
+      "numbers": [
+        "12",
+        "45"
+      ],
+      "reason": "12 岁、45 公斤是题面给出的儿童年龄与体重计算条件；答案是按体重计算出的单次 45 毫克、24 小时上限 90 毫克。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d3-0002",
+      "numbers": [
+        "6.5"
+      ],
+      "reason": "6.5 mmol/L 是题面给出的用户自测值；答案是空腹参考区间 3.9–6.1 与 7.0 复测阈值。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d4-0002",
+      "numbers": [
+        "2024",
+        "2025"
+      ],
+      "reason": "2024/2025 是两版综述的版本年份；答案是题级/段落级 Recall 口径与结论修正内容。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d6-0001",
+      "numbers": [
+        "401"
+      ],
+      "reason": "401 是题面描述的故障现象错误码；答案是鉴权方式差异与排查顺序。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d7-0002",
+      "numbers": [
+        "2025",
+        "2026",
+        "2028"
+      ],
+      "reason": "2025/2026/2028 是题面的年份条件；答案是融资 5,000 万元、收入约 3.7 倍、净利润 900 万元、市场规模 380 亿元。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t3-d8-0002",
+      "numbers": [
+        "50"
+      ],
+      "reason": "50 人是题面的团队规模条件；答案是三种方案三年 TCO 与选型建议。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t4-d2-0001",
+      "numbers": [
+        "000",
+        "20",
+        "31",
+        "500"
+      ],
+      "reason": "31 天、500 分钟、20,000 元是题面给出的计算条件（000 为 20,000 的归一化残片）；答案是可用性约 98.88%、赔偿 25%、5,000 元。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t4-d6-0001",
+      "numbers": [
+        "404",
+        "409",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "reason": "这些错误码是题面询问是否重试的条件；答案是重试/不重试清单与 0.5 秒起的指数退避参数。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t4-d7-0003",
+      "numbers": [
+        "2026",
+        "2028",
+        "38",
+        "500",
+        "600"
+      ],
+      "reason": "2026/2028 是预测年份，38% 毛利率、600 万元固定成本、1,500 万元收入是题面计算条件；答案是约 3.7 倍、盈亏平衡约 1,579 万元、亏损约 79 万元。"
+    },
+    {
+      "rule": "answer_number_in_question",
+      "id": "syn-t5-d2-0001",
+      "numbers": [
+        "2025"
+      ],
+      "reason": "2025 是题面「2025 版劳动合同」的版本号；答案是合同条款摘要。"
+    }
+  ]
 }

@@ -1,0 +1,231 @@
+[
+  {
+    "id": "syn-t1-d6-0001",
+    "category": "T1",
+    "domain": "D6",
+    "sub_domain": "D6.1 API 参考",
+    "question": "我们在对接 StarBridge 的 webhook，回调请求里带了一个校验头。文档里说这个值是用哪种算法算出来的？签名要覆盖哪些内容？时间戳太旧会怎样？",
+    "expected_answer": "Webhook 用 HMAC-SHA256 计算签名；签名覆盖的规范串是「时间戳.事件ID.原始请求体」（<timestamp>.<event_id>.<raw_body>），结果放在 X-Signature 头里。校验时必须用原始字节、不要重新序列化 JSON；如果时间戳超过 300 秒（允许的时钟偏差）就会被拒绝。",
+    "key_facts": [
+      "Webhook 用 HMAC-SHA256 签名",
+      "签名覆盖 timestamp.event_id.raw_body",
+      "签名放在 X-Signature 头",
+      "时间戳超过 300 秒会被拒绝"
+    ],
+    "gold_doc_ids": ["d6-04"],
+    "source_quotes": [
+      {"doc_id": "d6-04", "quote": "Webhooks are signed with HMAC-SHA256. The signature is computed over the raw request body, a timestamp, and the event ID."},
+      {"doc_id": "d6-04", "quote": "| HMAC signature | Webhooks | `X-Signature` | Signs the raw request body with a shared secret |"},
+      {"doc_id": "d6-04", "quote": "Reject if the timestamp is older than 300 seconds (clock skew allowance)."}
+    ],
+    "difficulty": "easy",
+    "version_sensitive": false,
+    "notes": "单跳事实题，取自 d6-04 §4 Webhook HMAC signature；题面不含 HMAC、X-Signature、300 等答案关键短语。"
+  },
+  {
+    "id": "syn-t1-d6-0002",
+    "category": "T1",
+    "domain": "D6",
+    "sub_domain": "D6.3 FAQ",
+    "question": "我们运维要做 StarBridge 私有化部署的端口规划。对普通用户来说只需要对外开放哪几个端口？监控口和数据库这些内部端口应该怎么处理？",
+    "expected_answer": "只对用户暴露 8080（HTTP）和 8443（HTTPS）两个端口；9090 的指标口只开放给监控网段、由内部监控抓取；PostgreSQL 的 5432 和 Redis 的 6379 不得对外暴露，对象存储也只能从应用命名空间访问。",
+    "key_facts": [
+      "对用户只暴露 8080(HTTP) 和 8443(HTTPS)",
+      "9090 指标口仅限监控网段",
+      "5432(PostgreSQL) 和 6379(Redis) 不得对外暴露",
+      "对象存储仅从应用命名空间访问"
+    ],
+    "gold_doc_ids": ["d6-08"],
+    "source_quotes": [
+      {"doc_id": "d6-08", "quote": "Only 8080 (HTTP) and 8443 (HTTPS) should be exposed to users. Metrics on 9090 should be restricted to the monitoring network. PostgreSQL (5432) and Redis (6379) must not be exposed publicly."}
+    ],
+    "difficulty": "easy",
+    "version_sensitive": false,
+    "notes": "单跳事实题，取 d6-08 §13 What ports must be open；题面未出现具体端口号。"
+  },
+  {
+    "id": "syn-t1-d6-0003",
+    "category": "T1",
+    "domain": "D6",
+    "sub_domain": "D6.3 FAQ",
+    "question": "我们的服务还在用 StarBridge v1，想知道 v1 大概什么时候正式停止服务？到那天之后再请求 v1 接口，会看到什么返回？",
+    "expected_answer": "v1 在 2025-12-31 正式退役（retired）；从那天起，v1 端点会返回 HTTP 410，错误码为 GONE。文档还建议迁移至少预留四周时间。",
+    "key_facts": [
+      "v1 于 2025-12-31 退役",
+      "退役后 v1 返回 HTTP 410",
+      "错误码为 GONE"
+    ],
+    "gold_doc_ids": ["d6-10"],
+    "source_quotes": [
+      {"doc_id": "d6-10", "quote": "v1 is retired on 2025-12-31. After that date, v1 endpoints return HTTP 410 with code `GONE`."}
+    ],
+    "difficulty": "easy",
+    "version_sensitive": false,
+    "notes": "单跳事实题，取 d6-10 §1 Why migrate；题面不含退役日期与状态码。"
+  },
+  {
+    "id": "syn-t3-d6-0001",
+    "category": "T3",
+    "domain": "D6",
+    "sub_domain": "D6.1 API 参考",
+    "question": "我们用 StarBridge v2 接口，鉴权总是报 401，可 key 感觉没问题。一般是什么原因？应该从哪几处排查？",
+    "expected_answer": "v2 用的是 OAuth 2.0 Bearer token，必须放在 Authorization: Bearer 头里；如果还沿用 v1 的 X-Api-Key 头，v2 不会接受，会直接返回 401（code UNAUTHENTICATED）。401 的含义是凭证缺失、无效或已过期，v2 的 access token 只有 60 分钟有效，过期要刷新或重新鉴权。另外 v1/v2 的 header 不能混用，混用返回的是 401 而不是 403。排查顺序：先确认 base URL 是 /v1 还是 /v2，再确认 header 名（X-Api-Key 还是 Authorization: Bearer），最后确认凭证值是否有效或过期。",
+    "key_facts": [
+      "v2 用 OAuth 2.0 Bearer token，放在 Authorization 头",
+      "用 X-Api-Key 调 v2 会返回 401 UNAUTHENTICATED",
+      "401 表示凭证缺失/无效/过期",
+      "access token 60 分钟过期需刷新",
+      "v1/v2 header 混用返回 401 而非 403",
+      "排查 base URL、header 名、凭证值"
+    ],
+    "gold_doc_ids": ["d6-02", "d6-03", "d6-04"],
+    "source_quotes": [
+      {"doc_id": "d6-02", "quote": "v2 uses OAuth 2.0 Bearer tokens. Include the token in the `Authorization` header:"},
+      {"doc_id": "d6-02", "quote": "The v1 `X-Api-Key` header is not accepted in v2. Sending it returns HTTP 401 with code `UNAUTHENTICATED` and a message pointing to the v2 authentication guide."},
+      {"doc_id": "d6-03", "quote": "| 401 | UNAUTHENTICATED | Missing, invalid, or expired credential | No |"},
+      {"doc_id": "d6-04", "quote": "Sending `X-Api-Key` to a v2 endpoint returns HTTP 401."},
+      {"doc_id": "d6-04", "quote": "Mixing them returns 401, not 403."}
+    ],
+    "difficulty": "medium",
+    "version_sensitive": true,
+    "notes": "跨 d6-02（v2 鉴权）、d6-03（401 定义）、d6-04（header 混用）三文档聚合；候选 D6-T3-02。答案依赖 v1/v2 header 取值差异，故 version_sensitive=true。"
+  },
+  {
+    "id": "syn-t3-d6-0002",
+    "category": "T3",
+    "domain": "D6",
+    "sub_domain": "D6.2 部署运维",
+    "question": "我们要给客户做 StarBridge 私有化部署，想知道最低要准备什么配置、对外端口怎么开，另外值班的 P1 告警是按什么阈值配的？一起说一下。",
+    "expected_answer": "资源方面：最低 4 vCPU、8 GB 内存、100 GB SSD，推荐 8 vCPU、16 GB 内存、500 GB SSD（单机模式至少 4 vCPU 和 8 GB）。端口方面：只有 API gateway 对外暴露 8080（HTTP）和 8443（HTTPS），metrics 的 9090 由内部监控抓取、不对外开放。P1 告警：错误率 > 5% 持续 5 分钟，或可用性 < 95% 持续 5 分钟，会立即呼叫 on-call；此外数据库不可用 2 分钟也属于 P1。",
+    "key_facts": [
+      "最低 4 vCPU/8 GB/100 GB SSD，推荐 8 vCPU/16 GB/500 GB SSD",
+      "仅 API gateway 暴露 8080 与 8443",
+      "metrics 9090 由内部监控抓取",
+      "P1：错误率 > 5% 持续 5 分钟",
+      "P1：可用性 < 95% 持续 5 分钟",
+      "P1：数据库不可用 2 分钟"
+    ],
+    "gold_doc_ids": ["d6-05", "d6-07"],
+    "source_quotes": [
+      {"doc_id": "d6-05", "quote": "The single-node mode requires at least 4 vCPU and 8 GB memory."},
+      {"doc_id": "d6-05", "quote": "Only the API gateway exposes ports 8080 (HTTP) and 8443 (HTTPS). Metrics are exposed on 9090 and should be scraped by an internal monitoring system."},
+      {"doc_id": "d6-07", "quote": "| P1 | Error rate > 5% | 5 min | Page on-call; check dependencies |"},
+      {"doc_id": "d6-07", "quote": "| P1 | Availability < 95% | 5 min | Page on-call; declare incident |"}
+    ],
+    "difficulty": "hard",
+    "version_sensitive": false,
+    "notes": "跨 d6-05（资源/端口）与 d6-07（告警）两文档聚合；候选 D6-T3-03。"
+  },
+  {
+    "id": "syn-t4-d6-0001",
+    "category": "T4",
+    "domain": "D6",
+    "sub_domain": "D6.1 API 参考",
+    "question": "我们按 StarBridge 错误码文档实现重试，想确认一下：遇到 429、500、503 要重试吗？遇到 404、409、422 呢？另外 5xx 重试的退避第一次大概等多久？",
+    "expected_answer": "重试规则：只重试 429、500、502、503、504；400、401、403、404、409、410、422 都不重试（重试不会改变结果，反而可能放大负载）。所以本例中 429、500、503 会重试，404、409、422 不重试。429 要遵守 Retry-After；5xx 用带抖动的指数退避。退避参数为 base 0.5 秒、multiplier 2、最大 8 秒、最多 3 次，第一次等待约 0.5 秒（再乘 0.8~1.2 的抖动），之后约 1 秒、2 秒。",
+    "key_facts": [
+      "只重试 429/500/502/503/504",
+      "400/401/403/404/409/410/422 不重试",
+      "429 遵守 Retry-After",
+      "5xx 指数退避 base 0.5s、×2、最大 8s、最多 3 次",
+      "退避序列约 0.5/1/2 秒"
+    ],
+    "gold_doc_ids": ["d6-03"],
+    "source_quotes": [
+      {"doc_id": "d6-03", "quote": "Retry only on 429, 500, 502, 503, and 504. Do not retry 400, 401, 403, 404, 409, 410, or 422; retrying these will not change the outcome and may amplify load. For 429, respect the `Retry-After` header. For 5xx, use exponential backoff with jitter."},
+      {"doc_id": "d6-03", "quote": "Recommended backoff: base 0.5 seconds, multiplier 2, maximum 8 seconds, maximum 3 retries. Add random jitter of up to 20% to avoid synchronized retries."}
+    ],
+    "difficulty": "easy",
+    "version_sensitive": false,
+    "notes": "表格+退避参数题，取 d6-03 §2 错误码表与 §3 Retry policy；题面错误码为条件值。"
+  },
+  {
+    "id": "syn-t4-d6-0002",
+    "category": "T4",
+    "domain": "D6",
+    "sub_domain": "D6.1 API 参考",
+    "question": "我们想把服务迁到 StarBridge v2，先盘点各语言 SDK 的兼容情况。兼容矩阵里列出的 SDK 版本中，支持 v2 的有哪几个（语言+版本）？JS、Python、Java 的老版本里哪些明确不支持 v2？支持的版本一共多少个？",
+    "expected_answer": "兼容矩阵共列 10 个 SDK 版本，其中支持 v2 的有 5 个：sb-js 4.2.0、sb-python 2.1.0、sb-go 1.4.0、sb-java 3.0.0、sb-dotnet 1.2.0。不支持 v2 的也有 5 个：sb-js 3.8.1、sb-js 2.9.0、sb-python 1.6.0、sb-java 2.5.0、sb-php 0.9.0。其中 JS 3.8.1 和 2.9.0、Python 1.6.0、Java 2.5.0 的 API v2 列都是 No，明确不支持 v2。计算过程：10 个版本中，API v2 列为 Yes 的正好 5 个、No 的 5 个，5+5=10。",
+    "key_facts": [
+      "矩阵共 10 个 SDK 版本",
+      "支持 v2 的 5 个：sb-js 4.2.0、sb-python 2.1.0、sb-go 1.4.0、sb-java 3.0.0、sb-dotnet 1.2.0",
+      "不支持 v2 的 5 个：sb-js 3.8.1/2.9.0、sb-python 1.6.0、sb-java 2.5.0、sb-php 0.9.0",
+      "JS 3.8.1/2.9.0、Python 1.6.0、Java 2.5.0 的 API v2 列为 No"
+    ],
+    "gold_doc_ids": ["d6-09"],
+    "source_quotes": [
+      {"doc_id": "d6-09", "quote": "[\"sb-js\", \"JavaScript / TypeScript\", \"4.2.0\", \"Yes\", \"Yes\", \"Node.js 18\", \"Supported\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-js\", \"JavaScript / TypeScript\", \"3.8.1\", \"Yes\", \"No\", \"Node.js 16\", \"Maintenance until 2025-06-30\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-js\", \"JavaScript / TypeScript\", \"2.9.0\", \"Yes\", \"No\", \"Node.js 14\", \"End of life\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-python\", \"Python\", \"2.1.0\", \"Yes\", \"Yes\", \"Python 3.9\", \"Supported\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-python\", \"Python\", \"1.6.0\", \"Yes\", \"No\", \"Python 3.8\", \"Maintenance until 2025-06-30\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-go\", \"Go\", \"1.4.0\", \"Yes\", \"Yes\", \"Go 1.21\", \"Supported\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-java\", \"Java\", \"3.0.0\", \"Yes\", \"Yes\", \"Java 17\", \"Supported\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-java\", \"Java\", \"2.5.0\", \"Yes\", \"No\", \"Java 11\", \"Maintenance until 2025-06-30\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-dotnet\", \".NET\", \"1.2.0\", \"No\", \"Yes\", \".NET 8\", \"Supported\"]"},
+      {"doc_id": "d6-09", "quote": "[\"sb-php\", \"PHP\", \"0.9.0\", \"Yes\", \"No\", \"PHP 8.1\", \"Beta\"]"}
+    ],
+    "difficulty": "medium",
+    "version_sensitive": true,
+    "notes": "表格计数题，取 d6-09「SDK Matrix」sheet 的 API v2 列，逐行统计 Yes/No；因答案直接取决于 SDK 版本取值，version_sensitive=true。"
+  },
+  {
+    "id": "syn-t4-d6-0003",
+    "category": "T4",
+    "domain": "D6",
+    "sub_domain": "D6.2 部署运维",
+    "question": "StarBridge 的 K8s 参考配额表里，starbridge 命名空间一共有 8 个工作负载。帮我把所有负载都算上：整个命名空间的 CPU request 合计、CPU limit 合计、内存 request 合计、内存 limit 合计分别是多少 cores / GiB？副本一共多少个？再跟 Scaling 里的 ResourceQuota 比一下，超没超？",
+    "expected_answer": "按副本数逐项累加（单副本值×副本数）：CPU request：api 500m×3=1500m、worker 250m×2=500m、webhook 100m×2=200m、scheduler 100m×1=100m、postgres 1000m、redis 250m、prometheus 500m、grafana 100m，合计 4150m＝4.15 cores。CPU limit：api 2000m×3=6000m、worker 1000m×2=2000m、webhook 500m×2=1000m、scheduler 500m、postgres 4000m、redis 1000m、prometheus 2000m、grafana 500m，合计 17000m＝17 cores。内存 request：api 1Gi×3=3Gi、worker 512Mi×2=1Gi、webhook 256Mi×2=512Mi、scheduler 256Mi、postgres 4Gi、redis 1Gi、prometheus 2Gi、grafana 256Mi，合计 12Gi。内存 limit：api 4Gi×3=12Gi、worker 2Gi×2=4Gi、webhook 1Gi×2=2Gi、scheduler 512Mi、postgres 8Gi、redis 2Gi、prometheus 4Gi、grafana 1Gi，合计 33.5Gi。副本合计 3+2+2+1+1+1+1+1=12 个。对比 ResourceQuota（CPU 16 cores、内存 48Gi、pods 40）：CPU request 4.15 cores、内存 request 12Gi 都远低于配额；但 CPU limit 合计 17 cores 已超过 16 cores 的 CPU 硬上限，内存 limit 33.5Gi 仍低于 48Gi；副本 12 个低于 40。即按 limit 计 CPU 配额会不够，需要调低 limit 或申请更高配额。",
+    "key_facts": [
+      "CPU request 合计 4150m＝4.15 cores",
+      "CPU limit 合计 17000m＝17 cores",
+      "内存 request 合计 12Gi",
+      "内存 limit 合计 33.5Gi",
+      "副本合计 12 个",
+      "CPU limit 17 cores > ResourceQuota 16 cores",
+      "内存 limit 33.5Gi < ResourceQuota 48Gi，request 均低于配额"
+    ],
+    "gold_doc_ids": ["d6-06"],
+    "source_quotes": [
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"starbridge-api\", 3, \"500m\", \"2000m\", \"1Gi\", \"4Gi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"starbridge-worker\", 2, \"250m\", \"1000m\", \"512Mi\", \"2Gi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"starbridge-webhook\", 2, \"100m\", \"500m\", \"256Mi\", \"1Gi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"starbridge-scheduler\", 1, \"100m\", \"500m\", \"256Mi\", \"512Mi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"postgres\", 1, \"1000m\", \"4000m\", \"4Gi\", \"8Gi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"redis\", 1, \"250m\", \"1000m\", \"1Gi\", \"2Gi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"prometheus\", 1, \"500m\", \"2000m\", \"2Gi\", \"4Gi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"starbridge\", \"grafana\", 1, \"100m\", \"500m\", \"256Mi\", \"1Gi\"]"},
+      {"doc_id": "d6-06", "quote": "[\"ResourceQuota CPU\", \"16 cores\", \"Namespace-level hard limit\"]"},
+      {"doc_id": "d6-06", "quote": "[\"ResourceQuota memory\", \"48Gi\", \"Namespace-level hard limit\"]"}
+    ],
+    "difficulty": "hard",
+    "version_sensitive": false,
+    "notes": "配额合计题，取 d6-06「Workload Resources」与「Scaling and Limits」两个 sheet；与种子 T4 的「副本数与 CPU 限制」问法不同，这里是全命名空间加权合计并与 ResourceQuota 对比。"
+  },
+  {
+    "id": "syn-t5-d6-0001",
+    "category": "T5",
+    "domain": "D6",
+    "sub_domain": "D6.1 API 参考",
+    "question": "我要快速上手 StarBridge User Service v2，帮我把它 API 参考里的鉴权、分页、限流和主要变更概括一下。",
+    "expected_answer": "StarBridge User Service API v2 是当前版本，替代 v1，base URL 为 https://api.starbridge.example/v2，与 v1 不向后兼容，v1 需在 2025-12-31 前迁移。鉴权：使用 OAuth 2.0 Bearer token，放在 Authorization 头；access token 60 分钟过期，refresh token 30 天并在使用时轮换；token 带 users:read、users:write、users:admin 作用域，缺 scope 返回 403 PERMISSION_DENIED；v1 的 X-Api-Key 在 v2 不被接受，会返回 401 UNAUTHENTICATED。分页：基于 page，默认 pageSize 50、最大 200，响应含 page/pageSize/total，超过第 100 页不支持深分页，导出用异步导出端点。限流：每 token 每分钟 120 次（是 v1 的 60 的两倍），search 端点单独 30 次/分钟，超限返回 429 RATE_LIMITED 并带 Retry-After。其他变更：新增 search 端点，并做了字段重命名（user_id→id、display_name→displayName、created_at→createdAt、page_size→pageSize），错误格式沿用 v1 的 envelope 但 details 使用 camelCase。",
+    "key_facts": [
+      "v2 为当前版本，替代 v1，base URL 为 /v2，v1 于 2025-12-31 退役",
+      "鉴权用 OAuth 2.0 Bearer token（Authorization 头），access token 60 分钟、refresh token 30 天并轮换",
+      "分页默认 pageSize 50、最大 200，超过第 100 页不支持深分页",
+      "限流每 token 120 次/分钟，search 端点 30 次/分钟，超限 429 带 Retry-After",
+      "字段重命名 user_id→id、display_name→displayName、created_at→createdAt、page_size→pageSize，并新增 search 端点"
+    ],
+    "gold_doc_ids": ["d6-02"],
+    "source_quotes": [
+      {"doc_id": "d6-02", "quote": "The StarBridge User Service API v2 is the current version of the user management API. It replaces v1 and introduces Bearer authentication, larger default page sizes, renamed fields, a search endpoint, and higher rate limits."},
+      {"doc_id": "d6-02", "quote": "v2 uses OAuth 2.0 Bearer tokens. Include the token in the `Authorization` header:"},
+      {"doc_id": "d6-02", "quote": "v2 uses page-based pagination with a default `pageSize` of 50 and a maximum of 200. The response includes `page`, `pageSize`, and `total`."},
+      {"doc_id": "d6-02", "quote": "v2 allows 120 requests per minute per token, double the v1 limit of 60."},
+      {"doc_id": "d6-02", "quote": "The v1 `X-Api-Key` header is not accepted in v2. Sending it returns HTTP 401 with code `UNAUTHENTICATED` and a message pointing to the v2 authentication guide."}
+    ],
+    "difficulty": "medium",
+    "version_sensitive": false,
+    "notes": "摘要题，基于 d6-02 全文（§1 Overview、§2 Authentication、§3 Endpoints、§4 Pagination、§5 Rate limits、§7 Deprecation）；覆盖鉴权/分页/限流/变更四大要点。"
+  }
+]

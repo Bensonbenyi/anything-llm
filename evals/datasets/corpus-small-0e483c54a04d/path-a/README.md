@@ -20,7 +20,7 @@ evals/datasets/corpus-small-0e483c54a04d/path-a/
 
 - 所有题均以 `source_corpus_id=corpus-small-0e483c54a04d` 绑定任务 2 的真实灌库台账。
 - `gold_chunk_ids` 一律来自 [`../chunks.jsonl`](../chunks.jsonl) 的真实 `chunk_id`；T7 的 `gold_doc_ids` 与 `gold_chunk_ids` 均为空数组。
-- 本目录只做任务 4 的精标；dev/test/regression 分层抽样在任务 7 完成，任务 5 合成题另存。
+- 本目录只做任务 4 的精标；dev/test/regression 分层抽样在任务 7 完成。任务 5 合成题已完成并另存于 [`../path-b/`](../path-b/)（70 题，T1–T5）。
 
 ## 2. 题量与配比
 

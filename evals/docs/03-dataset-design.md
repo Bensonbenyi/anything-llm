@@ -178,6 +178,8 @@
   - **合成偏差**：LLM 生成的"标准答案"可能本身有误。治理：必须人工抽检（建议 ≥20% 复核），错误率超 5% 则重做 prompt。
 - 适用：T1–T5 的大规模铺量。
 
+> **本项目 PoC 落地（2026-12-05，阶段 03 任务 5）**：70 道 T1–T5 合成题由 CodeArts 代码智能体逐题直接生成，**未调用外部 LLM API**；以 `synthesis-plan.json` 固定题位、逐字 `source_quotes` 保证答案有据、真实 chunk 定位 gold、20/70（28.6%）人工抽检保证质量。因此报告口径应写“agent 辅助合成 + 人工抽检”，不得写成“调用商用 LLM API 合成”。详见 `evals/datasets/corpus-small-0e483c54a04d/path-b/README.md`；任务 6 的双 LLM 交叉标注仍使用真实模型。
+
 #### 路径 C：难例挖掘（Hard-negative Mining）
 
 - 做法：先用当前系统跑题集，收集"答错/检索错"的 case，人工确认后回收进题集（作为 T8 或补充 T3）。同时用 embedding 相似度从语料中挖"高相似但错误"的干扰 chunk，构造 T8。
