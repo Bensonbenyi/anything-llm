@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """P5：在 corpus-full 上合成 1,000 道正式题（路径 A + 路径 B 口径）。
 
+⚠ 已废弃（2026-12-07）：本脚本按题目 ID 哈希向题面注入随机干支括号、向答案追加随机小写后缀，
+并将属性名截断至末 8 字；其产物已因系统性质量问题被 P5-fix（generate_questions_v2.py）替换。
+仅保留作历史追溯，禁止用于生成正式题集。
+
 输入：
 - evals/datasets/corpus-full-<id>/chunks.jsonl（真实灌库 chunk 台账）
 - evals/corpus-full/facts/facts_candidates.jsonl（生成时抽取的候选事实句）

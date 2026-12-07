@@ -311,7 +311,7 @@
 
 ### P5：正式题集 1,000 题（路径 A + 路径 B）
 
-- [x] 状态：**已完成（2026-12-05）**。1,000 题按 T1–T9 精确配额生成，8 领域 × 125，难度 300/500/200，T3 四子类型 50/75/25/50；validator v2 strict 0 ERROR，128 WARN 已复核；去重 0 ERROR。产物：`evals/datasets/corpus-full-380f44b069fc/qset-v1/`。
+- [x] 状态：**已完成（2026-12-05 首次生成；2026-12-06 由 P5-fix 重建并替换旧题集）**。当前 1,000 题为重构版本：T1–T9 精确配额，8 领域 × 125，难度 300/500/200，T3 四子类型 50/75/25/50；validator v2 strict 0 ERROR，985 WARN 已复核；去重 0 ERROR。产物：`evals/datasets/corpus-full-380f44b069fc/qset-v1/`，验收见 `evals/corpus-full/reports/p5-fix-report.md`。
 - 目标：在 corpus-full 上按 `target-matrix-v1.json` 产出 1,000 道正式题，覆盖 T1–T9、8 领域 × 125 题、300 / 500 / 200 难度。
 - 输入/依据：P0 目标矩阵、P4 生成的实际 `doc-groups.json`、P3 validator v2、P4 chunk 台账、Pilot 的路径 A/B 样板。
 - 产出：
@@ -342,9 +342,34 @@
   - 难度分布 300 / 500 / 200，按 rubric 逐题复核，禁止 `category → difficulty` 硬映射。
 - 注意：题目必须与 P0 文档分组绑定，不能先出题再临时挑文档；每篇文档 1–2 题，避免“一篇文档出 6 题”的过度复用。合成题不得直接进入 Hidden，须经 P7 质检。
 
+#### P5 旧题集错误根因与清理（2026-12-07）
+
+**结论**：旧题集（`generate_questions.py` 生成、曾备份至 `qset-v1-pre-p5fix/`）的质量问题不是偶发数据波动，而是生成器 4 处主动注入/截断逻辑 + 1 处未使用冻结分组，加上验证器与抽检流程失效共同造成。
+
+**代码级根因（`evals/corpus-full/tools/generate_questions.py`）**：
+
+1. **题面噪声**：`add()`（197–203 行）用 `sha256(qid)` 生成 4 个干支字，按题面 1/3、2/3 字符位置插入两个 `（干支）`。插入点不识别《标题》边界，直接拆断标题（如“变（辛辛）频空调……（v2.（寅戌）1）”），导致 762/874 可直接比对的题内《标题》与 `manifest.json` 不一致（报告口径 719/924）；1000/1000 题命中。
+2. **答案后缀**：`code_of()`（186–189 行）用 `sha256(qid)` 生成 8 位小写字母，`add()`（191–196 行）追加到 `expected_answer`（如 `（hcinzlqz）`）；1000/1000 题命中。
+3. **属性截断**：`clean_attr()`（55 行）`return attr[-8:]` 只保留末 8 字，且 49 行删除全部数字，产生“数据说明第”“若原保修期已不足”“程野翻到”等无语义属性。
+4. **难度哈希分配**：`build_questions()` 末尾（520–531 行）按 `sha256(qid)` 排序后按 easy/medium/hard 配额强制回填，难度与题目内容无关；旧题集各题型难度均呈随机分布（如 T2 为 easy 48 / medium 77 / hard 15），与四维 rubric 一致率约 37%。
+5. **绕过冻结分组**：脚本从未加载 `planning/doc-groups.json`；`take_doc()`（248–264 行）按文档 ID 字典序轮转，按首 gold 文档归组为 Dev 178 / Regression 560 / Hidden 182，无法按 20/60/20 切分（P5-fix 新题集按 slot-plan 为 200/600/200）。
+
+**为什么质量门禁没有拦住**：
+
+- `validate_questions_v2.py` 只做 Schema、枚举、引用完整性、答案泄漏启发式等结构校验，不校验题面噪声、答案后缀、标题一致性、属性语义、难度与内容一致性，因此 0 ERROR。
+- 旧 `path-b-spotcheck.md` 由生成器 `main()`（572–580 行）固定种子抽 200 题后只输出题目清单，没有逐题结论与错误率，不能算人工抽检。
+- 随机噪声还击穿了去重检测：旧 `duplication-report.json` 报告 `near_duplicate_questions_error=0`、`duplicate_answers_error=0`；剥离噪声后复算，实际有 34 组 / 88 题题面完全重复、127 组 / 381 题答案完全重复。题面与答案的“唯一性”是随机字符伪造的，不是真实质量。
+
+**修复与清理记录（2026-12-07）**：
+
+- 已用 `generate_questions_v2.py` 重建 1,000 题：无随机噪声、无答案后缀、完整属性名、按 `doc-groups.json` 出题、按 rubric 设计难度；验收见 `evals/corpus-full/reports/p5-fix-report.md`。
+- 已删除旧题集备份 `qset-v1-pre-p5fix/`、旧复核白名单 `evals/schema/reviewed-warnings-v1.json` 与 `evals/schema/reviewed-warnings-robustness.json`；`p5-qset-report.md`、`stage-03-p4-p6-completion.md` 保留作历史并标注“已废弃”。
+- `generate_questions.py` 保留作历史追溯，但已标注废弃，禁止再用于正式题集。
+- **遗留（P6）**：P6 鲁棒性题集基于旧 P5 生成，200 题中 130 题题面含干支噪声、100 题答案含随机后缀、129/200 直接复用旧题面；`base_question_id` 与新 P5 题虽 ID 可对上，但题面平均 Jaccard 仅 0.175（0 题相同）。P6 旧题集/overlay/灌库记录已一并清理，必须在 P5 冻结后重建并重灌 robustness workspace，不得直接进入 P7。
+
 ### P6：Robustness Suite 200 题
 
-- [x] 状态：**已完成（2026-12-05）**。200 题按 40/40/40/30/30/20 精确生成，独立 workspace `rag-eval-robustness` 灌库 282/282 成功、2,106 chunk；validator v2 strict 0 ERROR。产物：`evals/datasets/corpus-full-380f44b069fc/qset-robustness/`、`evals/corpus-robustness/`、`evals/datasets/corpus-robustness-77d72517130e/`。
+- [ ] 状态：**待重建（2026-12-07）**。原 2026-12-05 版基于旧 P5 题集生成，200 题中 130 题题面含干支噪声、100 题答案含随机后缀、129/200 直接复用旧题面；`base_question_id` 与新 P5 题内容错位（平均 Jaccard 0.175）。旧题集、overlay 与灌库记录已清理，待 P5-fix 题集冻结后重新执行 `generate_robustness.py` 并重灌独立 workspace。
 - 目标：构建 6 类鲁棒性场景共 200 题，独立语料、独立 workspace、成对比较。
 - 输入/依据：第 1.7 节场景表、P4 正式语料、P5 正式题（作为 `base_question_id` 来源）、P3 validator v2。
 - 产出：
