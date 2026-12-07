@@ -311,7 +311,7 @@
 
 ### P5：正式题集 1,000 题（路径 A + 路径 B）
 
-- [x] 状态：**已完成（2026-12-05 首次生成；2026-12-06 由 P5-fix 重建并替换旧题集）**。当前 1,000 题为重构版本：T1–T9 精确配额，8 领域 × 125，难度 300/500/200，T3 四子类型 50/75/25/50；validator v2 strict 0 ERROR，985 WARN 已复核；去重 0 ERROR。产物：`evals/datasets/corpus-full-380f44b069fc/qset-v1/`，验收见 `evals/corpus-full/reports/p5-fix-report.md`。
+- [x] 状态：**已废弃（2026-12-07）**。原 2026-12-05 首次生成、2026-12-06 由 P5-fix 重建的 `qset-v1` 已按 `evals/plan/08-pilot-v3-minimal-closure.md` 的 V3-P0 删除；正式 P5 将按 V3 pilot 验证后的新架构重建。历史验收见 `evals/corpus-full/reports/p5-fix-report.md`（已标记为历史记录）。
 - 目标：在 corpus-full 上按 `target-matrix-v1.json` 产出 1,000 道正式题，覆盖 T1–T9、8 领域 × 125 题、300 / 500 / 200 难度。
 - 输入/依据：P0 目标矩阵、P4 生成的实际 `doc-groups.json`、P3 validator v2、P4 chunk 台账、Pilot 的路径 A/B 样板。
 - 产出：
@@ -363,6 +363,7 @@
 **修复与清理记录（2026-12-07）**：
 
 - 已用 `generate_questions_v2.py` 重建 1,000 题：无随机噪声、无答案后缀、完整属性名、按 `doc-groups.json` 出题、按 rubric 设计难度；验收见 `evals/corpus-full/reports/p5-fix-report.md`。
+- **后续（2026-12-07）**：该 1,000 题 `qset-v1` 已按 V3 pilot 计划整体废弃并删除，P5 改为 V3 架构重建；上述 P5-fix 记录仅作历史追溯。
 - 已删除旧题集备份 `qset-v1-pre-p5fix/`、旧复核白名单 `evals/schema/reviewed-warnings-v1.json` 与 `evals/schema/reviewed-warnings-robustness.json`；`p5-qset-report.md`、`stage-03-p4-p6-completion.md` 保留作历史并标注“已废弃”。
 - `generate_questions.py` 保留作历史追溯，但已标注废弃，禁止再用于正式题集。
 - **遗留（P6）**：P6 鲁棒性题集基于旧 P5 生成，200 题中 130 题题面含干支噪声、100 题答案含随机后缀、129/200 直接复用旧题面；`base_question_id` 与新 P5 题虽 ID 可对上，但题面平均 Jaccard 仅 0.175（0 题相同）。P6 旧题集/overlay/灌库记录已一并清理，必须在 P5 冻结后重建并重灌 robustness workspace，不得直接进入 P7。

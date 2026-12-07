@@ -49,7 +49,7 @@
 
 ### V3-P0：资产清理与 Pilot 选样
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-07）**。已删除 `qset-v1`；P5 状态与 `p5-fix-report.md` 已标记废弃/历史；15 篇选样见 `evals/corpus-full/planning/pilot-v3-selection.json`。
 - 目标：删除 qset-v1，冻结 pilot 范围与 15 篇选样。
 - 输入：corpus-full manifest、chunks.jsonl、doc-groups、target-matrix。
 - 产出：

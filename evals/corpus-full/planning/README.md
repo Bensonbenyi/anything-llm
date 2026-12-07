@@ -7,6 +7,7 @@
 | 文件 | 用途 |
 |---|---|
 | [`target-matrix-v1.json`](target-matrix-v1.json) | 8 领域 × 9 题型目标矩阵（行和 125、列和精确），含难度、格式、子领域与每篇题量目标 |
+| [`pilot-v3-selection.json`](pilot-v3-selection.json) | V3 pilot 15 篇选样与覆盖矩阵（2026-12-07，V3-P0 产出） |
 | [`generate_target_matrix.py`](generate_target_matrix.py) | 目标矩阵的确定性生成脚本（加权 IPF + 最大余数 + 行列补偿） |
 | [`doc-grouping-rules.md`](doc-grouping-rules.md) | 20 / 60 / 20 文档分组规则、算法与校验方式 |
 | [`generate_doc_groups.py`](generate_doc_groups.py) | 分组规则的可执行实现（P4 语料完成后生成 `doc-groups.json`） |

@@ -1,5 +1,7 @@
 # P5-fix 正式题集重建报告
 
+> **历史记录（2026-12-07）：本报告对应的 `qset-v1` 已废弃并删除，仅用于追溯 P5-fix 过程，不得作为当前题集或正式 P5 的验收依据。**
+>
 > 所属：阶段 03 · P5-fix（P7 前置返工）｜ 日期：2026-12-06 ｜ 数据集：`corpus-full-380f44b069fc` ｜ 生成脚本：`evals/corpus-full/tools/generate_questions_v2.py`
 
 ## 1. 背景

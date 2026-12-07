@@ -1,0 +1,444 @@
+{
+  "selection_version": "pilot-v3-selection-v1",
+  "dataset_version": "pilot-v3.0",
+  "created_at": "2026-12-07",
+  "plan": "evals/plan/08-pilot-v3-minimal-closure.md",
+  "source": {
+    "corpus": "corpus-full",
+    "corpus_id": "corpus-full-380f44b069fc",
+    "manifest": "evals/corpus-full/manifest.json",
+    "chunks": "evals/datasets/corpus-full-380f44b069fc/chunks.jsonl",
+    "documents_total": 800,
+    "chunks_total": 8613,
+    "read_only": true,
+    "corpus_modified": false
+  },
+  "selection_principles": [
+    "8 领域每域至少 1 篇，总数控制在 15 篇以适配最小闭环的人工审核成本",
+    "4 种格式齐全：pdf / docx / xlsx / md",
+    "至少 2 组真实版本对；实际选取 4 组，覆盖产品说明、法律合同、小说文学、技术文档",
+    "至少 3 组同簇跨文档素材；实际选取 5 组，支撑 T3 多跳",
+    "至少 3 篇同域相似文档：D1/x7 产品系列 3 篇（两版说明书 + 参数表）",
+    "优先选择 multi_hop_anchor、version_new、version_old、table_source、distractor 角色，并参考 hard_case_tags"
+  ],
+  "documents": [
+    {
+      "doc_id": "d1-001",
+      "title": "岚风 X7 变频空调使用说明书（v2.1）",
+      "domain": "D1",
+      "domain_name": "产品说明",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "pdf",
+      "source": "sources/D1/d1-001.md",
+      "chunk_count": 10,
+      "cluster": "x7",
+      "version_group": "x7-manual",
+      "version_label": "v2.1",
+      "roles": ["multi_hop_anchor", "version_new"],
+      "hard_case_tags": ["T3", "T7", "T8"],
+      "selection_reason": "新版主说明书：覆盖安装条件、功能边界、参数表、故障代码与保修起算；同簇另有旧版与参数表，是多跳、抗干扰与版本时效的核心锚点。",
+      "material_for_types": ["T1", "T2", "T3", "T5", "T6", "T7", "T8", "T9"]
+    },
+    {
+      "doc_id": "d1-002",
+      "title": "岚风 X7 变频空调使用说明书（v2.0，旧版）",
+      "domain": "D1",
+      "domain_name": "产品说明",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "pdf",
+      "source": "sources/D1/d1-002.md",
+      "chunk_count": 10,
+      "cluster": "x7",
+      "version_group": "x7-manual",
+      "version_label": "v2.0",
+      "roles": ["version_old", "distractor"],
+      "hard_case_tags": ["T8", "T9"],
+      "selection_reason": "旧版说明书：与 v2.1 存在制冷量、循环风量、自清洁温度、整机/压缩机保修期差异，提供 T9 版本对与 T8 旧参数干扰。",
+      "material_for_types": ["T3", "T8", "T9"]
+    },
+    {
+      "doc_id": "d1-005",
+      "title": "岚风 X7 主要技术参数与能效表",
+      "domain": "D1",
+      "domain_name": "产品说明",
+      "sub_domain": "D1.1 大家电说明书",
+      "format": "xlsx",
+      "source": "sources/D1/d1-005.json",
+      "chunk_count": 10,
+      "cluster": "x7",
+      "version_group": null,
+      "version_label": null,
+      "roles": ["table_source", "distractor"],
+      "hard_case_tags": ["T4", "T8"],
+      "selection_reason": "XLSX 多行参数表：同表并列 LF-X7A（v2.0）/ LF-X7C（v2.1）及相邻型号数值，适合表格数值比较、计算与版本差异干扰。",
+      "material_for_types": ["T1", "T4", "T8"]
+    },
+    {
+      "doc_id": "d2-047",
+      "title": "恒川科技劳动合同（2024 版）",
+      "domain": "D2",
+      "domain_name": "法律合同",
+      "sub_domain": "D2.1 劳动合同",
+      "format": "docx",
+      "source": "sources/D2/d2-047.md",
+      "chunk_count": 8,
+      "cluster": "D2-c5",
+      "version_group": "D2-c5-ys-labor",
+      "version_label": "2024",
+      "roles": ["multi_hop_anchor", "version_old"],
+      "hard_case_tags": ["T3", "T8", "T9"],
+      "selection_reason": "2024 版劳动合同：主体、期限、试用期、薪酬、保密与竞业限制条款完整，与 2025 修订版逐条对应，支撑条款多跳、金额计算与版本题。",
+      "material_for_types": ["T1", "T3", "T4", "T6", "T8", "T9"]
+    },
+    {
+      "doc_id": "d2-048",
+      "title": "恒川科技劳动合同（2025 修订版）",
+      "domain": "D2",
+      "domain_name": "法律合同",
+      "sub_domain": "D2.1 劳动合同",
+      "format": "docx",
+      "source": "sources/D2/d2-048.md",
+      "chunk_count": 9,
+      "cluster": "D2-c5",
+      "version_group": "D2-c5-ys-labor",
+      "version_label": "2025",
+      "roles": ["version_new"],
+      "hard_case_tags": ["T9"],
+      "selection_reason": "2025 修订版劳动合同：明示试用期工资比例、年休假 10→12 天、保密期限 3→5 年、竞业补偿 30%→36%、新增远程办公，与 2024 版构成真实版本对。",
+      "material_for_types": ["T1", "T3", "T4", "T6", "T9"]
+    },
+    {
+      "doc_id": "d3-001",
+      "title": "宁舒汀片说明书",
+      "domain": "D3",
+      "domain_name": "医疗健康",
+      "sub_domain": "D3.1 药品/器械说明",
+      "format": "pdf",
+      "source": "sources/D3/d3-001.md",
+      "chunk_count": 10,
+      "cluster": "D3-c1",
+      "version_group": null,
+      "version_label": null,
+      "roles": ["multi_hop_anchor"],
+      "hard_case_tags": ["T3", "T8", "T7-near"],
+      "selection_reason": "完整药品说明书：含适应症、用法用量、禁忌、特殊人群、相互作用与版本说明，事实密集，适合事实、语义、摘要及近义干扰。",
+      "material_for_types": ["T1", "T2", "T3", "T4", "T5", "T7"]
+    },
+    {
+      "doc_id": "d3-002",
+      "title": "宁舒汀片儿童用量与禁忌补充说明",
+      "domain": "D3",
+      "domain_name": "医疗健康",
+      "sub_domain": "D3.1 药品/器械说明",
+      "format": "pdf",
+      "source": "sources/D3/d3-002.md",
+      "chunk_count": 10,
+      "cluster": "D3-c1",
+      "version_group": null,
+      "version_label": null,
+      "roles": ["distractor", "multi_hop_anchor"],
+      "hard_case_tags": ["T3", "T8", "T7-abs"],
+      "selection_reason": "儿童用量与禁忌补充说明：与主说明书构成“主文档 + 补充说明”跨文档组，含按体重分剂量与成人差异，适合多跳计算、绝对无答案与近义干扰。",
+      "material_for_types": ["T1", "T3", "T4", "T7", "T8"]
+    },
+    {
+      "doc_id": "d4-001",
+      "title": "低资源场景下的轻量语义检索方法：FastRet",
+      "domain": "D4",
+      "domain_name": "学术论文",
+      "sub_domain": "D4.1 实验论文",
+      "format": "pdf",
+      "source": "sources/D4/d4-001.md",
+      "chunk_count": 12,
+      "cluster": "D4-c1",
+      "version_group": null,
+      "version_label": null,
+      "roles": ["multi_hop_anchor"],
+      "hard_case_tags": ["T3", "T4", "T7-abs"],
+      "selection_reason": "完整实验论文：含摘要、方法、实验设置、结果与局限，数字与结论密集，适合事实、语义、多跳、表格数值与摘要题。",
+      "material_for_types": ["T1", "T2", "T3", "T4", "T5", "T7"]
+    },
+    {
+      "doc_id": "d4-002",
+      "title": "FastRet 消融实验与附录",
+      "domain": "D4",
+      "domain_name": "学术论文",
+      "sub_domain": "D4.1 实验论文",
+      "format": "pdf",
+      "source": "sources/D4/d4-002.md",
+      "chunk_count": 12,
+      "cluster": "D4-c1",
+      "version_group": null,
+      "version_label": null,
+      "roles": ["multi_hop_anchor"],
+      "hard_case_tags": ["T3", "T4", "T8"],
+      "selection_reason": "同簇消融实验与附录：提供消融结果与补充数据，与主论文构成“论文 + 附录”跨文档组，适合多跳数值核对与干扰题。",
+      "material_for_types": ["T3", "T4", "T8"]
+    },
+    {
+      "doc_id": "d5-006",
+      "title": "东经一百二十度（第一章·初版）",
+      "domain": "D5",
+      "domain_name": "小说文学",
+      "sub_domain": "D5.2 章节体连载",
+      "format": "md",
+      "source": "sources/D5/d5-006.md",
+      "chunk_count": 10,
+      "cluster": "D5-c1",
+      "version_group": "D5-c1-north30",
+      "version_label": "2024 初版",
+      "roles": ["version_old", "multi_hop_anchor"],
+      "hard_case_tags": ["T9", "T3"],
+      "selection_reason": "长篇连载第一章初版：人物、时间线与细节完整；与修订版存在年龄、目的地坐标等版本差异，适合叙事事实、摘要、多跳与版本时效。",
+      "material_for_types": ["T1", "T2", "T3", "T5", "T9"]
+    },
+    {
+      "doc_id": "d5-010",
+      "title": "东经一百二十度（第一章·修订版）",
+      "domain": "D5",
+      "domain_name": "小说文学",
+      "sub_domain": "D5.2 章节体连载",
+      "format": "md",
+      "source": "sources/D5/d5-010.md",
+      "chunk_count": 9,
+      "cluster": "D5-c1",
+      "version_group": "D5-c1-north30",
+      "version_label": "2025 修订版",
+      "roles": ["version_new", "distractor"],
+      "hard_case_tags": ["T9", "T8"],
+      "selection_reason": "同章修订版：与初版构成真实版本对，修订内容明确（年龄、目的地坐标、情节增删），适合 T9 与 T8 版本干扰。",
+      "material_for_types": ["T3", "T8", "T9"]
+    },
+    {
+      "doc_id": "d6-001",
+      "title": "NovaBridge API v1 — User Service Reference",
+      "domain": "D6",
+      "domain_name": "技术文档",
+      "sub_domain": "D6.1 API 参考",
+      "format": "pdf",
+      "source": "sources/D6/d6-001.md",
+      "chunk_count": 10,
+      "cluster": "D6-c1",
+      "version_group": "D6-c1-starbridge-api",
+      "version_label": "v1",
+      "roles": ["version_old", "multi_hop_anchor"],
+      "hard_case_tags": ["T9", "T8", "T7-abs"],
+      "selection_reason": "英文 API v1 参考：端点、参数、错误码、分页与限流齐全，且已弃用；与 v2 构成版本对，适合事实、多跳、多轮、无答案与版本题。",
+      "material_for_types": ["T1", "T2", "T3", "T5", "T6", "T7", "T8", "T9"]
+    },
+    {
+      "doc_id": "d6-002",
+      "title": "NovaBridge API v2 — User Service Reference",
+      "domain": "D6",
+      "domain_name": "技术文档",
+      "sub_domain": "D6.1 API 参考",
+      "format": "pdf",
+      "source": "sources/D6/d6-002.md",
+      "chunk_count": 11,
+      "cluster": "D6-c1",
+      "version_group": "D6-c1-starbridge-api",
+      "version_label": "v2",
+      "roles": ["version_new"],
+      "hard_case_tags": ["T9", "T8", "T7-time"],
+      "selection_reason": "英文 API v2 参考：Bearer 认证、字段重命名、pageSize 默认 50 / 最大 195、限流 116 rpm、新增 search 端点与弃用时间线，适合 T9、T7-time 与多轮追问。",
+      "material_for_types": ["T1", "T3", "T5", "T6", "T7", "T9"]
+    },
+    {
+      "doc_id": "d7-001",
+      "title": "峻岭制造 2025 年度财务报告",
+      "domain": "D7",
+      "domain_name": "财务商业",
+      "sub_domain": "D7.1 财报",
+      "format": "pdf",
+      "source": "sources/D7/d7-001.md",
+      "chunk_count": 12,
+      "cluster": "D7-c1",
+      "version_group": "D7-c1-hengyue-fr",
+      "version_label": "2025",
+      "roles": ["version_new", "multi_hop_anchor"],
+      "hard_case_tags": ["T9", "T3", "T4"],
+      "selection_reason": "完整年度财务报告：含主要财务数据表、同比变动、分部与经营分析，数字密集，适合事实、摘要、多跳与表格数值计算。",
+      "material_for_types": ["T1", "T2", "T3", "T4", "T5", "T8"]
+    },
+    {
+      "doc_id": "d8-001",
+      "title": "澜海新区数字装备产业园正式开园",
+      "domain": "D8",
+      "domain_name": "新闻博客",
+      "sub_domain": "D8.1 新闻稿",
+      "format": "pdf",
+      "source": "sources/D8/d8-001.md",
+      "chunk_count": 9,
+      "cluster": "D8-c1",
+      "version_group": null,
+      "version_label": null,
+      "roles": ["multi_hop_anchor"],
+      "hard_case_tags": ["T3", "T4", "T7-abs"],
+      "selection_reason": "结构化新闻稿：开园仪式、入驻企业、规划、政策与数据附表齐全，事实与数字密集，适合事实、摘要、多跳与绝对无答案。",
+      "material_for_types": ["T1", "T2", "T3", "T4", "T5", "T7"]
+    }
+  ],
+  "coverage": {
+    "domains": {
+      "D1": ["d1-001", "d1-002", "d1-005"],
+      "D2": ["d2-047", "d2-048"],
+      "D3": ["d3-001", "d3-002"],
+      "D4": ["d4-001", "d4-002"],
+      "D5": ["d5-006", "d5-010"],
+      "D6": ["d6-001", "d6-002"],
+      "D7": ["d7-001"],
+      "D8": ["d8-001"]
+    },
+    "formats": {
+      "pdf": ["d1-001", "d1-002", "d3-001", "d3-002", "d4-001", "d4-002", "d6-001", "d6-002", "d7-001", "d8-001"],
+      "docx": ["d2-047", "d2-048"],
+      "xlsx": ["d1-005"],
+      "md": ["d5-006", "d5-010"]
+    },
+    "question_types": {
+      "T1": {
+        "documents": ["d1-001", "d1-005", "d2-047", "d2-048", "d3-001", "d3-002", "d4-001", "d5-006", "d6-001", "d6-002", "d7-001", "d8-001"],
+        "rationale": "全部文档均含明确事实点；说明书、参数表、合同、年报与新闻稿提供单点事实及数值。"
+      },
+      "T2": {
+        "documents": ["d1-001", "d3-001", "d4-001", "d5-006", "d6-001", "d7-001", "d8-001"],
+        "rationale": "说明书、药品说明、论文摘要、小说、API 参考、年报与新闻稿提供充足同义改写素材。"
+      },
+      "T3": {
+        "documents": ["d1-001", "d1-002", "d2-047", "d2-048", "d3-001", "d3-002", "d4-001", "d4-002", "d5-006", "d5-010", "d6-001", "d6-002", "d7-001", "d8-001"],
+        "rationale": "5 组同簇跨文档素材（x7、恒川劳动合同、宁舒汀药品说明、FastRet 论文、NovaBridge API）支撑跨文档 / 跨 chunk 多跳。"
+      },
+      "T4": {
+        "documents": ["d1-005", "d2-047", "d2-048", "d3-001", "d3-002", "d4-001", "d4-002", "d7-001", "d8-001"],
+        "rationale": "XLSX 参数表、年报表格、实验数据、合同金额与药品剂量提供表格数值比较与计算素材。"
+      },
+      "T5": {
+        "documents": ["d1-001", "d3-001", "d4-001", "d5-006", "d6-001", "d6-002", "d7-001", "d8-001"],
+        "rationale": "论文、API 参考、年报、药品说明书与新闻稿均为长文档，可做要点摘要。"
+      },
+      "T6": {
+        "documents": ["d1-001", "d2-047", "d2-048", "d6-001", "d6-002"],
+        "rationale": "多章节说明书、合同条款与 API 使用/迁移文档可设计 2–3 轮连续追问。"
+      },
+      "T7": {
+        "documents": ["d1-001", "d3-001", "d3-002", "d4-001", "d6-001", "d6-002", "d8-001"],
+        "rationale": "覆盖 T7 标签、T7-near、T7-abs、T7-time 等负样本素材，可验证全语料无答案。"
+      },
+      "T8": {
+        "documents": ["d1-001", "d1-002", "d1-005", "d2-047", "d3-002", "d4-002", "d5-010", "d6-001", "d6-002", "d7-001"],
+        "rationale": "旧版参数、相邻型号、儿童补充说明、消融附录、修订版与年报数据构成近义 / 版本干扰。"
+      },
+      "T9": {
+        "documents": ["d1-001", "d1-002", "d2-047", "d2-048", "d5-006", "d5-010", "d6-001", "d6-002"],
+        "rationale": "4 组真实版本对：x7-manual、D2-c5-ys-labor、D5-c1-north30、D6-c1-starbridge-api，覆盖产品说明 / 合同 / 小说 / 技术文档。"
+      }
+    },
+    "version_pairs": [
+      {
+        "version_group": "x7-manual",
+        "domain": "D1",
+        "new_doc": "d1-001",
+        "old_doc": "d1-002",
+        "diff_anchors": ["额定制冷量 3600 W vs 3500 W", "循环风量 680 vs 620 m³/h", "自清洁最高温度 58 vs 56 ℃", "整机保修 3 vs 2 年", "压缩机保修 5 vs 4 年"]
+      },
+      {
+        "version_group": "D2-c5-ys-labor",
+        "domain": "D2",
+        "new_doc": "d2-048",
+        "old_doc": "d2-047",
+        "diff_anchors": ["年休假 10 → 12 天", "保密期限 3 → 5 年", "竞业限制补偿标准 30% → 36%", "新增每月最多 4 天远程办公条款"]
+      },
+      {
+        "version_group": "D5-c1-north30",
+        "domain": "D5",
+        "new_doc": "d5-010",
+        "old_doc": "d5-006",
+        "diff_anchors": ["程野年龄 32 → 30", "目的地 东经一百二十度 → 北纬三十一度", "苏芮年龄 29 → 28", "新增船舱对话、删去气象仪说明"]
+      },
+      {
+        "version_group": "D6-c1-starbridge-api",
+        "domain": "D6",
+        "new_doc": "d6-002",
+        "old_doc": "d6-001",
+        "diff_anchors": ["认证方式 X-Api-Key → Bearer", "字段 user_id → id / page_size → pageSize", "pageSize 默认 20 最大 100 → 默认 50 最大 195", "限流 60 → 116 次/分钟", "新增 /v2/users/search 端点"]
+      }
+    ],
+    "cross_doc_groups": [
+      {
+        "group_id": "x7",
+        "domain": "D1",
+        "documents": ["d1-001", "d1-002", "d1-005"],
+        "group_type": "version_pair + parameter_table",
+        "rationale": "同产品系列两版说明书 + 参数表，说明书条款、功能边界与参数数值可跨文档互证。"
+      },
+      {
+        "group_id": "D2-c5",
+        "domain": "D2",
+        "documents": ["d2-047", "d2-048"],
+        "group_type": "version_pair",
+        "rationale": "同企业同模板劳动合同两版本，条款可逐条对照。"
+      },
+      {
+        "group_id": "D3-c1",
+        "domain": "D3",
+        "documents": ["d3-001", "d3-002"],
+        "group_type": "main_document + supplement",
+        "rationale": "主药品说明书与儿童用量补充说明，成人/儿童剂量与禁忌需跨文档合并。"
+      },
+      {
+        "group_id": "D4-c1",
+        "domain": "D4",
+        "documents": ["d4-001", "d4-002"],
+        "group_type": "paper + appendix",
+        "rationale": "论文主文与消融实验附录，实验设置与结果数据可跨文档核对。"
+      },
+      {
+        "group_id": "D6-c1",
+        "domain": "D6",
+        "documents": ["d6-001", "d6-002"],
+        "group_type": "version_pair",
+        "rationale": "同一 API 的 v1/v2 参考，认证、字段、分页与限流可跨版本对比。"
+      }
+    ],
+    "same_domain_similar_groups": [
+      {
+        "group_id": "D1-x7-product-series",
+        "domain": "D1",
+        "documents": ["d1-001", "d1-002", "d1-005"],
+        "doc_count": 3,
+        "rationale": "同域同簇同产品系列三篇：两版说明书 + 参数表，功能描述与参数高度相似，作为“3 篇同域相似文档”干扰组。"
+      },
+      {
+        "group_id": "D2-c5-labor-contract",
+        "domain": "D2",
+        "documents": ["d2-047", "d2-048"],
+        "doc_count": 2,
+        "rationale": "同企业同模板劳动合同两版本。"
+      },
+      {
+        "group_id": "D5-c1-chapter-one",
+        "domain": "D5",
+        "documents": ["d5-006", "d5-010"],
+        "doc_count": 2,
+        "rationale": "同章节初版 / 修订版。"
+      }
+    ]
+  },
+  "validation": {
+    "document_count": 15,
+    "domain_count": 8,
+    "format_count": 4,
+    "version_pair_count": 4,
+    "cross_doc_group_count": 5,
+    "same_domain_similar_doc_count": 3,
+    "selection_chunk_count": 152,
+    "checks": {
+      "all_domains_covered": true,
+      "all_formats_covered": true,
+      "version_pairs_min_2": true,
+      "cross_doc_groups_min_3": true,
+      "same_domain_similar_docs_min_3": true,
+      "corpus_id_unchanged": true
+    }
+  }
+}
