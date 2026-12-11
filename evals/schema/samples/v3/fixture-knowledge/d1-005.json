@@ -1,0 +1,141 @@
+{
+  "schema_version": "knowledge-v1",
+  "doc": {
+    "doc_id": "d1-005",
+    "title": "岚风 X7 主要技术参数与能效表",
+    "domain": "D1",
+    "sub_domain": "D1.1 大家电说明书",
+    "format": "xlsx",
+    "doc_version": "n/a",
+    "summary": "岚风 X7 的 XLSX 技术参数与能效表，同时列出 LF-X7A（v2.0）与 LF-X7C（v2.1）的整机参数，供表格数值查询与版本对比。",
+    "topics": ["技术参数", "能效", "版本对比", "表格"],
+    "entities": [
+      {"name": "岚风 X7", "type": "product", "aliases": ["LF-X7A", "LF-X7C"]},
+      {"name": "岚风家电", "type": "organization", "aliases": []}
+    ],
+    "temporal": {
+      "publish_date": "not-stated",
+      "effective_date": "not-stated",
+      "supersedes": "not-stated",
+      "time_scope": "LF-X7A（v2.0）/ LF-X7C（v2.1）"
+    },
+    "sections": [
+      {"heading": "整机参数", "chunk_ids": ["0b4a2acd-be33-449e-9605-70249f30f78e"]},
+      {"heading": "整机参数（续）", "chunk_ids": ["cd9f0889-d6ae-4367-8406-be061a678931"]}
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "d1-005-c001",
+      "doc_id": "d1-005",
+      "chunk_id": "0b4a2acd-be33-449e-9605-70249f30f78e",
+      "claim_type": "numeric",
+      "section": "整机参数",
+      "subject": "岚风 X7",
+      "predicate": "额定输入功率（制冷）",
+      "object": "LF-X7A 1020 W；LF-X7C 960 W",
+      "quote": "额定输入功率（制冷）,1020,960,W",
+      "normalized": {"value": "1020/960", "unit": "W"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-005-c002",
+      "doc_id": "d1-005",
+      "chunk_id": "0b4a2acd-be33-449e-9605-70249f30f78e",
+      "claim_type": "numeric",
+      "section": "整机参数",
+      "subject": "岚风 X7",
+      "predicate": "额定制冷量",
+      "object": "LF-X7A 3500 W；LF-X7C 3600 W",
+      "quote": "额定制冷量,3500,3600,W",
+      "normalized": {"value": "3500/3600", "unit": "W"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-005-c003",
+      "doc_id": "d1-005",
+      "chunk_id": "0b4a2acd-be33-449e-9605-70249f30f78e",
+      "claim_type": "numeric",
+      "section": "整机参数",
+      "subject": "岚风 X7",
+      "predicate": "额定制热量",
+      "object": "LF-X7A 4400 W；LF-X7C 4500 W",
+      "quote": "额定制热量,4400,4500,W",
+      "normalized": {"value": "4400/4500", "unit": "W"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-005-c004",
+      "doc_id": "d1-005",
+      "chunk_id": "0b4a2acd-be33-449e-9605-70249f30f78e",
+      "claim_type": "numeric",
+      "section": "整机参数",
+      "subject": "岚风 X7",
+      "predicate": "循环风量",
+      "object": "LF-X7A 620 m³/h；LF-X7C 680 m³/h",
+      "quote": "循环风量,620,680,m³/h",
+      "normalized": {"value": "620/680", "unit": "m³/h"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-005-c005",
+      "doc_id": "d1-005",
+      "chunk_id": "0b4a2acd-be33-449e-9605-70249f30f78e",
+      "claim_type": "numeric",
+      "section": "整机参数",
+      "subject": "岚风 X7",
+      "predicate": "适用面积",
+      "object": "LF-X7A 17–26 m²；LF-X7C 18–28 m²",
+      "quote": "适用面积,17–26,18–28,m²，层高不超过 3 米",
+      "normalized": {"value": "17-26/18-28", "unit": "m²"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-005-c006",
+      "doc_id": "d1-005",
+      "chunk_id": "0b4a2acd-be33-449e-9605-70249f30f78e",
+      "claim_type": "numeric",
+      "section": "整机参数",
+      "subject": "岚风 X7",
+      "predicate": "全年能源消耗效率（APF）",
+      "object": "LF-X7A 4.62；LF-X7C 4.8",
+      "quote": "全年能源消耗效率 APF,4.62,4.8,额定工况标称值",
+      "normalized": {"value": "4.62/4.8", "unit": ""},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-005-c007",
+      "doc_id": "d1-005",
+      "chunk_id": "cd9f0889-d6ae-4367-8406-be061a678931",
+      "claim_type": "numeric",
+      "section": "整机参数（续）",
+      "subject": "岚风 X7",
+      "predicate": "自清洁最高温度",
+      "object": "LF-X7A 56 °C；LF-X7C 58 °C",
+      "quote": "自清洁最高温度,56,58,℃",
+      "normalized": {"value": "56/58", "unit": "°C"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-005-c008",
+      "doc_id": "d1-005",
+      "chunk_id": "cd9f0889-d6ae-4367-8406-be061a678931",
+      "claim_type": "numeric",
+      "section": "整机参数（续）",
+      "subject": "岚风 X7",
+      "predicate": "整机保修期限",
+      "object": "LF-X7A 2 年；LF-X7C 3 年",
+      "quote": "整机保修,2 年,3 年,自安装完成日起算",
+      "normalized": {"value": "2/3", "unit": "年"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    }
+  ]
+}

@@ -63,11 +63,12 @@
 
 ### V3-P1：Schema v3、Prompt v1 与 LLM 客户端
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-07）**。已产出 `evals/schema/schema-v3-pilot.md`、`validate_questions_v3.py`、`samples/v3/`、`evals/corpus-full/prompts/`（11 个 prompt）、`knowledge_schema.py`、`llm_client.py`；d1-001 冒烟成功（15 条 claim、0 结构 ERROR，响应落盘 `evals/artifacts/v3-p1-smoke/`）；validator v3 自测 9 条合法样例 + 15 个反例全通过。
+- [x] P1.1 追加（2026-12-07）：9 条样例改为与 fixture 知识卡同源（补 claim/quote、修正 T3/T4 version_sensitive、T8 claim、缩小 T8 答案、补 T7 检索留痕）；质量门 v1 的确定性规则已落入 validator（claim 映射、quote 逐字、answer-support、版本一致性、T7 negative scope）。
 - 目标：把知识卡契约、题目契约、生成/审核 prompt 固定下来。
 - 产出：
   - `evals/schema/schema-v3-pilot.md`：字段规范、T1–T9 条件约束、`evidence_quotes` 要求；
-  - `evals/schema/validate_questions_v3.py`：先支持结构与字段校验（语义门在 V3-P5 扩展）；
+  - `evals/schema/validate_questions_v3.py`：结构/字段校验 + 质量门 v1 确定性规则（语义门在 V3-P5 扩展）；
   - `evals/corpus-full/prompts/`：`doc-knowledge-extract.v1.md`、`question-t2.v1.md` … `question-t9.v1.md`、`judge-question.v1.md`、`judge-answer.v1.md`；
   - `evals/corpus-full/tools/llm_client.py`：GLM 调用、重试、缓存落盘；
   - `evals/corpus-full/tools/knowledge_schema.py`：schema 常量与校验函数。
@@ -79,10 +80,10 @@
 
 ### V3-P2：15 篇 Knowledge Card 抽取
 
-- [ ] 状态：待开始
+- [ ] 状态：待开始（抽取方式：方案 C，按 2–3 个 chunk 分批串行调用，规避单次 thinking 输出超限）
 - 目标：LLM 逐篇产出双层知识卡。
 - 输入：sources 原文（Markdown/JSON）、chunks.jsonl、manifest。
-- 产出：`evals/corpus-full/knowledge/<doc_id>.json` 15 份；`knowledge-extract-log.json`（调用次数、token、时延、重试）。
+- 产出：`evals/corpus-full/tools/extract_knowledge.py`（分 batch 抽取与合并）；`evals/corpus-full/knowledge/<doc_id>.json` 15 份；`knowledge-extract-log.json`（调用次数、token、时延、重试）。
 - 验收点：
   - 15/15 产出，schema 合法；
   - 每条 claim 的 `chunk_id` 属于该文档；
@@ -118,7 +119,7 @@
 
 ### V3-P5：validator v3 语义门与自动质检
 
-- [ ] 状态：待开始
+- [ ] 状态：待开始（P1.1 已实现确定性质量门；本任务扩展语义门并生成 qc-report）
 - 目标：把“结构合规”升级为“语义可判定”。
 - 产出：
   - 扩展 `validate_questions_v3.py`：T2 关键词重合、T3 跨证据、T5 非拼接、T6 历史依赖、T7 无答案、T8 distractor 真实性、T9 版本字段；

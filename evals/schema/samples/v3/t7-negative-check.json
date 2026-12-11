@@ -1,0 +1,16 @@
+{
+  "corpus_id": "corpus-full-380f44b069fc",
+  "source": "evals/datasets/corpus-full-380f44b069fc/chunks.jsonl",
+  "checked_at": "2026-12-07",
+  "method": "keyword_grep_all_chunks",
+  "total_chunks": 8613,
+  "checks": [
+    {
+      "id": "v3-t7-d1-0001",
+      "query_terms": ["TÜV", "莱茵", "认证证书编号"],
+      "scope": "all_chunks",
+      "hits": 0,
+      "conclusion": "15 篇 pilot 语料及全语料均无命中，可判定为 absolute 负样本"
+    }
+  ]
+}

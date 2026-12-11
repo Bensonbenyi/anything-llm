@@ -1,0 +1,299 @@
+{
+  "schema_version": "knowledge-v1",
+  "doc": {
+    "doc_id": "d1-001",
+    "title": "岚风 X7 变频空调使用说明书（v2.1）",
+    "domain": "D1",
+    "sub_domain": "D1.1 大家电说明书",
+    "format": "pdf",
+    "doc_version": "v2.1",
+    "summary": "岚风 X7（LF-X7C）壁挂式全直流变频空调使用说明书，覆盖产品参数、安全须知、基本操作、日常维护与保修说明。",
+    "topics": [
+      "变频空调",
+      "产品参数",
+      "安装使用",
+      "日常维护",
+      "保修"
+    ],
+    "entities": [
+      {
+        "name": "岚风 X7",
+        "type": "product",
+        "aliases": [
+          "LF-X7C"
+        ]
+      },
+      {
+        "name": "岚风家电",
+        "type": "organization",
+        "aliases": []
+      },
+      {
+        "name": "遥控器 RC-09",
+        "type": "product",
+        "aliases": [
+          "RC-09"
+        ]
+      }
+    ],
+    "temporal": {
+      "publish_date": "2026-03",
+      "effective_date": "not-stated",
+      "supersedes": "v2.0",
+      "time_scope": "v2.1"
+    },
+    "sections": [
+      {
+        "heading": "一、产品概述",
+        "chunk_ids": [
+          "797265df-8d8a-4cda-a029-d0599330effb"
+        ]
+      },
+      {
+        "heading": "六、日常维护",
+        "chunk_ids": [
+          "7d445016-2cdb-4af0-8125-3583b348bca4"
+        ]
+      },
+      {
+        "heading": "八、保修说明",
+        "chunk_ids": [
+          "e9a111a9-0570-4375-a980-c62894b64adf"
+        ]
+      }
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "d1-001-c001",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "numeric",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "额定制冷量",
+      "object": "3600 W",
+      "quote": "额定制冷量为 3600 W",
+      "normalized": {
+        "value": "3600",
+        "unit": "W"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c002",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "numeric",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "额定制热量",
+      "object": "4500 W",
+      "quote": "额定制热量为 4500 W",
+      "normalized": {
+        "value": "4500",
+        "unit": "W"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c003",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "numeric",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "建议适用面积",
+      "object": "18–28 平方米",
+      "quote": "本机建议适用面积为 18 至 28 平方米",
+      "normalized": {
+        "value": "18-28",
+        "unit": "平方米"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c004",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "fact",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "安装环境建议",
+      "object": "层高不超过 3 米；西晒、顶层或大面积玻璃窗应留冷量余量",
+      "quote": "房间层高不超过 3 米；若房间西晒、位于顶层或具有大面积玻璃窗，应在此基础上适当留出冷量余量",
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c005",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "fact",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "功能配置",
+      "object": "制冷、制热、除湿、送风四种基本模式，以及睡眠曲线、防直吹、自清洁、电量统计与双频 Wi-Fi",
+      "quote": "本机支持制冷、制热、除湿、送风四种基本模式，并内置睡眠曲线、防直吹、自清洁、电量统计与双频 Wi-Fi 联网等功能",
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c006",
+      "doc_id": "d1-001",
+      "chunk_id": "7d445016-2cdb-4af0-8125-3583b348bca4",
+      "claim_type": "procedure",
+      "section": "六、日常维护",
+      "subject": "滤网",
+      "predicate": "清洗周期",
+      "object": "每两周一次；空气质量差或养宠物时每周一次",
+      "quote": "滤网建议每两周清洗一次，空气质量较差或养宠物的家庭可缩短至每周一次",
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c007",
+      "doc_id": "d1-001",
+      "chunk_id": "7d445016-2cdb-4af0-8125-3583b348bca4",
+      "claim_type": "procedure",
+      "section": "六、日常维护",
+      "subject": "滤网",
+      "predicate": "清洗方式",
+      "object": "清水从内向外冲洗，阴干装回；禁止暴晒或热风烘干",
+      "quote": "用清水从内向外冲洗，阴干后装回。禁止暴晒或用吹风机热风烘干，以免滤网变形",
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c008",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "numeric",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "循环风量",
+      "object": "680 m³/h",
+      "quote": "配合 680 m³/h 的循环风量",
+      "normalized": {
+        "value": "680",
+        "unit": "m³/h"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c009",
+      "doc_id": "d1-001",
+      "chunk_id": "7d445016-2cdb-4af0-8125-3583b348bca4",
+      "claim_type": "numeric",
+      "section": "六、日常维护",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "自清洁最高温度",
+      "object": "58 °C",
+      "quote": "自清洁最高温度58 °C",
+      "normalized": {
+        "value": "58",
+        "unit": "°C"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c010",
+      "doc_id": "d1-001",
+      "chunk_id": "e9a111a9-0570-4375-a980-c62894b64adf",
+      "claim_type": "numeric",
+      "section": "八、保修说明",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "整机保修期限",
+      "object": "3 年",
+      "quote": "本机整机保修 3 年",
+      "normalized": {
+        "value": "3",
+        "unit": "年"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c011",
+      "doc_id": "d1-001",
+      "chunk_id": "e9a111a9-0570-4375-a980-c62894b64adf",
+      "claim_type": "numeric",
+      "section": "八、保修说明",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "压缩机保修期限",
+      "object": "5 年",
+      "quote": "压缩机保修 5 年",
+      "normalized": {
+        "value": "5",
+        "unit": "年"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c012",
+      "doc_id": "d1-001",
+      "chunk_id": "e9a111a9-0570-4375-a980-c62894b64adf",
+      "claim_type": "numeric",
+      "section": "八、保修说明",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "遥控器保修期限",
+      "object": "1 年",
+      "quote": "遥控器保修 1 年",
+      "normalized": {
+        "value": "1",
+        "unit": "年"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c013",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "fact",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "冷媒类型",
+      "object": "R32",
+      "quote": "冷媒使用 R32",
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c014",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "numeric",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "冷媒充注量",
+      "object": "0.90 kg",
+      "quote": "整机充注量为 0.90 kg",
+      "normalized": {
+        "value": "0.90",
+        "unit": "kg"
+      },
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-001-c015",
+      "doc_id": "d1-001",
+      "chunk_id": "797265df-8d8a-4cda-a029-d0599330effb",
+      "claim_type": "fact",
+      "section": "一、产品概述",
+      "subject": "岚风 X7（LF-X7C）",
+      "predicate": "整机规格",
+      "object": "1.5 匹",
+      "quote": "属于 1.5 匹规格",
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    }
+  ]
+}

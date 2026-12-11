@@ -2,6 +2,7 @@
 
 > 所属：[阶段 03 评测数据集与题集构建](../plan/03-dataset-construction.md#p1schema-v2-与标注规范) ｜ 方案依据：[第 3.4 节](../docs/03-dataset-design.md#34-题集-schema-v2字段规范)、[第 3.6/3.7/3.8 节](../docs/03-dataset-design.md#36-负样本与应当拒答设计t7)
 > 状态：**Schema v2 是 v1.0 唯一 Schema（2026-12-05）**。v1 已于同日被取代，历史章节见第 11 节，不维护双 schema。Pilot 168 题已迁移为 `qset-v2-pilot/`。
+> v3-pilot 说明（2026-12-07）：`schema-v3-pilot.md` / `validate_questions_v3.py` 仅用于 `qset-v3-pilot` 最小闭环，不替代 v2；v1.0 正式题仍使用 Schema v2。v3 质量门已含 claim 映射、quote 逐字、answer-support、版本一致性与 T7 全语料留痕检查。
 
 ---
 

@@ -1,0 +1,142 @@
+{
+  "schema_version": "knowledge-v1",
+  "doc": {
+    "doc_id": "d1-002",
+    "title": "岚风 X7 变频空调使用说明书（v2.0，旧版）",
+    "domain": "D1",
+    "sub_domain": "D1.1 大家电说明书",
+    "format": "pdf",
+    "doc_version": "v2.0",
+    "summary": "岚风 X7（LF-X7A）旧版使用说明书，提供 v2.0 的技术参数、操作说明与保修条款，用作版本对照与干扰素材。",
+    "topics": ["变频空调", "旧版说明书", "技术参数", "保修"],
+    "entities": [
+      {"name": "岚风 X7", "type": "product", "aliases": ["LF-X7A"]},
+      {"name": "岚风家电", "type": "organization", "aliases": []}
+    ],
+    "temporal": {
+      "publish_date": "2024-09",
+      "effective_date": "not-stated",
+      "supersedes": "not-stated",
+      "time_scope": "v2.0"
+    },
+    "sections": [
+      {"heading": "一、产品简介", "chunk_ids": ["68b36672-ef82-40ec-b0e2-7673c173c85d"]},
+      {"heading": "五、技术参数", "chunk_ids": ["68b36672-ef82-40ec-b0e2-7673c173c85d"]},
+      {"heading": "六、清洁与保养", "chunk_ids": ["e5142c99-7938-4e2b-bae4-af36dc5bddf0"]},
+      {"heading": "八、保修说明", "chunk_ids": ["579eec20-04c3-4b6a-bb3f-69f4bb3d2c20"]}
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "d1-002-c001",
+      "doc_id": "d1-002",
+      "chunk_id": "68b36672-ef82-40ec-b0e2-7673c173c85d",
+      "claim_type": "numeric",
+      "section": "一、产品简介",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "额定制冷量",
+      "object": "3500 W",
+      "quote": "本机额定制冷量 3500 W",
+      "normalized": {"value": "3500", "unit": "W"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-002-c002",
+      "doc_id": "d1-002",
+      "chunk_id": "68b36672-ef82-40ec-b0e2-7673c173c85d",
+      "claim_type": "numeric",
+      "section": "一、产品简介",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "额定制热量",
+      "object": "4400 W",
+      "quote": "额定制热量 4400 W",
+      "normalized": {"value": "4400", "unit": "W"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-002-c003",
+      "doc_id": "d1-002",
+      "chunk_id": "68b36672-ef82-40ec-b0e2-7673c173c85d",
+      "claim_type": "numeric",
+      "section": "一、产品简介",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "循环风量",
+      "object": "620 m³/h",
+      "quote": "循环风量为 620 m³/h",
+      "normalized": {"value": "620", "unit": "m³/h"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-002-c004",
+      "doc_id": "d1-002",
+      "chunk_id": "e5142c99-7938-4e2b-bae4-af36dc5bddf0",
+      "claim_type": "numeric",
+      "section": "六、清洁与保养",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "自清洁最高温度",
+      "object": "56 °C",
+      "quote": "自清洁最高温度56 °C",
+      "normalized": {"value": "56", "unit": "°C"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-002-c005",
+      "doc_id": "d1-002",
+      "chunk_id": "68b36672-ef82-40ec-b0e2-7673c173c85d",
+      "claim_type": "numeric",
+      "section": "一、产品简介",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "建议适用面积",
+      "object": "17–26 平方米",
+      "quote": "建议适用面积 17 至 26 平方米",
+      "normalized": {"value": "17-26", "unit": "平方米"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-002-c006",
+      "doc_id": "d1-002",
+      "chunk_id": "68b36672-ef82-40ec-b0e2-7673c173c85d",
+      "claim_type": "fact",
+      "section": "一、产品简介",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "冷媒类型",
+      "object": "R32",
+      "quote": "冷媒为 R32",
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-002-c007",
+      "doc_id": "d1-002",
+      "chunk_id": "68b36672-ef82-40ec-b0e2-7673c173c85d",
+      "claim_type": "numeric",
+      "section": "一、产品简介",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "冷媒充注量",
+      "object": "0.85 kg",
+      "quote": "充注量 0.85 kg",
+      "normalized": {"value": "0.85", "unit": "kg"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    },
+    {
+      "claim_id": "d1-002-c008",
+      "doc_id": "d1-002",
+      "chunk_id": "579eec20-04c3-4b6a-bb3f-69f4bb3d2c20",
+      "claim_type": "numeric",
+      "section": "八、保修说明",
+      "subject": "岚风 X7（LF-X7A）",
+      "predicate": "整机保修期限",
+      "object": "2 年",
+      "quote": "本机整机保修 2 年",
+      "normalized": {"value": "2", "unit": "年"},
+      "confidence": "high",
+      "notes": "fixture：仅用于 v3 样例自测"
+    }
+  ]
+}
