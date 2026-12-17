@@ -1,13 +1,13 @@
-# Schema v3-pilot 规范（qset-v3-pilot 专用）
+# Schema v3 规范（formal-v3.0 正式版）
 
-> 所属：[阶段 03 正式计划](../plan/03-dataset-construction.md) ｜ 任务：V3-P1
-> 状态：**V3 字段口径（2026-12-07 创建；2026-12-17 改为 chunk 级证据口径）**。pilot-v3.0 已验证此口径（旧 pilot 语料/数据已删除，仅保留 schema 作为 V3 字段参考）；正式计划（语料库 v2 重建 + 200 正式 + 40 鲁棒性，formal-v3.0）采用 V3 架构，正式 P1 将固化为 `schema-v3`。旧 Schema v1/v2 已删除，不维护双 Schema。
+> 所属：[阶段 03 正式计划](../plan/03-dataset-construction.md) ｜ 任务：正式 P1
+> 状态：**正式生效（`schema_version=v3-formal`，2026-12-17 由 V3-P1 的 `schema-v3-pilot` 正式化）**。适用于 `dataset_version=formal-v3.0`：语料 `corpus-full-v2` 400 篇、正式题 200（8 领域 × 25）+ 鲁棒性题 40。旧 Schema v1/v2 与 pilot 样例已删除；v3-pilot 仅留存于 git 历史与归档报告，不再维护双 Schema。
 
 ---
 
 ## 1. 定位与设计目标
 
-Schema v3-pilot 服务于 50 题最小评测闭环。2026-12-17 口径变更后，证据链不再保存摘录 `quote`，而是**直接以 chunk 原文为准**：事实跨 chunk 属于正常情况，允许引用相邻 chunk，由 judge 直接读取证据 chunk 全文。
+Schema v3 服务于 formal-v3.0（200 道正式题 + 40 道鲁棒性题）。证据链不再保存摘录 `quote`，而是**直接以 chunk 原文为准**：事实跨 chunk 属于正常情况，允许引用相邻 chunk，由 judge 直接读取证据 chunk 全文。
 
 ```
 源文档 chunk 原文（chunk_id + 可选相邻 support_chunk_ids）
@@ -86,7 +86,7 @@ Schema v3-pilot 服务于 50 题最小评测闭环。2026-12-17 口径变更后�
 
 ---
 
-## 3. 题目 Schema v3-pilot
+## 3. 题目 Schema v3-formal
 
 采用 JSONL，每行一题；文件按题型分 `t1.jsonl … t9.jsonl`。
 
@@ -95,7 +95,7 @@ Schema v3-pilot 服务于 50 题最小评测闭环。2026-12-17 口径变更后�
 | 字段 | 类型 | 必填 | 取值约束与说明 |
 |---|---|---|---|
 | `id` | string | ✅ | 全局唯一；不得含空白；建议 `v3-t{1-9}-d{1-8}-{4位序号}` |
-| `schema_version` | string | ✅ | 固定 `v3-pilot` |
+| `schema_version` | string | ✅ | 固定 `v3-formal` |
 | `primary_task` | enum(T1–T9) | ✅ | 主任务类型；配额统计以此为准 |
 | `secondary_tags` | string[] | 否 | `cross_chunk / multi_hop / numeric / versioned / table` 等切片标签 |
 | `domain` | enum(D1–D8) | ✅ | 顶层领域 |
@@ -109,8 +109,9 @@ Schema v3-pilot 服务于 50 题最小评测闭环。2026-12-17 口径变更后�
 | `answerable` | boolean | ✅ | T7 必须为 `false`；其余为 `true` |
 | `must_cite` | boolean | 建议 | 是否要求给出引用 |
 | `notes` | string | 否 | 易错点、干扰说明 |
-| `source_corpus_id` | string | ✅ | 语料指纹 ID，pilot 为 `corpus-full-380f44b069fc` |
+| `source_corpus_id` | string | ✅ | 语料指纹 ID（P2 灌库冻结后生成的新 `corpus_id`，如 `corpus-full-v2-<hash>`；不得复用旧 `corpus-full-380f44b069fc`） |
 | `created_by` / `reviewed_by` | string | ✅ | 生成器 / 复核者，非空 |
+| `suite` | enum(formal, robustness) | 否 | 缺省 `formal`；`robustness` 表示独立鲁棒性 Suite 题，必须填写 3.6 鲁棒性字段 |
 
 `key_facts` 每条对象：
 
@@ -180,11 +181,50 @@ Evidence Groups 闭合规则（同 v2）：
 |---|---|---|---|
 | `source_sha256` | string | ✅ | 单 gold 文档 = 文件 SHA-256；多 gold 文档 = 按 doc_id 排序后 `\|` 拼接再 SHA-256；T7 允许空字符串 |
 | `doc_version` | string | ✅ | 文档版本；无版本写 `n/a` |
-| `annotation_version` | string | ✅ | pilot 固定 `ann-v3` |
-| `dataset_version` | string | ✅ | pilot 固定 `pilot-v3.0` |
+| `annotation_version` | string | ✅ | 固定 `ann-v3` |
+| `dataset_version` | string | ✅ | 固定 `formal-v3.0` |
 | `chunk_config` | string | ✅ | `500/20` |
 | `embedding_model` | string | ✅ | `Xenova/bge-small-zh-v1.5` |
 | `reranker_model` | string | ✅ | `Xenova/ms-marco-MiniLM-L-6-v2` |
+
+### 3.5.1 `near_miss_review`（T7 `negative_type=near_miss` 必填）
+
+`near_miss` 必须完成类别语义复核（避免问题本身可由类别常识推断出答案却被标为不可答），复核记录结构化保存：
+
+| 字段 | 类型 | 必填 | 约束 |
+|---|---|---|---|
+| `reviewed_by` | string | ✅ | 复核者/复核流程标识，非空 |
+| `reviewed_at` | string | ✅ | `YYYY-MM-DD` |
+| `category_check` | string | ✅ | 类别语义复核说明（例如“问题问 X，语料仅有 Y，无类别可推断答案”） |
+| `missing_evidence` | string | ✅ | 明确缺少的关键证据 |
+| `conclusion` | enum | ✅ | `confirmed_unanswerable / replaced / revised` |
+
+非 T7 或 T7 非 near_miss 携带 `near_miss_review` 判 ERROR（`near_miss_review_invalid_scope`）。
+
+### 3.6 鲁棒性字段（`suite=robustness` 专用）
+
+| 字段 | 类型 | 必填条件 | 约束与说明 |
+|---|---|---|---|
+| `suite` | enum(formal, robustness) | 鲁棒性题必填 | 固定 `robustness`；缺省为 `formal`。鲁棒性字段出现在 `formal` 题上判 `robustness_fields_on_formal` |
+| `scenario` | enum | ✅ | 6 场景之一，见下表 |
+| `base_question_id` | string | ✅ | 指向冻结后的正式题 `id`，可追溯 |
+| `variant_type` | string | ✅ | 变体类型标记（如 `chunk_removed` / `strong_distractor` / `false_premise_v1`），非空 |
+| `expected_behavior` | enum | ✅ | `refuse / flag_false_premise / flag_conflict / answer_with_caveat / answer_grounded / answer_current_version` |
+| `perturbation` | object | 条件 | `{type, description, target_chunk_ids?}`；`missing_evidence` 必须提供且 `target_chunk_ids` 非空；`partial_evidence` 必须提供 |
+| `false_premise` | string | 条件 | `false_premise` 场景必填，写明错误前提 |
+| `conflict_sources` | string[] | 条件 | `conflicting_sources` / `version_conflict` 场景必填，列出冲突来源 chunk 或 doc ID |
+
+| `scenario` | 含义 | 额外必填 |
+|---|---|---|
+| `missing_evidence` | 关键证据被移除/知识库缺失该证据 | `perturbation`（含非空 `target_chunk_ids`） |
+| `false_premise` | 问题包含错误前提 | `false_premise` |
+| `conflicting_sources` | 检索上下文/文档存在互相冲突的信息 | `conflict_sources` |
+| `distractor_noise` | 注入强相似干扰信息 | —（建议填 `perturbation` 说明） |
+| `version_conflict` | 新旧版本并存/版本不可得导致冲突 | `conflict_sources` |
+| `partial_evidence` | 只召回部分证据/上下文不完整 | `perturbation` |
+
+鲁棒性题仍满足正式题的基础结构（`primary_task`、`key_facts`、`gold_*`、`provenance` 等）；`suite=robustness` 不计入正式 200 题配额，独立存于 `qset-robustness/` 与独立 workspace。
+
 
 ---
 
@@ -205,7 +245,8 @@ Evidence Groups 闭合规则（同 v2）：
 | `version_context` | — | — | — | — | — | — | — | — | **五字段** |
 | `version_sensitive` | 必填 | 必填 | 必填 | 必填 | 必填 | 必填 | 必填 | 必填 | **true** |
 | `generation_channel` | **script** | llm | llm | **script** | llm | llm | llm | llm | llm |
-| 题型语义（P5 语义门） | 单点事实 | 同义改写、题干不含证据关键词 | 跨 chunk/文档证据整合 | 表格/数值计算且可复核 | 覆盖关键事实、非属性拼接 | 末轮依赖历史指代 | 全语料确无答案 | 干扰有真实来源 | 旧值真实存在、取当前版本 |
+| `near_miss_review` | — | — | — | — | — | — | **near_miss 必填** | — | — |
+| 题型语义（P5 语义门） | 单点事实 + **范围/版本/型号限定（`t1_scope_ambiguous`）** | 同义改写、题干不含证据关键词 | 跨 chunk/文档证据整合 | 表格/数值计算且可复核 | 覆盖关键事实、非属性拼接 | 末轮依赖历史指代 | 全语料确无答案 + near_miss 类别复核 | 干扰有真实来源 | 旧值真实存在、取当前版本 |
 
 > 不再有 `evidence_quotes` 行/字段；题目证据统一由 `gold_chunk_ids` 与 `key_facts[].evidence_chunk_ids` 表达。
 
@@ -222,7 +263,7 @@ Evidence Groups 闭合规则（同 v2）：
 | `deprecated_field` | 记录或 claim 残留已废弃的 `evidence_quotes` / `quote` 字段 |
 | `invalid_type` / `invalid_enum` | 类型或枚举非法 |
 | `invalid_id` / `duplicate_id` | id 含空白或非法字符 / 跨文件重复 |
-| `schema_version_mismatch` | `schema_version` 不是 `v3-pilot` |
+| `schema_version_mismatch` | `schema_version` 不是 `v3-formal` |
 | `sub_domain_prefix` | `sub_domain` 未以 `{domain}.` 开头 |
 | `empty_key_facts` / `key_fact_invalid` / `key_fact_duplicate_id` / `key_fact_no_required` | key_facts 为空 / 元素不是合法对象（含未知字段、缺字段、evidence_chunk_ids 为空或类型错误） / fact_id 重复 / 非 T7 无 required=true |
 | `key_fact_unknown_chunk` | `key_facts[].evidence_chunk_ids` 引用了台账中不存在的 chunk |
@@ -246,7 +287,10 @@ Evidence Groups 闭合规则（同 v2）：
 | `t9_not_version_sensitive` / `t9_missing_version_context` / `t9_invalid_version_context` | T9 版本字段不完整或非法 |
 | `version_context_on_non_t9` | 非 T9 填写 version_context |
 | `t8_missing_distractor` / `distractor_on_non_t8` / `unknown_distractor_chunk` / `distractor_overlap_gold` | T8 干扰项缺失或非法 |
-| `provenance_missing` / `provenance_invalid` / `provenance_source_sha256_invalid` | provenance 缺失 / 字段不完整 / source_sha256 非 64 位十六进制或非空 |
+| `provenance_missing` / `provenance_invalid` / `provenance_source_sha256_invalid` | provenance 缺失 / 字段不完整或 `dataset_version != formal-v3.0` / source_sha256 非 64 位十六进制或非空 |
+| `robustness_fields_on_formal` | `suite != robustness` 却填写鲁棒性字段 |
+| `robustness_missing_requirement` / `robustness_invalid_field` | 鲁棒性题缺少必填字段/场景必填项，或枚举/格式非法 |
+| `near_miss_review_invalid_scope` | 非 T7 near_miss 填写 `near_miss_review` |
 | `corpus_not_found` | `source_corpus_id` 对应的 `chunks.jsonl` 不存在 |
 
 ### 5.2 质量门（确定性规则）
@@ -271,11 +315,11 @@ Evidence Groups 闭合规则（同 v2）：
 
 ```json
 {
-  "corpus_id": "corpus-full-380f44b069fc",
-  "source": "evals/datasets/corpus-full-380f44b069fc/chunks.jsonl",
+  "corpus_id": "corpus-full-v2-<hash>",
+  "source": "evals/datasets/<corpus_id>/chunks.jsonl",
   "checked_at": "2026-12-17",
   "method": "keyword_grep_all_chunks",
-  "total_chunks": 8613,
+  "total_chunks": 4312,
   "checks": [
     {
       "id": "v3-t7-d1-0001",
@@ -294,6 +338,7 @@ Evidence Groups 闭合规则（同 v2）：
 |---|---|---|
 | `claim_chunk_support` | ERROR | 题目引用的 claim 的 `object` 数字/文本必须由 `chunk_id` + `support_chunk_ids` 原文支撑（跨 chunk 事实按相邻 chunk 集合校验） |
 | `attribute_fragment` | ERROR | 题干、答案、`key_facts[].text` 或 claim `predicate` 含历史坏例残句（`成交价的` / `弟弟顾在` / 独立成词的 `并在`）或以虚词/顿号结尾 |
+| `t1_scope_ambiguous` | ERROR | T1 引用的 claim 与其他文档存在同实体/同属性的冲突取值（且冲突文档不在 gold_doc_ids 中），但题干缺少文档/版本/型号限定词（版本号、独占别名/型号、完整标题） |
 | `t2_keyword_overlap` | ERROR | T2 题干含 claim predicate 原文，或与证据 chunk 原文连续 8 字重合（要求重合数为 0） |
 | `t3_cross_evidence` | ERROR | T3 的 claim 证据集合与 `key_facts[].evidence_chunk_ids` 均需覆盖 ≥2 个不同 chunk |
 | `t5_multi_fact` | ERROR | T5 摘要题至少 2 个 `required=true` 要点 |
@@ -301,6 +346,7 @@ Evidence Groups 闭合规则（同 v2）：
 | `t6_history_dependency` | ERROR | T6 末轮题干必须含指代/上下文线索（如 它/那/这份/公司/合同），或不得自足到含完整实体而无需 history |
 | `t6_history_leak` | ERROR | T6 history 不得提前包含末轮 key_fact、`expected_answer` 数值（≥2 位）或未在题干出现的答案英文关键词 |
 | `t7_expected_refusal` | ERROR | T7 `expected_answer` 必须表达“知识库无相关信息/无法回答”的拒答语义 |
+| `t7_missing_near_miss_review` / `t7_invalid_near_miss_review` | ERROR | T7 near_miss 缺少 `near_miss_review` 或字段不完整/取值非法 |
 | `t7_reason_too_short` | ERROR | T7 `unanswerable_reason` 少于 20 字 |
 | `t7_negative_recheck` | ERROR | 复算 T7 报告的 `total_chunks`、逐词 `per_term_hits` 与全语料实际结果，必须一致且全为 0 |
 | `t8_target_lock` | ERROR | T8 题干必须含版本/型号/版本年等限定词（如 `v2.1`、`修订版`、`LF-X7C`） |
@@ -313,9 +359,9 @@ Evidence Groups 闭合规则（同 v2）：
 
 **P5 自动质检报告：**
 
-- `qset-v3-pilot/qc-report.json`：`summary`（ERROR/WARN/未复核数、`strict_ok`）、`semantic_gates`（按 T2/T3/T5/T6/T7/T8/T9 统计通过数 + answer_leak 指标）、`evidence_closure`（key_facts 支撑率/答案覆盖率/双向一致率/废弃字段残留/跨 chunk claim 统计）、`warnings_review`、`issues`。
-- `qset-v3-pilot/duplication-report.json`：近重复题（3-gram Jaccard / 中文 LCS）、答案重复（同任务 ERROR、跨任务 WARN）、gold 复用计数（pilot 阈值 warn >5、error >10）、模板多样性（题干 3-gram 重复率 warn 0.35 / error 0.50；6 字前缀最大占比 warn 0.15 / error 0.25）。
-- `qset-v3-pilot/qc/warnings-review.json`：逐条 WARN 人工结论（键：validator 为 `rule|record_id|where`，duplication 为 `rule|doc_id` 或 `rule|a|b`）；`--strict` 要求 ERROR=0、未复核 WARN=0、去重/模板错误=0。
+- `qset-v3-formal/qc-report.json`：`summary`（ERROR/WARN/未复核数、`strict_ok`）、`semantic_gates`（按 T1/T2/T3/T5/T6/T7/T8/T9 统计通过数 + answer_leak 指标）、`evidence_closure`（key_facts 支撑率/答案覆盖率/双向一致率/废弃字段残留/跨 chunk claim 统计）、`warnings_review`、`issues`。
+- `qset-v3-formal/duplication-report.json`：近重复题（3-gram Jaccard / 中文 LCS）、答案重复（同任务 ERROR、跨任务 WARN）、gold 复用计数（pilot 阈值 warn >5、error >10）、模板多样性（题干 3-gram 重复率 warn 0.35 / error 0.50；6 字前缀最大占比 warn 0.15 / error 0.25）。
+- `qset-v3-formal/qc/warnings-review.json`：逐条 WARN 人工结论（键：validator 为 `rule|record_id|where`，duplication 为 `rule|doc_id` 或 `rule|a|b`）；`--strict` 要求 ERROR=0、未复核 WARN=0、去重/模板错误=0。
 
 > **Dataset Quality 与 RAG Performance 分离**：质量门只回答“题目/答案/证据/评分点是否正确”；Recall@K、Faithfulness、Citation Accuracy 等属于 P8 实测指标，不能用 RAG 失败反推题目标注正确。
 
@@ -329,7 +375,7 @@ Evidence Groups 闭合规则（同 v2）：
 ---
 prompt_id: question-t2
 prompt_version: v1
-schema: schema-v3-pilot
+schema: schema-v3-formal
 knowledge_schema: knowledge-v1
 model: glm-5.3-flash
 temperature: 1
@@ -364,12 +410,12 @@ python3 evals/schema/validate_questions_v3.py --self-test
 # 校验实际题集（P5：质量门 + 语义门 + QC/去重报告 + strict）
 python3 evals/schema/validate_questions_v3.py \
   --knowledge-dir evals/corpus-full/knowledge \
-  --t7-report evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/qc/t7-negative-check.json \
-  --warnings-review evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/qc/warnings-review.json \
-  --qc-report evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/qc-report.json \
-  --duplication-report evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/duplication-report.json \
+  --t7-report evals/datasets/<corpus_id>/qset-v3-formal/qc/t7-negative-check.json \
+  --warnings-review evals/datasets/<corpus_id>/qset-v3-formal/qc/warnings-review.json \
+  --qc-report evals/datasets/<corpus_id>/qset-v3-formal/qc-report.json \
+  --duplication-report evals/datasets/<corpus_id>/qset-v3-formal/duplication-report.json \
   --strict \
-  evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/t*.jsonl
+  evals/datasets/<corpus_id>/qset-v3-formal/t*.jsonl
 
 # 知识卡校验（chunk 级支撑）
 python3 evals/corpus-full/tools/check_knowledge.py
@@ -380,10 +426,12 @@ python3 evals/corpus-full/tools/knowledge_schema.py evals/corpus-full/knowledge/
 
 | 文件 | 内容 |
 |---|---|
-| `samples/v3/valid-all-types.jsonl` | T1–T9 各 1 条，引用 corpus-full 真实 chunk，结构化 key_facts 与 fixture 知识卡同源，无 quote/evidence_quotes |
+| `samples/v3/valid-all-types.jsonl` | T1–T9 各 1 条（`schema_version=v3-formal`），引用 `fixture-corpus` 自包含 chunk，结构化 key_facts 与 fixture 知识卡同源，无 quote/evidence_quotes |
+| `samples/v3/valid-edge-cases.jsonl` | 合法边界样例：T7 near_miss（含 `near_miss_review`）与 `suite=robustness` 题 |
+| `samples/v3/fixture-corpus/corpus-full-v2-fixture/chunks.jsonl` | 自包含 fixture chunk 台账（validator `--self-test` 使用） |
 | `samples/v3/fixture-knowledge/` | 与样例配套的 d1-001 / d1-002 / d1-005 fixture 知识卡（仅用于自测，不是正式 P2 产物） |
 | `samples/v3/t7-negative-check.json` | T7 全语料检索留痕 fixture |
-| `samples/v3/invalid/` | 结构 + chunk 级质量门 + P5 语义门反例，每个文件至少命中 1 条预期规则（含 `deprecated-evidence-quotes.jsonl`、`key-fact-*.jsonl`、`t2-keyword-overlap.jsonl`、`t5-attribute-soup.jsonl`、`answer-leak.jsonl`、`attribute-fragment.jsonl` 等） |
+| `samples/v3/invalid/` | 结构 + chunk 级质量门 + P5 语义门 + P1 新增门反例，每个文件至少命中 1 条预期规则（含 `deprecated-evidence-quotes.jsonl`、`key-fact-*.jsonl`、`t1-scope-ambiguous.jsonl`、`t7-near-miss-missing-review.jsonl`、`robustness-*.jsonl`、`answer-leak.jsonl`、`attribute-fragment.jsonl` 等） |
 
 ---
 
@@ -393,4 +441,5 @@ python3 evals/corpus-full/tools/knowledge_schema.py evals/corpus-full/knowledge/
 |---|---|---|
 | 2026-12-07 | v3-pilot / knowledge-v1 | 创建：双层知识卡、claim 溯源、evidence_quotes、generation_channel；P1 结构校验落地，语义门留待 V3-P5 |
 | 2026-12-17 | v3-pilot / knowledge-v1 | **口径变更**：删除 `claim.quote` 与题目 `evidence_quotes`；证据以 chunk 原文为准，跨 chunk 允许 `support_chunk_ids` 相邻 chunk；`key_facts` 改为结构化评分点（fact_id/text/required/evidence_chunk_ids/derivation）；新增 chunk 级支撑、key_fact↔expected_answer 覆盖、expected_answer 数字可回溯校验；judge 改为直接读取证据 chunk 全文 |
+| 2026-12-17 | v3-formal / knowledge-v1 | **正式 P1 固化**：`schema_version` 升为 `v3-formal`、`dataset_version=formal-v3.0`；新增 `suite`/6 个鲁棒性字段（scenario/base_question_id/variant_type/expected_behavior/perturbation/false_premise/conflict_sources）与 T7 near_miss 类别复核 `near_miss_review`；validator 新增 `t1_scope_ambiguous`、`t7_missing_near_miss_review`/`t7_invalid_near_miss_review`、`robustness_*` 门；样例迁移到 `fixture-corpus` 自包含夹具（9 chunks） |
 | 2026-12-17 | v3-pilot / knowledge-v1 | **V3-P5**：新增 P5 语义门（T2 关键词重合、T3 跨证据、T5 非拼接、T6 历史依赖/泄题、T7 拒答与负样本复算、T8 目标锁定/干扰真实性、T9 版本对、answer_leak、属性残句）；新增 `--qc-report`、`--duplication-report`、`--warnings-review`、`--strict`，产出 `qc-report.json`、`duplication-report.json`；10 类语义反例纳入 `--self-test` |

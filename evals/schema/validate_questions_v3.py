@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V3-P1/P1.1：Schema v3-pilot 题集校验器（独立于 v2，2026-12-17 chunk 级证据口径）。
+"""Schema v3-formal 题集校验器（P1 正式化；chunk 级证据口径，含鲁棒性字段与 T1 范围歧义门）。
 
 覆盖：
 - 结构/字段/引用完整性（P1）；
@@ -15,8 +15,8 @@
     python3 evals/schema/validate_questions_v3.py --self-test
     python3 evals/schema/validate_questions_v3.py \
       --knowledge-dir evals/corpus-full/knowledge \
-      --t7-report evals/datasets/<corpus_id>/qset-v3-pilot/qc/t7-negative-check.json \
-      evals/datasets/<corpus_id>/qset-v3-pilot/t*.jsonl
+      --t7-report evals/datasets/<corpus_id>/qset-v3-formal/qc/t7-negative-check.json \
+      evals/datasets/<corpus_id>/qset-v3-formal/t*.jsonl
 
 退出码：0 = 无 ERROR；1 = 存在 ERROR；2 = 参数或文件错误。
 """
@@ -34,7 +34,43 @@ BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DATASETS_ROOT = BASE_DIR.parent / "datasets"
 SAMPLES_DIR = BASE_DIR / "samples" / "v3"
 
-SCHEMA_VERSION = "v3-pilot"
+SCHEMA_VERSION = "v3-formal"
+DATASET_VERSION = "formal-v3.0"
+ANNOTATION_VERSION = "ann-v3"
+SUITES = ["formal", "robustness"]
+ROBUSTNESS_SCENARIOS = [
+    "missing_evidence",
+    "false_premise",
+    "conflicting_sources",
+    "distractor_noise",
+    "version_conflict",
+    "partial_evidence",
+]
+EXPECTED_BEHAVIORS = [
+    "refuse",
+    "flag_false_premise",
+    "flag_conflict",
+    "answer_with_caveat",
+    "answer_grounded",
+    "answer_current_version",
+]
+ROBUSTNESS_SPECIFIC_FIELDS = [
+    "scenario",
+    "base_question_id",
+    "variant_type",
+    "expected_behavior",
+    "perturbation",
+    "false_premise",
+    "conflict_sources",
+]
+NEAR_MISS_REVIEW_FIELDS = [
+    "reviewed_by",
+    "reviewed_at",
+    "category_check",
+    "missing_evidence",
+    "conclusion",
+]
+NEAR_MISS_CONCLUSIONS = ["confirmed_unanswerable", "replaced", "revised"]
 TASKS = [f"T{i}" for i in range(1, 10)]
 DOMAINS = [f"D{i}" for i in range(1, 9)]
 FORMATS = ["pdf", "docx", "xlsx", "md"]
@@ -100,6 +136,15 @@ ALLOWED_FIELDS = set(BASE_REQUIRED) | {
     "must_cite",
     "notes",
     "generation_prompt",
+    "suite",
+    "scenario",
+    "base_question_id",
+    "variant_type",
+    "expected_behavior",
+    "perturbation",
+    "false_premise",
+    "conflict_sources",
+    "near_miss_review",
 }
 
 CLAIM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*-c\d{2,4}$")
@@ -436,6 +481,29 @@ def _claim_value_support(claim: dict, chunk_texts: list[str]) -> tuple[bool, str
     return True, ""
 
 
+
+def _norm_scope_subject(text: object) -> str:
+    """T1 范围歧义比较口径：去掉括号里的型号别名后归一化。"""
+    raw = str(text or "")
+    raw = re.sub(r"[（(][^）)]*[）)]", "", raw)
+    return _normalize_match(raw)
+
+
+def _validate_perturbation(value: object) -> list[str]:
+    """perturbation 契约：{type, description, target_chunk_ids?}；返回错误列表。"""
+    errors: list[str] = []
+    if not isinstance(value, dict):
+        return ["perturbation 必须是对象 {type, description, target_chunk_ids?}"]
+    if not _is_nonempty_str(value.get("type")):
+        errors.append("perturbation.type 不能为空")
+    if not _is_nonempty_str(value.get("description")):
+        errors.append("perturbation.description 不能为空")
+    if "target_chunk_ids" in value:
+        if not _is_str_list(value.get("target_chunk_ids"), allow_empty=False):
+            errors.append("perturbation.target_chunk_ids 必须是非空字符串数组")
+    return errors
+
+
 class Validator:
     def __init__(
         self,
@@ -726,11 +794,172 @@ class Validator:
                 issues.append(Issue("t3_insufficient_evidence", "primary_gold_chunk_ids", "T3 至少需要 2 个 primary gold chunk"))
 
         # ---- 条件字段 ----
+        self._validate_robustness(record, task, issues)
         self._validate_quality(record, task, index, issues)
         self._validate_semantics(record, task, index, issues)
         self._validate_conditions(record, task, issues)
         self._validate_provenance(record, task, issues)
         return issues
+
+    def _validate_robustness(self, record: dict, task: object, issues: list[Issue]) -> None:
+        """正式版鲁棒性字段门：suite=robustness 才允许 robustness 字段，并按 scenario 校验必填项。"""
+        suite = record.get("suite")
+        if suite is not None and suite not in SUITES:
+            issues.append(Issue("invalid_enum", "suite", f"suite 必须是 {SUITES} 之一"))
+        is_robustness = suite == "robustness"
+        present = [f for f in ROBUSTNESS_SPECIFIC_FIELDS if f in record and record.get(f) is not None]
+        if not is_robustness:
+            if present:
+                issues.append(Issue(
+                    "robustness_fields_on_formal",
+                    present[0],
+                    f"非鲁棒性题不得填写鲁棒性字段：{present}（需 suite=robustness）",
+                ))
+            return
+
+        scenario = record.get("scenario")
+        if not _is_nonempty_str(scenario):
+            issues.append(Issue("robustness_missing_requirement", "scenario", "鲁棒性题必须填写 scenario"))
+        elif scenario not in ROBUSTNESS_SCENARIOS:
+            issues.append(Issue("robustness_invalid_field", "scenario", f"非法 scenario {scenario!r}，可选 {ROBUSTNESS_SCENARIOS}"))
+
+        base_qid = record.get("base_question_id")
+        if not _is_nonempty_str(base_qid):
+            issues.append(Issue("robustness_missing_requirement", "base_question_id", "鲁棒性题必须填写 base_question_id"))
+        elif not ID_RE.match(base_qid):
+            issues.append(Issue("robustness_invalid_field", "base_question_id", "base_question_id 格式非法"))
+
+        if not _is_nonempty_str(record.get("variant_type")):
+            issues.append(Issue("robustness_missing_requirement", "variant_type", "鲁棒性题必须填写 variant_type"))
+
+        expected = record.get("expected_behavior")
+        if not _is_nonempty_str(expected):
+            issues.append(Issue("robustness_missing_requirement", "expected_behavior", "鲁棒性题必须填写 expected_behavior"))
+        elif expected not in EXPECTED_BEHAVIORS:
+            issues.append(Issue("robustness_invalid_field", "expected_behavior", f"非法 expected_behavior {expected!r}"))
+
+        perturbation = record.get("perturbation")
+        if perturbation is not None:
+            for msg in _validate_perturbation(perturbation):
+                issues.append(Issue("robustness_invalid_field", "perturbation", msg))
+
+        false_premise = record.get("false_premise")
+        if false_premise is not None and not _is_nonempty_str(false_premise):
+            issues.append(Issue("robustness_invalid_field", "false_premise", "false_premise 必须是非空字符串"))
+
+        conflict_sources = record.get("conflict_sources")
+        if conflict_sources is not None and not _is_str_list(conflict_sources, allow_empty=False):
+            issues.append(Issue("robustness_invalid_field", "conflict_sources", "conflict_sources 必须是非空字符串数组"))
+
+        if scenario == "missing_evidence":
+            if not isinstance(perturbation, dict):
+                issues.append(Issue("robustness_missing_requirement", "perturbation", "missing_evidence 场景必须填写 perturbation"))
+            else:
+                if not _is_str_list(perturbation.get("target_chunk_ids"), allow_empty=False):
+                    issues.append(Issue("robustness_missing_requirement", "perturbation.target_chunk_ids", "missing_evidence 场景必须给出被移除证据的 target_chunk_ids"))
+        elif scenario == "false_premise":
+            if not _is_nonempty_str(false_premise):
+                issues.append(Issue("robustness_missing_requirement", "false_premise", "false_premise 场景必须填写 false_premise"))
+        elif scenario in ("conflicting_sources", "version_conflict"):
+            if not _is_str_list(conflict_sources, allow_empty=False):
+                issues.append(Issue("robustness_missing_requirement", "conflict_sources", f"{scenario} 场景必须填写非空 conflict_sources"))
+        elif scenario == "partial_evidence":
+            if not isinstance(perturbation, dict):
+                issues.append(Issue("robustness_missing_requirement", "perturbation", "partial_evidence 场景必须填写 perturbation"))
+
+    def _t1_has_scope_qualifier(self, question: str, gold_docs: set[str], conflicting_docs: set[str]) -> bool:
+        """题干是否包含能区分目标文档与冲突文档的限定词（版本号 / 独占型号别名 / 完整标题）。"""
+        q_norm = _normalize_match(question)
+        q_lower = question.lower()
+        conflict_names: set[str] = set()
+        conflict_versions: set[str] = set()
+        for did in conflicting_docs:
+            meta = self.doc_meta.get(did) or {}
+            for entity in meta.get("entities") or []:
+                if not isinstance(entity, dict):
+                    continue
+                for name in [entity.get("name")] + list(entity.get("aliases") or []):
+                    if isinstance(name, str) and name.strip():
+                        conflict_names.add(_normalize_match(name))
+            temporal = meta.get("temporal") if isinstance(meta.get("temporal"), dict) else {}
+            for text in (meta.get("doc_version"), temporal.get("time_scope")):
+                conflict_versions.update(_version_tokens(text))
+        for did in gold_docs:
+            meta = self.doc_meta.get(did) or {}
+            temporal = meta.get("temporal") if isinstance(meta.get("temporal"), dict) else {}
+            for text in (meta.get("doc_version"), temporal.get("time_scope")):
+                for token in _version_tokens(text):
+                    if token in q_lower and token not in conflict_versions:
+                        return True
+            for entity in meta.get("entities") or []:
+                if not isinstance(entity, dict):
+                    continue
+                for name in [entity.get("name")] + list(entity.get("aliases") or []):
+                    if not isinstance(name, str):
+                        continue
+                    norm = _normalize_match(name)
+                    if len(norm) >= 2 and norm in q_norm and norm not in conflict_names:
+                        return True
+            title_norm = _normalize_match(meta.get("title", ""))
+            if len(title_norm) >= 4 and title_norm in q_norm:
+                return True
+        return False
+
+    def _validate_t1_scope(self, record: dict, task: object, issues: list[Issue]) -> None:
+        """T1 范围歧义门：同实体/属性在其他文档有冲突取值时，题干必须限定文档/版本/型号。"""
+        if task != "T1" or not self.claim_index or not self.doc_meta:
+            return
+        question = record.get("question") if isinstance(record.get("question"), str) else ""
+        gold_docs = {d for d in (record.get("gold_doc_ids") or []) if isinstance(d, str)}
+        claims = record.get("claim_ids") if isinstance(record.get("claim_ids"), list) else []
+        domain = record.get("domain")
+        for cid in claims:
+            if not isinstance(cid, str):
+                continue
+            claim = self.claim_index.get(cid)
+            if not isinstance(claim, dict):
+                continue
+            subject = _norm_scope_subject(claim.get("subject"))
+            predicate = _normalize_match(claim.get("predicate", ""))
+            obj_norm = _normalize_match(str(claim.get("object", "")))
+            if not subject or not predicate:
+                continue
+            claim_doc = claim.get("doc_id")
+            conflicts: list[dict] = []
+            for other in self.claim_index.values():
+                if not isinstance(other, dict) or other is claim:
+                    continue
+                odoc = other.get("doc_id")
+                if not isinstance(odoc, str) or odoc == claim_doc or odoc in gold_docs:
+                    continue
+                if isinstance(domain, str) and (self.doc_meta.get(odoc) or {}).get("domain") != domain:
+                    continue
+                if _norm_scope_subject(other.get("subject")) != subject:
+                    continue
+                if _normalize_match(other.get("predicate", "")) != predicate:
+                    continue
+                other_norm = _normalize_match(str(other.get("object", "")))
+                if other_norm == obj_norm:
+                    continue
+                # 多版本对照表同时列出新旧值：只要包含本题取值即不构成冲突
+                if obj_norm and (obj_norm in other_norm or other_norm in obj_norm):
+                    continue
+                conflicts.append(other)
+            if not conflicts:
+                continue
+            conflicting_docs = {c.get("doc_id") for c in conflicts if isinstance(c.get("doc_id"), str)}
+            if not conflicting_docs:
+                continue
+            if not self._t1_has_scope_qualifier(question, gold_docs, conflicting_docs):
+                samples = "；".join(
+                    f"{c.get('doc_id')}:{c.get('object')}" for c in conflicts[:3]
+                )
+                issues.append(Issue(
+                    "t1_scope_ambiguous",
+                    "question",
+                    f"T1 引用 claim {cid}（{claim.get('predicate')}）在其他文档存在冲突取值 [{samples}]，但题干缺少文档/版本/型号限定词",
+                ))
+                return
 
     def _validate_quality(self, record: dict, task: object, index: CorpusIndex | None, issues: list[Issue]) -> None:
         """质量门（新口径）：claim 映射、key_fact 证据 chunk 支撑、key_fact↔expected_answer 双向覆盖、版本敏感性、T7 负样本留痕。"""
@@ -879,6 +1108,9 @@ class Validator:
                 ok, reason = _claim_value_support(claim, chunk_texts)
                 if not ok:
                     issues.append(Issue("claim_chunk_support", f"claim_ids.{cid}", f"claim {cid} 未被绑定 chunk 原文支撑：{reason}"))
+
+        # ---- T1 范围歧义门 ----
+        self._validate_t1_scope(record, task, issues)
 
         # ---- 题型语义门 ----
         if task == "T2":
@@ -1100,6 +1332,22 @@ class Validator:
                 issues.append(Issue("t7_missing_reason", "unanswerable_reason", "T7 必须填写 unanswerable_reason"))
             if record.get("key_facts"):
                 issues.append(Issue("t7_key_facts_present", "key_facts", "T7 的 key_facts 必须为空"))
+            if record.get("negative_type") == "near_miss":
+                review = record.get("near_miss_review")
+                if not isinstance(review, dict):
+                    issues.append(Issue("t7_missing_near_miss_review", "near_miss_review", "T7 near_miss 必须填写类别语义复核 near_miss_review"))
+                else:
+                    for key in NEAR_MISS_REVIEW_FIELDS:
+                        if not _is_nonempty_str(review.get(key)):
+                            issues.append(Issue("t7_invalid_near_miss_review", f"near_miss_review.{key}", f"near_miss_review.{key} 不能为空"))
+                    reviewed_at = review.get("reviewed_at")
+                    if isinstance(reviewed_at, str) and reviewed_at and not re.match(r"^\d{4}-\d{2}-\d{2}$", reviewed_at):
+                        issues.append(Issue("t7_invalid_near_miss_review", "near_miss_review.reviewed_at", "reviewed_at 必须是 YYYY-MM-DD"))
+                    conclusion = review.get("conclusion")
+                    if isinstance(conclusion, str) and conclusion and conclusion not in NEAR_MISS_CONCLUSIONS:
+                        issues.append(Issue("t7_invalid_near_miss_review", "near_miss_review.conclusion", f"conclusion 必须是 {NEAR_MISS_CONCLUSIONS} 之一"))
+            elif record.get("near_miss_review") is not None:
+                issues.append(Issue("near_miss_review_invalid_scope", "near_miss_review", "仅 T7 near_miss 允许填写 near_miss_review"))
         else:
             if answerable is not True:
                 issues.append(Issue("non_t7_answerable", "answerable", "非 T7 的 answerable 必须为 true"))
@@ -1107,6 +1355,8 @@ class Validator:
                 issues.append(Issue("negative_type_on_non_t7", "negative_type", "只有 T7 允许 negative_type"))
             if record.get("unanswerable_reason") is not None:
                 issues.append(Issue("unanswerable_reason_on_non_t7", "unanswerable_reason", "只有 T7 允许 unanswerable_reason"))
+            if record.get("near_miss_review") is not None:
+                issues.append(Issue("near_miss_review_invalid_scope", "near_miss_review", "仅 T7 near_miss 允许填写 near_miss_review"))
 
         if task == "T6":
             history = record.get("history")
@@ -1164,10 +1414,10 @@ class Validator:
                     issues.append(Issue("provenance_source_sha256_invalid", "provenance.source_sha256", "source_sha256 必须为空或 64 位十六进制"))
             elif not SHA_RE.match(sha):
                 issues.append(Issue("provenance_source_sha256_invalid", "provenance.source_sha256", "source_sha256 必须是 64 位十六进制"))
-        if provenance.get("dataset_version") not in (None, "pilot-v3.0"):
-            issues.append(Issue("provenance_invalid", "provenance.dataset_version", "dataset_version 必须为 pilot-v3.0"))
-        if provenance.get("annotation_version") not in (None, "ann-v3"):
-            issues.append(Issue("provenance_invalid", "provenance.annotation_version", "annotation_version 必须为 ann-v3"))
+        if provenance.get("dataset_version") not in (None, DATASET_VERSION):
+            issues.append(Issue("provenance_invalid", "provenance.dataset_version", f"dataset_version 必须为 {DATASET_VERSION}"))
+        if provenance.get("annotation_version") not in (None, ANNOTATION_VERSION):
+            issues.append(Issue("provenance_invalid", "provenance.annotation_version", f"annotation_version 必须为 {ANNOTATION_VERSION}"))
 
     def validate_file(self, path: Path) -> tuple[list[Issue], int]:
         issues: list[Issue] = []
@@ -1485,11 +1735,12 @@ def build_qc_report(
     quota = {task: tasks.get(task, 0) for task in TASKS}
 
     gate_rules = {
+        "T1": ["t1_scope_ambiguous"],
         "T2": ["t2_keyword_overlap"],
         "T3": ["t3_cross_evidence"],
         "T5": ["t5_attribute_soup", "t5_multi_fact"],
         "T6": ["t6_history_dependency", "t6_history_leak"],
-        "T7": ["t7_expected_refusal", "t7_reason_too_short", "t7_negative_recheck"],
+        "T7": ["t7_expected_refusal", "t7_reason_too_short", "t7_negative_recheck", "t7_missing_near_miss_review", "t7_invalid_near_miss_review"],
         "T8": ["t8_target_lock", "t8_distractor_unrelated"],
         "T9": ["t9_version_pair"],
     }
@@ -1619,7 +1870,8 @@ def print_report(all_issues: list[Issue], total: int, files: list[Path]) -> None
 
 
 def run_self_test(datasets_root: Path) -> int:
-    valid_file = SAMPLES_DIR / "valid-all-types.jsonl"
+    fixture_root = SAMPLES_DIR / "fixture-corpus"
+    variant_files = [SAMPLES_DIR / "valid-all-types.jsonl", SAMPLES_DIR / "valid-edge-cases.jsonl"]
     invalid_dir = SAMPLES_DIR / "invalid"
     expected_rules = {
         "bad-claim-id.jsonl": {"claim_id_format"},
@@ -1649,27 +1901,36 @@ def run_self_test(datasets_root: Path) -> int:
         "t9-invalid-version-pair.jsonl": {"t9_version_pair"},
         "answer-leak.jsonl": {"answer_leak"},
         "attribute-fragment.jsonl": {"attribute_fragment"},
+        # P1 正式版新增门反例
+        "t1-scope-ambiguous.jsonl": {"t1_scope_ambiguous"},
+        "t7-near-miss-missing-review.jsonl": {"t7_missing_near_miss_review"},
+        "robustness-fields-on-formal.jsonl": {"robustness_fields_on_formal"},
+        "robustness-missing-perturbation.jsonl": {"robustness_missing_requirement"},
     }
-    if not valid_file.exists() or not invalid_dir.exists():
+    if any(not f.exists() for f in variant_files) or not invalid_dir.exists():
         print(f"[FAIL] 样例目录缺失：{SAMPLES_DIR}")
+        return 1
+    if not (fixture_root / "corpus-full-v2-fixture" / "chunks.jsonl").exists():
+        print("[FAIL] fixture 语料 chunks.jsonl 缺失")
         return 1
     if not DEFAULT_FIXTURE_KNOWLEDGE_DIR.exists() or not DEFAULT_FIXTURE_T7_REPORT.exists():
         print("[FAIL] fixture 知识卡或 T7 检索报告缺失")
         return 1
 
-    validator = Validator(
-        datasets_root,
-        knowledge_dir=DEFAULT_FIXTURE_KNOWLEDGE_DIR,
-        t7_report_path=DEFAULT_FIXTURE_T7_REPORT,
-    )
-    issues, total = validator.validate_file(valid_file)
-    errors = [it for it in issues if it.severity == "ERROR"]
-    if errors:
-        print(f"[FAIL] 合法样例存在 {len(errors)} ERROR：")
-        for it in errors:
-            print(" ", it)
-        return 1
-    print(f"[OK] 合法样例 {total} 条全部通过（含 quality gate）")
+    for valid_file in variant_files:
+        validator = Validator(
+            fixture_root,
+            knowledge_dir=DEFAULT_FIXTURE_KNOWLEDGE_DIR,
+            t7_report_path=DEFAULT_FIXTURE_T7_REPORT,
+        )
+        issues, total = validator.validate_file(valid_file)
+        errors = [it for it in issues if it.severity == "ERROR"]
+        if errors:
+            print(f"[FAIL] 合法样例 {valid_file.name} 存在 {len(errors)} ERROR：")
+            for it in errors:
+                print(" ", it)
+            return 1
+        print(f"[OK] 合法样例 {valid_file.name} {total} 条全部通过（含 quality gate）")
 
     ok = True
     for filename, expected in expected_rules.items():
@@ -1679,7 +1940,7 @@ def run_self_test(datasets_root: Path) -> int:
             ok = False
             continue
         v = Validator(
-            datasets_root,
+            fixture_root,
             knowledge_dir=DEFAULT_FIXTURE_KNOWLEDGE_DIR,
             t7_report_path=DEFAULT_FIXTURE_T7_REPORT,
         )
@@ -1703,7 +1964,7 @@ def load_records(files: list[Path]) -> list[tuple[Path, int, dict]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Schema v3-pilot 题集结构校验")
+    parser = argparse.ArgumentParser(description="Schema v3-formal 题集结构校验")
     parser.add_argument("files", nargs="*", help="待校验 JSONL 文件")
     parser.add_argument("--datasets-root", default=str(DEFAULT_DATASETS_ROOT), help="数据集根目录")
     parser.add_argument("--knowledge-dir", default=None, help="知识卡目录（用于 claim 映射与 chunk 级证据校验）")

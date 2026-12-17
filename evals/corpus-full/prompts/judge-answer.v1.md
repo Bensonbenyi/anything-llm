@@ -1,7 +1,7 @@
 ---
 prompt_id: judge-answer
 prompt_version: v1
-schema: schema-v3-pilot
+schema: schema-v3-formal
 knowledge_schema: knowledge-v1
 model: glm-5.3-flash
 temperature: 0

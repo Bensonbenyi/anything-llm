@@ -144,7 +144,7 @@
 
 ### P1：Schema/Validator v3 正式化与语料源 Schema
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-17）**。产出 `evals/schema/schema-v3.md`（`schema-v3-formal`，含鲁棒性字段与 `near_miss_review`）、`validate_questions_v3.py` 增补 `t1_scope_ambiguous` / `t7_near_miss` 复核 / 鲁棒性字段门、自包含 `fixture-corpus` 样例与 4 类新反例（`--self-test` 全通过）；`evals/corpus-full/planning/cluster-ledger-schema.md`、`corpus-v2-source-schema.md`、`annotation-sop-v3.md` 与契约校验器 `tools/validate_corpus_v2.py`（自测通过）。
 - 目标：把 pilot 的 V3 题集 Schema 正式化为 `schema-v3`，并冻结语料 v2 源文档 JSON Schema（Markdown/JSON + metadata + entities/numeric/version 自检字段）。
 - 产出：
   - `evals/schema/schema-v3.md`（或正式化的 schema-v3-pilot 文档）、`validate_questions_v3.py` 增补 `t1_scope_ambiguous` 门与正式版字段；

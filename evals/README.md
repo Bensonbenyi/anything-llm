@@ -14,7 +14,10 @@
 | [corpus-full/prompts/corpus-doc-generate.v1.md](corpus-full/prompts/corpus-doc-generate.v1.md) | 单篇语料生成 AI prompt（账本驱动输出契约） |
 | [corpus-full/prompts/corpus-doc-audit.v1.md](corpus-full/prompts/corpus-doc-audit.v1.md) | 单篇语料独立审计 AI prompt |
 | [ENVIRONMENT.md](ENVIRONMENT.md) | 环境与模型基线清单（max_tokens=8192 等经验） |
-| [schema/schema-v3-pilot.md](schema/schema-v3-pilot.md) | V3 题集/知识卡字段口径（正式 P1 固化为 `schema-v3`） |
+| [schema/schema-v3.md](schema/schema-v3.md) | V3 正式题集/知识卡字段口径（`schema-v3-formal`；含鲁棒性字段与 near_miss 复核） |
+| [corpus-full/planning/corpus-v2-source-schema.md](corpus-full/planning/corpus-v2-source-schema.md) | 语料库 v2 单篇生成输出契约（对齐 corpus-doc-generate.v1） |
+| [corpus-full/planning/cluster-ledger-schema.md](corpus-full/planning/cluster-ledger-schema.md) | 语料库 v2 簇级事实账本 Schema |
+| [corpus-full/planning/annotation-sop-v3.md](corpus-full/planning/annotation-sop-v3.md) | 标注 SOP v3（语料生成/审计/题集抽检/judge 校准） |
 
 ## 目录结构
 
@@ -22,7 +25,7 @@
 evals/
 ├── README.md / ENVIRONMENT.md
 ├── plan/                     # 分阶段实施计划（00–07）
-├── schema/                   # schema-v3-pilot.md + validate_questions_v3.py + samples/v3/
+├── schema/                   # schema-v3.md + validate_questions_v3.py + samples/v3/（含 fixture-corpus）
 ├── corpus-full/              # 逻辑与规则（语料数据本地生成、gitignore）
 │   ├── planning/             # corpus-generation-rules.md、difficulty-rubric.md
 │   ├── prompts/              # 语料生成/审计 prompt + V3 知识卡/出题/judge prompt

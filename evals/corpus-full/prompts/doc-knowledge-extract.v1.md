@@ -1,7 +1,7 @@
 ---
 prompt_id: doc-knowledge-extract
 prompt_version: v1
-schema: schema-v3-pilot
+schema: schema-v3-formal
 knowledge_schema: knowledge-v1
 model: glm-5.3-flash
 temperature: 1
@@ -68,7 +68,7 @@ thinking: enabled
 }
 ```
 
-字段约束见 `evals/schema/schema-v3-pilot.md` 第 2 节。2026-12-17 起**不再输出 `quote` 字段**；证据以 chunk 原文为准，事实跨 chunk 时用可选 `support_chunk_ids` 标注相邻 chunk。`claim_type` 取值：`fact / numeric / definition / relation / temporal / procedure / summary / other`；`confidence` 取值：`high / medium / low`；`entity.type` 取值：`product / organization / person / location / publication / term / other`。
+字段约束见 `evals/schema/schema-v3.md` 第 2 节。2026-12-17 起**不再输出 `quote` 字段**；证据以 chunk 原文为准，事实跨 chunk 时用可选 `support_chunk_ids` 标注相邻 chunk。`claim_type` 取值：`fact / numeric / definition / relation / temporal / procedure / summary / other`；`confidence` 取值：`high / medium / low`；`entity.type` 取值：`product / organization / person / location / publication / term / other`。
 
 ## 抽取规则
 
