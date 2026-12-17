@@ -35,11 +35,10 @@ thinking: enabled
   ],
   "question": "末轮依赖历史的问题",
   "expected_answer": "末轮完整答案",
-  "key_facts": ["关键事实1", "关键事实2"],
-  "claim_ids": ["d1-001-c004"],
-  "evidence_quotes": [
-    {"doc_id": "d1-001", "chunk_id": "chunk-id", "quote": "原文片段", "claim_id": "d1-001-c004"}
+  "key_facts": [
+    {"fact_id": "kf-1", "text": "关键事实1（保留原文数字/单位/实体）", "required": true, "evidence_chunk_ids": ["chunk-id"], "derivation": null}
   ],
+  "claim_ids": ["d1-001-c004"],
   "difficulty": "easy|medium|hard",
   "secondary_tags": [],
   "notes": "指代关系与易错点"
@@ -51,7 +50,7 @@ thinking: enabled
 1. **history 结构**：2–3 轮（4–6 条消息），user 开始、user/assistant 交替、assistant 结尾；`history` 内不含末轮问题。
 2. **末轮依赖**：`question` 必须使用指代或省略主语，离开 history 无法确定问的是哪个对象/哪一项。
 3. **历史真实**：history 中的问答必须有文档依据，不得编造文档外的产品、参数或承诺；若历史涉及文档未写内容，改用文档内事实。
-4. **答案可判定**：`expected_answer` 对应末轮问题，引用 claim 的事实；`claim_ids` / `evidence_quotes` 绑定末轮所需证据。
+4. **答案可判定**：`expected_answer` 对应末轮问题并覆盖全部 `required=true` 的 key_facts；每组 claim_ids 绑定末轮所需 claim，key_facts 的 `evidence_chunk_ids` 取自对应 claim 的 `chunk_id`（可含 `support_chunk_ids`）；不需要也不得输出 `evidence_quotes`。
 5. **chat_mode 固定 chat**：该题将由 harness 以 chat 模式带 history 执行。
 6. **不泄题**：history 的 assistant 回答不得提前给出末轮答案。
 

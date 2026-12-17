@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * 任务 2 收尾：从真实灌库结果生成 chunk 台账、语料指纹与灌库报告。
+ * 从真实灌库结果生成 corpus-full chunk 台账、语料指纹与灌库报告。
  *
  * 数据来源（只读，不写向量库）：
- * - LanceDB 表 rag-eval-corpus-small：真实 chunk（id / text / 元数据）
+ * - LanceDB 表 rag-eval-corpus-full：真实 chunk（id / text / 元数据）
  * - SQLite workspace_documents + document_vectors：docId / vectorId 映射
  * - server/storage/vector-cache：同一文档 chunk 的原始顺序（用于稳定排序）
  * - evals/artifacts/03-ingest-log.json：逐篇灌库耗时与文档位置
  *
  * 用法：
  *   node evals/corpus-full/tools/finalize_ingest.mjs \
- *     --workspace rag-eval-corpus-small \
- *     --log evals/artifacts/03-ingest-log.json \
+ *     --workspace rag-eval-corpus-full \
+ *     --log evals/artifacts/04-ingest-log.json \
  *     --datasets-dir evals/datasets
  */
 import fs from "node:fs";

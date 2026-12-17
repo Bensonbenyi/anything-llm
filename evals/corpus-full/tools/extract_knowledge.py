@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """V3-P2 方案 C：按 chunk batch 抽取知识卡，规避单次 thinking 输出超限。
 
+2026-12-17 口径：claim 不再产出 quote 字段；证据以 chunk 原文为准，跨 chunk 事实可带
+support_chunk_ids（相邻 chunk）。
+
 策略：
 - 每篇文档按 2–3 个 chunk 拆成 batch，串行调用 GLM；
 - 每个 batch 独立产出 knowledge-v1 片段，脚本合并 doc 级字段与 claims；
@@ -28,7 +31,13 @@ ROOT = Path(__file__).resolve().parents[3]
 TOOLS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS_DIR))
 
-from knowledge_schema import quote_in_chunk, validate_card  # noqa: E402
+from knowledge_schema import (  # noqa: E402
+    CLAIM_ALLOWED,
+    CLAIM_TYPES,
+    CONFIDENCE_LEVELS,
+    validate_card,
+)
+from check_knowledge import check_value_support  # noqa: E402
 from llm_client import LLMClient, LLMError, load_doc_payload, render_template  # noqa: E402
 
 DEFAULT_PROMPT = ROOT / "evals/corpus-full/prompts/doc-knowledge-extract.v1.md"
@@ -63,6 +72,7 @@ class KnowledgeExtractor:
         max_retries: int = 2,
         cache_dir: Path = DEFAULT_CACHE_DIR,
         temperature: float = 1.0,
+        reasoning_effort: str = "low",
     ):
         self.prompt_path = prompt_path
         self.prompt_template = prompt_path.read_text(encoding="utf-8")
@@ -76,6 +86,7 @@ class KnowledgeExtractor:
             timeout=600.0,
         )
         self.temperature = temperature
+        self.reasoning_effort = reasoning_effort
         self.calls: list[dict] = []
         self.failures: list[dict] = []
 
@@ -106,6 +117,7 @@ class KnowledgeExtractor:
                     messages,
                     response_format={"type": "json_object"},
                     max_tokens=self.max_tokens,
+                    extra={"reasoning_effort": self.reasoning_effort} if self.reasoning_effort else None,
                 )
                 meta = dict(self.client.last_meta or {})
                 finish = meta.get("finish_reason")
@@ -197,20 +209,44 @@ class KnowledgeExtractor:
         seen = set()
         for claim in raw_claims:
             chunk_id = claim.get("chunk_id")
-            quote = claim.get("quote")
             if not isinstance(chunk_id, str) or chunk_id not in chunk_ids:
-                continue
-            if not isinstance(quote, str) or not quote.strip():
-                continue
-            if not quote_in_chunk(quote, chunk_text.get(chunk_id, "")):
                 continue
             if not isinstance(claim.get("predicate"), str) or not claim["predicate"].strip():
                 continue
+            if not isinstance(claim.get("subject"), str) or not claim["subject"].strip():
+                continue
+            if not isinstance(claim.get("object"), str) or not claim["object"].strip():
+                continue
+            support_ids = claim.get("support_chunk_ids")
+            if isinstance(support_ids, list):
+                support_ids = [sid for sid in support_ids if isinstance(sid, str) and sid in chunk_ids and sid != chunk_id]
+                if len(set(support_ids)) != len(support_ids):
+                    support_ids = list(dict.fromkeys(support_ids))
+            else:
+                support_ids = None
+            evidence_texts = [chunk_text.get(chunk_id, "")]
+            if support_ids:
+                evidence_texts.extend(chunk_text.get(sid, "") for sid in support_ids)
+            if any(it.get("severity") == "ERROR" for it in check_value_support(claim, evidence_texts)):
+                continue
+            section = claim.get("section")
+            claim["section"] = section.strip() if isinstance(section, str) and section.strip() else "n/a"
+            if claim.get("claim_type") not in CLAIM_TYPES:
+                claim["claim_type"] = "other"
+            if claim.get("confidence") not in CONFIDENCE_LEVELS:
+                claim["confidence"] = "medium"
+            if "notes" in claim and not isinstance(claim["notes"], str):
+                claim["notes"] = str(claim["notes"])
+            claim.pop("quote", None)
+            if support_ids:
+                claim["support_chunk_ids"] = support_ids
+            else:
+                claim.pop("support_chunk_ids", None)
+            claim = {k: v for k, v in claim.items() if k in CLAIM_ALLOWED}
             signature = (
                 chunk_id,
                 claim.get("predicate", "").strip(),
                 claim.get("object", "").strip(),
-                re.sub(r"\s+", "", quote),
             )
             if signature in seen:
                 continue
@@ -315,6 +351,7 @@ def run(args: argparse.Namespace) -> int:
         max_retries=args.max_retries,
         cache_dir=Path(args.cache_dir),
         temperature=args.temperature,
+        reasoning_effort=args.reasoning_effort,
     )
     started = time.time()
     results = []
@@ -339,6 +376,7 @@ def run(args: argparse.Namespace) -> int:
         "finished_at": utc_now(),
         "model": extractor.client.model,
         "temperature": extractor.temperature,
+        "reasoning_effort": extractor.reasoning_effort,
         "batch_size": args.batch_size,
         "max_tokens": args.max_tokens,
         "prompt": str(DEFAULT_PROMPT.relative_to(ROOT)),
@@ -369,6 +407,7 @@ def main() -> int:
     parser.add_argument("--max-tokens", type=int, default=16384, help="单批最大输出 token")
     parser.add_argument("--max-retries", type=int, default=2, help="单批重试次数")
     parser.add_argument("--temperature", type=float, default=1.0)
+    parser.add_argument("--reasoning-effort", default="low", help="GLM 思考强度（low/high/max；该模型始终思考，low 实测足够且更快）")
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
     parser.add_argument("--log", default=str(DEFAULT_LOG))
     parser.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR))

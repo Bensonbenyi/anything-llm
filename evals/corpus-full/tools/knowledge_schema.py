@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """知识卡 Schema v1（knowledge-v1）常量与校验函数。
 
-P1 只负责结构校验；quote 与 chunk 原文的精确匹配由 P3 的 check_knowledge.py 负责。
+2026-12-17 新口径：claim 不再包含 quote 字段；证据由 chunk_id 指向的 chunk 原文承担，
+事实跨 chunk 时用可选 support_chunk_ids 记录相邻 chunk。
+P1 只负责结构校验；chunk 原文支撑校验由 P3 的 check_knowledge.py 负责。
 本模块被 P2/P3 的抽取与校验脚本复用，也可独立 CLI 使用：
 
     python3 evals/corpus-full/tools/knowledge_schema.py evals/corpus-full/knowledge/*.json
@@ -47,10 +49,9 @@ CLAIM_REQUIRED = [
     "subject",
     "predicate",
     "object",
-    "quote",
     "confidence",
 ]
-CLAIM_ALLOWED = set(CLAIM_REQUIRED) | {"normalized", "notes"}
+CLAIM_ALLOWED = set(CLAIM_REQUIRED) | {"normalized", "notes", "support_chunk_ids"}
 
 TEMPORAL_FIELDS = ["publish_date", "effective_date", "supersedes", "time_scope"]
 CLAIM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*-c\d{2,4}$")
@@ -182,13 +183,23 @@ def validate_claim(claim: dict, doc_id: str | None, path: str, chunk_ids: set[st
     if claim.get("confidence") not in CONFIDENCE_LEVELS:
         issues.append(issue("invalid_enum", f"{path}.confidence", f"非法 confidence {claim.get('confidence')!r}"))
 
-    quote = claim.get("quote")
-    if isinstance(quote, str):
-        clean = normalize_quote(quote)
-        if not (6 <= len(clean) <= 1000):
-            issues.append(issue("invalid_quote_length", f"{path}.quote", "quote 归一化后长度必须在 6–1000 字"))
-        if "\n\n" in quote and "<document_metadata>" in quote:
-            issues.append(issue("quote_contains_metadata", f"{path}.quote", "quote 不得包含 <document_metadata>"))
+    if "quote" in claim:
+        issues.append(issue("deprecated_field", f"{path}.quote", "quote 字段已于 2026-12-17 口径变更中移除，请改用 chunk_id / support_chunk_ids"))
+
+    support_chunks = claim.get("support_chunk_ids")
+    primary_chunk = claim.get("chunk_id")
+    if support_chunks is not None:
+        if not isinstance(support_chunks, list) or not all(isinstance(x, str) and x.strip() for x in support_chunks):
+            issues.append(issue("invalid_type", f"{path}.support_chunk_ids", "support_chunk_ids 必须是字符串数组"))
+        else:
+            if len(set(support_chunks)) != len(support_chunks):
+                issues.append(issue("duplicate_support_chunk", f"{path}.support_chunk_ids", "support_chunk_ids 不得重复"))
+            if primary_chunk in support_chunks:
+                issues.append(issue("support_chunk_contains_primary", f"{path}.support_chunk_ids", "support_chunk_ids 不应包含主 chunk_id"))
+            if chunk_ids is not None:
+                for cid in support_chunks:
+                    if cid not in chunk_ids:
+                        issues.append(issue("claim_support_chunk_unknown", f"{path}.support_chunk_ids", f"辅助 chunk {cid} 不属于文档 {doc_id}"))
 
     normalized = claim.get("normalized")
     if normalized is not None:
@@ -293,7 +304,6 @@ def builtin_valid_card() -> dict:
                 "subject": "岚风 X7（LF-X7C）",
                 "predicate": "额定制冷量",
                 "object": "3600 W",
-                "quote": "额定制冷量为 3600 W，额定制热量为 4500 W",
                 "normalized": {"value": "3600", "unit": "W"},
                 "confidence": "high",
                 "notes": "",
@@ -312,14 +322,19 @@ def run_self_test() -> int:
         return 1
 
     bad = builtin_valid_card()
-    bad["claims"][0]["quote"] = ""
     bad["claims"][0]["claim_id"] = "bad-id"
-    codes = {it["code"] for it in validate_card(bad)}
-    expected = {"empty_field", "invalid_claim_id"}
+    bad["claims"][0]["support_chunk_ids"] = ["not-a-chunk"]
+    codes = {it["code"] for it in validate_card(bad, {"d1-001": {"797265df-8d8a-4cda-a029-d0599330effb"}})}
+    expected = {"invalid_claim_id", "claim_support_chunk_unknown"}
     if not expected.issubset(codes):
         print(f"[FAIL] 非法知识卡未命中预期规则，实际={sorted(codes)}")
         return 1
-    print("[OK] knowledge-v1 自测通过：合法卡 0 ERROR，非法卡命中预期规则")
+    deprecated = builtin_valid_card()
+    deprecated["claims"][0]["quote"] = "旧字段"
+    if "deprecated_field" not in {it["code"] for it in validate_card(deprecated)}:
+        print("[FAIL] quote 残留未被拦截")
+        return 1
+    print("[OK] knowledge-v1 自测通过：合法卡 0 ERROR，非法卡/废弃 quote 字段命中预期规则")
     return 0
 
 

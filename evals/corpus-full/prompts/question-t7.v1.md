@@ -30,7 +30,6 @@ thinking: enabled
   "expected_answer": "知识库中没有相关信息，无法回答。……",
   "key_facts": [],
   "claim_ids": [],
-  "evidence_quotes": [],
   "answerable": false,
   "negative_type": "absolute|near_miss|temporal|entity_absent|out_of_scope",
   "unanswerable_reason": "说明为什么语料无法回答（引用语料覆盖范围）",
@@ -53,7 +52,7 @@ thinking: enabled
 1. **真无答案**：只能基于 `CORPUS_SCOPE_JSON` 判断，不得选择语料中任何文档可能写到的内容；生成后还会由脚本在全语料二次检索确认，若命中则废弃。
 2. **像真问题**：问题口吻自然，主题与语料相关，避免“请问知识库有没有……”这类元问题。
 3. **答案模板**：`expected_answer` 明确说明知识库没有相关信息，不得给出任何具体数值或事实；允许说明语料缺少哪类信息。
-4. **证据为空**：`key_facts`、`claim_ids`、`evidence_quotes` 必须为空数组。
+4. **证据为空**：`key_facts`、`claim_ids` 必须为空数组；不输出 `evidence_quotes`（字段已废弃）。
 5. **negative_type 准确**：按上述定义选择，不得把 near_miss 标成 absolute。
 
 ## 禁止事项

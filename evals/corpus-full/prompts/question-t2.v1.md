@@ -17,7 +17,7 @@ thinking: enabled
 ## 输入
 
 1. `DOC_CARD_JSON`：文档级知识卡（不含 claims 全文）。
-2. `TARGET_CLAIMS_JSON`：允许使用的 claim 列表（每条含 claim_id、chunk_id、subject、predicate、object、quote）。
+2. `TARGET_CLAIMS_JSON`：允许使用的 claim 列表（每条含 claim_id、chunk_id、可选 support_chunk_ids、subject、predicate、object）。
 3. `QUESTION_BRIEF_JSON`：`{domain, sub_domain, format, difficulty_target, secondary_tags}`。
 
 ## 输出契约
@@ -29,11 +29,10 @@ thinking: enabled
   "primary_task": "T2",
   "question": "用户口吻的同义改写问题",
   "expected_answer": "完整答案",
-  "key_facts": ["关键事实1", "关键事实2"],
-  "claim_ids": ["d1-001-c002"],
-  "evidence_quotes": [
-    {"doc_id": "d1-001", "chunk_id": "chunk-id", "quote": "原文连续片段", "claim_id": "d1-001-c002"}
+  "key_facts": [
+    {"fact_id": "kf-1", "text": "关键事实1（保留原文数字/单位/实体）", "required": true, "evidence_chunk_ids": ["chunk-id"], "derivation": null}
   ],
+  "claim_ids": ["d1-001-c002"],
   "difficulty": "easy|medium|hard",
   "secondary_tags": [],
   "notes": "改写思路与易错点"
@@ -42,18 +41,18 @@ thinking: enabled
 
 ## 生成规则
 
-1. **同义改写**：题干必须改变原文的核心表述（如“适用面积”→“房间空间范围”“额定功率”→“耗电能力”），不得直接复用 claim 的 `predicate`、`subject` 或 quote 中的连续关键词。
+1. **同义改写**：题干必须改变原文的核心表述（如“适用面积”→“房间空间范围”“额定功率”→“耗电能力”），不得直接复用 claim 的 `predicate`、`subject` 或原句中的连续关键词。
 2. **可回答**：题干加上文档知识后必须有唯一明确答案；不得引入文档外的约束或实体。
-3. **答案完整**：`expected_answer` 覆盖全部 `key_facts`，`key_facts` 逐条对应 claim 中的事实。
-4. **证据绑定**：`claim_ids` 必须来自 `TARGET_CLAIMS_JSON`；`evidence_quotes` 直接复制 claim 的 quote（允许空白归一化），不得改写。
-5. **不泄漏**：题干不得包含答案数值、关键事实的完整短语或 quote 原句。
+3. **答案完整**：`expected_answer` 必须覆盖全部 `required=true` 的 `key_facts`；每条 key_fact 是原子评分点，保留原文数字/单位/实体，不写“属性：值”式拼接。
+4. **证据绑定**：`claim_ids` 必须来自 `TARGET_CLAIMS_JSON`；每条 `key_facts[].evidence_chunk_ids` 必须取自对应 claim 的 `chunk_id`（若 claim 有 `support_chunk_ids` 可一并列入），且 key_fact 必须能被该 chunk 原文支撑；不需要也不得输出 `evidence_quotes`。
+5. **不泄漏**：题干不得包含答案数值、关键事实的完整短语或原句。
 6. **自然度**：像真实用户会问的问题，避免“请根据文档回答”“文中提到”等评测腔。
 7. **难度**：按四维 rubric 判定，不照抄 `difficulty_target`；若达不到目标难度，可下调并在 notes 说明。
 
 ## 禁止事项
 
 - 不得使用未提供的文档或 claim。
-- 不得在题干中出现 quote 的连续 8 字以上片段。
+- 不得在题干中出现证据 chunk 原文的连续 8 字以上片段。
 - 不得编造单位、数字、日期。
 - 不得输出 JSON 以外内容。
 

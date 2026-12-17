@@ -1,40 +1,29 @@
 # Schema v3-pilot 规范（qset-v3-pilot 专用）
 
-> 所属：[阶段 03 临时闭环计划：qset-v3-pilot 最小评测闭环](../plan/08-pilot-v3-minimal-closure.md) ｜ 任务：V3-P1
-> 状态：**v3-pilot 是 pilot 专用 Schema（2026-12-07 创建）**，与 Schema v2 不混用、不互相迁移。
-> `dataset_version=pilot-v3.0`；正式 1,000 题是否采用 V3 架构，由 V3-P9 闭环结论决定。
+> 所属：[阶段 03 正式计划](../plan/03-dataset-construction.md) ｜ 任务：V3-P1
+> 状态：**V3 字段口径（2026-12-07 创建；2026-12-17 改为 chunk 级证据口径）**。pilot-v3.0 已验证此口径（旧 pilot 语料/数据已删除，仅保留 schema 作为 V3 字段参考）；正式计划（语料库 v2 重建 + 400 正式 + 100 鲁棒性，formal-v3.0）采用 V3 架构，正式 P1 将固化为 `schema-v3`。旧 Schema v1/v2 已删除，不维护双 Schema。
 
 ---
 
 ## 1. 定位与设计目标
 
-Schema v3-pilot 服务于 50 题最小评测闭环，核心目标是在 v2 的“题面—答案—Gold Chunk”契约之上，增加**可追溯的 claim 级证据链**：
+Schema v3-pilot 服务于 50 题最小评测闭环。2026-12-17 口径变更后，证据链不再保存摘录 `quote`，而是**直接以 chunk 原文为准**：事实跨 chunk 属于正常情况，允许引用相邻 chunk，由 judge 直接读取证据 chunk 全文。
 
 ```
-源文档 chunk
-   └── 知识卡 claim（verbatim quote + chunk_id）
-          └── 题目（claim_ids + evidence_quotes + gold chunk）
-                 └── 评分 / Phoenix Dataset
+源文档 chunk 原文（chunk_id + 可选相邻 support_chunk_ids）
+   └── 知识卡 claim（结构化 subject/predicate/object + chunk 绑定）
+          └── 题目（claim_ids + gold/evidence chunk 集合 + 结构化 key_facts 评分点）
+                 └── 评分 / Phoenix Dataset（judge 直接读 chunk 全文）
 ```
-
-与 Schema v2 的差异：
-
-| 项 | Schema v2 | Schema v3-pilot |
-|---|---|---|
-| 定版用途 | v1.0 正式题唯一 Schema | 仅 `qset-v3-pilot` 使用 |
-| 知识卡 | 无 | 文档级 + claim 级双层，独立 `knowledge-v1` |
-| 题目证据链 | Gold Chunk 为主 | `claim_ids` + `evidence_quotes` + Gold Chunk 三者并存 |
-| 生成通道 | 未记录 | `generation_channel`（script / llm） |
-| 鲁棒性字段 | 有 `robustness` | 不设；pilot 不含鲁棒性题 |
-| 旧兼容字段 | `category` / `gold_chunk_ids` | 不设 `category`；`gold_chunk_ids` 仅作评分器兼容并集 |
-| 校验器 | `validate_questions_v2.py` | `validate_questions_v3.py`（独立，不共用白名单） |
 
 **不变量：**
 
-1. 每个非 T7 题必须能通过 `claim_ids` 回溯到知识卡 claim，并可通过 `evidence_quotes` 回溯到 chunk 原文；
-2. `evidence_quotes` 的 quote 必须是原文的连续片段（允许空白归一化），不得改写、概括或拼接；
-3. T7 不伪造证据：`gold_doc_ids`、`primary_gold_chunk_ids`、`claim_ids`、`evidence_quotes` 均为空数组；
-4. 每题只能有一个 `primary_task`，配额统计以它为准。
+1. 每个非 T7 题必须能通过 `claim_ids` 回溯到知识卡 claim，并通过 `gold_chunk_ids`（含跨 chunk 的相邻 chunk）回溯到 chunk 原文；
+2. **不设 `claim.quote` 与题目 `evidence_quotes` 字段**（残留会被 validator 判 ERROR）；证据以 chunk 原文为准；
+3. `key_facts` 是结构化原子评分点 `{fact_id, text, required, evidence_chunk_ids, derivation?}`：非 T7 至少 1 条 `required=true`；T7 为空数组；
+4. 每个非 T7 的 key_fact 必须被其 `evidence_chunk_ids` 对应 chunk 原文支撑（数字可追溯，推导型需提供 `derivation`），且每个 required key_fact 必须被 `expected_answer` 覆盖；`expected_answer` 中的数字必须能在 gold chunk 原文中找到或推导；
+5. 事实跨 chunk 时：claim 用 `support_chunk_ids` 记录相邻 chunk；题目把该相邻 chunk 纳入 `gold_chunk_ids`；judge 直接读连续 chunk 原文；
+6. 每题只能有一个 `primary_task`，配额统计以它为准；T7 不伪造证据（gold / claim / key_facts 均为空）。
 
 ---
 
@@ -74,24 +63,26 @@ Schema v3-pilot 服务于 50 题最小评测闭环，核心目标是在 v2 的�
 |---|---|---|---|
 | `claim_id` | string | ✅ | 格式 `{doc_id}-c{3位序号}`，如 `d1-001-c001`；文档内唯一 |
 | `doc_id` | string | ✅ | 必须等于 `doc.doc_id` |
-| `chunk_id` | string | ✅ | 必须是该文档真实 chunk |
+| `chunk_id` | string | ✅ | 必须是该文档真实 chunk（主证据 chunk） |
+| `support_chunk_ids` | string[] | 否 | 跨 chunk 事实的相邻 `chunk_id` 列表；必须属于同一文档、不重复、不包含主 `chunk_id`；证据集合 = `{chunk_id} ∪ support_chunk_ids` |
 | `claim_type` | enum | ✅ | `fact / numeric / definition / relation / temporal / procedure / summary / other` |
 | `section` | string | ✅ | 所属章节标题；无法定位写 `n/a` |
 | `subject` | string | ✅ | 主语 / 实体 |
 | `predicate` | string | ✅ | 谓词 / 属性名，必须完整，不得截断或残句 |
 | `object` | string | ✅ | 宾语 / 取值；数值必须保留原单位 |
-| `quote` | string | ✅ | **原文连续片段**，6–1000 字；不得改写、拼接、跨 chunk 合并 |
 | `normalized` | object | 否 | `{value, unit}`，仅数值型 claim 使用；不得与原值矛盾 |
 | `confidence` | enum | ✅ | `high / medium / low` |
 | `notes` | string | 否 | 歧义、易错点说明 |
 
-### 2.4 quote 口径
+> `quote` 字段已于 2026-12-17 移除；knowledge_schema / validator 会对残留 `quote` 报 `deprecated_field`。
 
-1. **verbatim**：quote 必须是 `chunk.text` 剥离 `<document_metadata>...</document_metadata>` 后的连续片段；
-2. **空白归一化**：比较时把换行、空格、制表符折叠为空字符串（中文排版换行不应导致假失败）；
-3. **不跨 chunk**：一条 claim 的 quote 只能来自其 `chunk_id` 指向的单个 chunk；
-4. **完整性**：quote 必须包含 claim 的 subject + predicate + object 所表达的事实，不能只截半句；
-5. **不夹带**：quote 不得包含同 chunk 内与 claim 无关的多个事实（避免一 quote 多用）。
+### 2.4 证据口径（chunk 级）
+
+1. **以原文为准**：claim 的 `subject / predicate / object` 所表达的事实必须能在 `chunk_id` 对应 `chunk.text` 原文（剥离 `<document_metadata>` 后）中找到依据；
+2. **跨 chunk 是常态**：事实跨两个 chunk 时，用 `support_chunk_ids` 记录相邻 chunk（通常前一个/后一个），不得因此丢弃 claim；
+3. **数字与实体**：`object` 中的阿拉伯数字（去千分位/空白归一化后）必须出现在所绑定 chunk（含 support）原文数字串中；中文数字或单位换算走语义/人工抽检；
+4. **不跨文档**：`support_chunk_ids` 只能来自同一文档；
+5. **不摘录**：不再要求/保存任何 quote 连续片段。
 
 ---
 
@@ -110,8 +101,8 @@ Schema v3-pilot 服务于 50 题最小评测闭环，核心目标是在 v2 的�
 | `domain` | enum(D1–D8) | ✅ | 顶层领域 |
 | `sub_domain` | string | ✅ | 必须以 `{domain}.` 开头 |
 | `question` | string | ✅ | 用户提问原文，非空 |
-| `expected_answer` | string | ✅ | 标准答案，覆盖全部关键事实 |
-| `key_facts` | string[] | ✅ | 关键事实列表；非 T7 至少 1 条，T7 必须为空数组 |
+| `expected_answer` | string | ✅ | 标准答案，覆盖全部 required key_facts |
+| `key_facts` | object[] | ✅ | **结构化原子评分点**；非 T7 至少 1 条，T7 必须为空数组 |
 | `format` | enum(pdf,docx,xlsx,md) | ✅ | 题目的 gold 文档格式 |
 | `chat_mode` | enum(chat,query) | ✅ | T6 必须为 `chat` |
 | `difficulty` | enum(easy,medium,hard) | ✅ | 按四维 rubric 判定，不按题型硬映射 |
@@ -121,23 +112,25 @@ Schema v3-pilot 服务于 50 题最小评测闭环，核心目标是在 v2 的�
 | `source_corpus_id` | string | ✅ | 语料指纹 ID，pilot 为 `corpus-full-380f44b069fc` |
 | `created_by` / `reviewed_by` | string | ✅ | 生成器 / 复核者，非空 |
 
+`key_facts` 每条对象：
+
+| 字段 | 类型 | 必填 | 约束与说明 |
+|---|---|---|---|
+| `fact_id` | string | ✅ | 题内唯一，如 `kf-1` |
+| `text` | string | ✅ | 原子事实/评分点文本；保留原文数字、单位、版本号、实体名 |
+| `required` | boolean | ✅ | 主答案必须覆盖的评分点；非 T7 至少 1 条为 true |
+| `evidence_chunk_ids` | string[] | ✅ | 支撑该 key_fact 的证据 chunk；非 T7 至少 1 个，且必须在题目 `gold_chunk_ids` 内；T7 无 |
+| `derivation` | string / null | 否 | 推导型事实（计算/比较结论）的算式或推导说明；存在时允许事实数字由证据 chunk 数字推导 |
+
 ### 3.2 溯源字段（v3 新增）
 
 | 字段 | 类型 | 必填 | 约束与说明 |
 |---|---|---|---|
 | `claim_ids` | string[] | ✅ | 支撑题目的知识卡 claim ID 列表；非 T7 至少 1 条，T7 必须为空 |
-| `evidence_quotes` | object[] | ✅ | 原文证据；非 T7 至少 1 条，T7 必须为空 |
 | `generation_channel` | enum(script,llm) | ✅ | `script` = 脚本组题；`llm` = LLM 出题 |
 | `generation_prompt` | string | 否 | 生成该题使用的 prompt 文件名/版本（如 `question-t2.v1`、`script-template-v1`），用于追溯 |
 
-`evidence_quotes` 每条对象：
-
-| 字段 | 类型 | 必填 | 约束 |
-|---|---|---|---|
-| `doc_id` | string | ✅ | 证据所属文档 |
-| `chunk_id` | string | ✅ | 证据所属 chunk；必须在 `chunks.jsonl` 中存在且 doc_id 一致 |
-| `quote` | string | ✅ | 原文连续片段，6–1000 字，规则同知识卡 quote |
-| `claim_id` | string | 否 | 若填写，必须出现在本题 `claim_ids` 中 |
+> 题目 **不再包含 `evidence_quotes`**；它已被 `gold_chunk_ids` + `key_facts[].evidence_chunk_ids` 取代。若记录残留 `evidence_quotes`，validator 报 `deprecated_field` / `unknown_field`。
 
 `generation_channel` 与题型绑定：
 
@@ -158,12 +151,18 @@ Schema v3-pilot 服务于 50 题最小评测闭环，核心目标是在 v2 的�
 | `gold_chunk_ids` | string[] | 兼容 | 必须等于 `primary ∪ alternative`（若填写） |
 | `distractor_chunk_ids` | string[] | 条件（T8 必填） | 真实干扰 chunk，不得与 Gold 重叠 |
 
-Evidence Groups 闭合规则与 v2 一致：
+Evidence Groups 闭合规则（同 v2）：
 
 1. `group_id` 题内唯一；`role` ∈ {`alternative`, `complementary`}；
 2. `chunk_ids` 非空且全部存在于 corpus；
 3. `chunk_ids` 必须落在 `primary_gold_chunk_ids ∪ alternative_gold_chunk_ids` 内；
 4. T3 必须至少 1 组；T5 多证据时可选；其他题型不得填写非空证据组。
+
+**跨 chunk 口径：**
+
+- 事实跨 chunk 时，claim 的 `support_chunk_ids` 对应相邻 chunk 必须纳入题目 gold chunk 集合；
+- judge-question / judge-answer 读取 **证据 chunk 全文**；跨 chunk 题目读取相邻 chunk 的完整原文，不需要摘录 quote；
+- 题目 `gold_chunk_ids` 上限仍为 6 个（primary + alternative），跨 chunk 题通常 2–4 个。
 
 ### 3.4 条件字段
 
@@ -196,7 +195,8 @@ Evidence Groups 闭合规则与 v2 一致：
 | `gold_doc_ids` | 必填 | 必填 | 必填 | 必填 | 必填 | 必填 | **空** | 必填 | 必填 |
 | `primary_gold_chunk_ids` | 必填 | 必填 | **≥2** | 必填 | 必填 | 必填 | **空** | 必填 | 必填 |
 | `claim_ids` | ≥1 | ≥1 | **≥2** | ≥1 | ≥1 | ≥1 | **空** | ≥1 | ≥1 |
-| `evidence_quotes` | ≥1 | ≥1 | **≥2，且跨 ≥2 chunk** | ≥1 | ≥1 | ≥1 | **空** | ≥1 | ≥1 |
+| `key_facts` | ≥1 结构化评分点 | ≥1 | ≥1（跨 ≥2 chunk 证据） | ≥1 | ≥1（多要点） | ≥1 | **空** | ≥1 | ≥1 |
+| `key_facts[].evidence_chunk_ids` | 非空 | 非空 | 跨 ≥2 chunk | 非空 | 非空（多 chunk） | 非空 | — | 非空 | 非空 |
 | `evidence_groups` | — | — | **≥1 组** | — | 可选 | — | — | — | — |
 | `distractor_chunk_ids` | — | — | — | — | — | — | — | **≥1** | — |
 | `answerable` | true | true | true | true | true | true | **false** | true | true |
@@ -207,39 +207,39 @@ Evidence Groups 闭合规则与 v2 一致：
 | `generation_channel` | **script** | llm | llm | **script** | llm | llm | llm | llm | llm |
 | 题型语义（P5 语义门） | 单点事实 | 同义改写、题干不含证据关键词 | 跨 chunk/文档证据整合 | 表格/数值计算且可复核 | 覆盖关键事实、非属性拼接 | 末轮依赖历史指代 | 全语料确无答案 | 干扰有真实来源 | 旧值真实存在、取当前版本 |
 
-> P1.1 起 validator 同时覆盖结构规则与第 5.2 节的确定性质量门；题型语义列由 V3-P5 扩展。
+> 不再有 `evidence_quotes` 行/字段；题目证据统一由 `gold_chunk_ids` 与 `key_facts[].evidence_chunk_ids` 表达。
 
 ---
 
 ## 5. 校验规则
 
-### 5.1 P1 结构级 ERROR（`validate_questions_v3.py`）
+### 5.1 结构级 ERROR（`validate_questions_v3.py`）
 
 | rule | 触发条件 |
 |---|---|
 | `invalid_json` / `not_object` | 行不是合法 JSON 对象 |
 | `unknown_field` / `missing_field` / `empty_field` | 字段漂移 / 缺必填 / 字符串为空 |
+| `deprecated_field` | 记录或 claim 残留已废弃的 `evidence_quotes` / `quote` 字段 |
 | `invalid_type` / `invalid_enum` | 类型或枚举非法 |
 | `invalid_id` / `duplicate_id` | id 含空白或非法字符 / 跨文件重复 |
 | `schema_version_mismatch` | `schema_version` 不是 `v3-pilot` |
 | `sub_domain_prefix` | `sub_domain` 未以 `{domain}.` 开头 |
-| `empty_key_facts` | 非 T7 的 `key_facts` 为空 |
+| `empty_key_facts` / `key_fact_invalid` / `key_fact_duplicate_id` / `key_fact_no_required` | key_facts 为空 / 元素不是合法对象（含未知字段、缺字段、evidence_chunk_ids 为空或类型错误） / fact_id 重复 / 非 T7 无 required=true |
+| `key_fact_unknown_chunk` | `key_facts[].evidence_chunk_ids` 引用了台账中不存在的 chunk |
 | `missing_gold_doc` / `missing_primary_gold` | 非 T7 未标注 gold doc / primary chunk |
 | `unknown_gold_doc` / `unknown_gold_chunk` | gold 在 chunk 台账中不存在 |
 | `gold_doc_chunk_mismatch` | gold chunk 所属文档不在 `gold_doc_ids` 中 |
 | `gold_chunk_too_many` | primary + alternative 超过 6 个 |
 | `gold_union_mismatch` | `gold_chunk_ids` 不等于 primary ∪ alternative |
 | `t3_missing_evidence_groups` / `evidence_groups_on_non_t3_t5` | T3 缺证据组 / 非 T3/T5 填了非空证据组 |
-| `t3_insufficient_evidence` | T3 的 claim 少于 2 条、primary gold chunk 少于 2 个，或 evidence_quotes 未跨 2 个 chunk |
+| `t3_insufficient_evidence` | T3 的 claim 少于 2 条或 primary gold chunk 少于 2 个 |
 | `evidence_group_invalid` / `evidence_group_duplicate_id` / `evidence_group_unknown_chunk` / `evidence_group_not_closed` | 证据组结构、ID、chunk 存在性与闭合性非法 |
 | `missing_claim_ids` / `claim_ids_on_t7` | 非 T7 无 claim_ids / T7 带 claim_ids |
 | `claim_id_format` / `duplicate_claim_id` | claim_id 不符合 `{doc_id}-cNNN` / 题内重复 |
-| `missing_evidence_quotes` / `evidence_quotes_on_t7` | 非 T7 无 evidence_quotes / T7 带 evidence_quotes |
-| `evidence_quote_invalid` / `evidence_quote_unknown_chunk` / `evidence_quote_doc_mismatch` | quote 对象缺字段 / chunk 不存在 / doc_id 与 chunk 不匹配 |
-| `evidence_quote_claim_not_in_claim_ids` | quote.claim_id 不在本题 claim_ids 中 |
 | `generation_channel_mismatch` | T1/T4 非 `script` 或 T2/T3/T5–T9 非 `llm` |
 | `t7_answerable` / `non_t7_answerable` | T7 的 answerable 不为 false / 非 T7 不为 true |
-| `t7_gold_present` | T7 标注了 gold / claim / evidence quote |
+| `t7_gold_present` | T7 标注了 gold / claim / key_facts |
+| `t7_key_facts_present` | T7 的 key_facts 非空 |
 | `t7_missing_negative_type` / `t7_missing_reason` | T7 缺 negative_type / unanswerable_reason |
 | `negative_type_on_non_t7` / `unanswerable_reason_on_non_t7` | 非 T7 填写 T7 专属字段 |
 | `t6_missing_history` / `t6_invalid_history` / `t6_history_rounds` / `t6_chat_mode` | T6 history 缺失、结构非法、轮次不在 2–3 轮或 chat_mode 不是 chat |
@@ -249,26 +249,19 @@ Evidence Groups 闭合规则与 v2 一致：
 | `provenance_missing` / `provenance_invalid` / `provenance_source_sha256_invalid` | provenance 缺失 / 字段不完整 / source_sha256 非 64 位十六进制或非空 |
 | `corpus_not_found` | `source_corpus_id` 对应的 `chunks.jsonl` 不存在 |
 
-### 5.2 质量门 v1（P1.1 确定性部分已实现，P5 扩展语义门）
-
-质量门解决“结构合法但语义标注错误”的问题。运行：
-
-```bash
-python3 evals/schema/validate_questions_v3.py \
-  --knowledge-dir evals/corpus-full/knowledge \
-  --t7-report evals/datasets/<corpus_id>/qset-v3-pilot/qc/t7-negative-check.json \
-  evals/datasets/<corpus_id>/qset-v3-pilot/t*.jsonl
-```
+### 5.2 质量门（确定性规则）
 
 | rule | 级别 | 检查 |
 |---|---|---|
-| `evidence_quote_not_verbatim` | ERROR | `evidence_quotes[].quote` 必须在对应 chunk 原文中（空白归一化后） |
 | `claim_missing` | ERROR | `claim_ids` 必须存在于 `--knowledge-dir` 的知识卡中 |
 | `claim_doc_not_gold` | ERROR | claim 所属 `doc_id` 必须在 `gold_doc_ids` 中 |
 | `claim_chunk_not_gold` | ERROR | claim 的 `chunk_id` 必须在 primary ∪ alternative gold chunk 中 |
-| `claim_quote_not_in_chunk` | ERROR | claim 自己的 `quote` 必须能在其 chunk 原文中找到 |
-| `evidence_quote_claim_mismatch` | ERROR | `evidence_quote` 与其 `claim_id` 的 claim quote 必须互相覆盖（允许子片段） |
-| `answer_support_missing` | ERROR | 每个 `key_fact` 必须被 evidence quotes 联合覆盖：数字可追溯（含差值/百分比派生），字符 2-gram 覆盖率 ≥ `--answer-support-threshold`（默认 0.5）；T7 跳过；`version_sensitive=true` 的“当前版本/当前在售”结论由 `version_context` 支撑，跳过 quote 覆盖 |
+| `claim_support_chunk_not_gold` | ERROR | claim 的 `support_chunk_ids` 必须全部在 gold chunk 池中（跨 chunk 相邻 chunk 已纳入） |
+| `key_fact_unknown_chunk` | ERROR | `key_facts[].evidence_chunk_ids` 引用的 chunk 不存在 |
+| `key_fact_chunk_not_gold` | ERROR | `key_facts[].evidence_chunk_ids` 必须在本题 gold chunk 池内 |
+| `key_fact_chunk_support` | ERROR | 每个 key_fact 必须被其 `evidence_chunk_ids` 对应 chunk 原文支撑：数字在原文可查（数字串子串匹配兼容表格粘连，或可由 chunk 数字推导且提供 `derivation`）；文本 2-gram 覆盖率 ≥ 阈值（默认 0.5）；英文原文 + 中文 key_fact 视为翻译放行 |
+| `key_fact_expected_answer_missing` | ERROR | 每个 `required=true` 的 key_fact 必须被 `expected_answer` 覆盖（数字可追溯 + 字符 2-gram ≥ 阈值，默认 0.5） |
+| `expected_answer_ungrounded` | ERROR | `expected_answer` 中的每个数字必须能在 gold chunk 原文中找到，或可由其数字推导；T7 跳过 |
 | `version_sensitive_mismatch` | ERROR | `secondary_tags` 含 `versioned`，或题干出现 ≥2 个不同版本号（如 `v2.0` / `v2.1`）时，`version_sensitive` 必须为 `true` |
 | `t7_negative_scope_missing` | ERROR | T7 必须在 `--t7-report` 中有对应记录 |
 | `t7_negative_scope_incomplete` | ERROR | T7 检索记录必须含 `query_terms`、`scope=all_chunks`、有效 `total_chunks`，且 `corpus_id` 与题目一致 |
@@ -280,37 +273,51 @@ python3 evals/schema/validate_questions_v3.py \
 {
   "corpus_id": "corpus-full-380f44b069fc",
   "source": "evals/datasets/corpus-full-380f44b069fc/chunks.jsonl",
-  "checked_at": "2026-12-07",
+  "checked_at": "2026-12-17",
   "method": "keyword_grep_all_chunks",
   "total_chunks": 8613,
   "checks": [
     {
       "id": "v3-t7-d1-0001",
-      "query_terms": ["TÜV", "莱茵", "认证证书编号"],
+      "query_terms": ["地暖", "多联机"],
       "scope": "all_chunks",
       "hits": 0,
-      "conclusion": "全语料无命中"
+      "conclusion": "全语料 0 命中，可判定为无答案负样本"
     }
   ]
 }
 ```
 
-**P5 继续补充的语义门：**
+**P5 语义门（`validate_questions_v3.py`，确定性启发式）：**
 
-| rule | 计划检查 |
-|---|---|
-| `t2_keyword_overlap` | T2 题干与证据关键词重合率必须为 0 |
-| `t3_cross_evidence` | claim / evidence 必须来自 ≥2 个 chunk 或文档（在结构检查之上做语义复核） |
-| `t5_attribute_soup` | 答案不得是“属性：值”拼接 |
-| `t6_history_dependency` | 末轮必须依赖历史指代 |
-| `t7_corpus_negative` | 执行全语料检索并生成 `t7-report`（质量门消费该报告） |
-| `t8_distractor_real` | distractor 必须真实存在并具干扰性 |
-| `t9_version_pair` | 版本对必须真实、旧值必须真实存在 |
-| `answer_leak` | 答案 3-gram / 中文 LCS 泄漏阈值 |
+| rule | 级别 | 检查 |
+|---|---|---|
+| `claim_chunk_support` | ERROR | 题目引用的 claim 的 `object` 数字/文本必须由 `chunk_id` + `support_chunk_ids` 原文支撑（跨 chunk 事实按相邻 chunk 集合校验） |
+| `attribute_fragment` | ERROR | 题干、答案、`key_facts[].text` 或 claim `predicate` 含历史坏例残句（`成交价的` / `弟弟顾在` / 独立成词的 `并在`）或以虚词/顿号结尾 |
+| `t2_keyword_overlap` | ERROR | T2 题干含 claim predicate 原文，或与证据 chunk 原文连续 8 字重合（要求重合数为 0） |
+| `t3_cross_evidence` | ERROR | T3 的 claim 证据集合与 `key_facts[].evidence_chunk_ids` 均需覆盖 ≥2 个不同 chunk |
+| `t5_multi_fact` | ERROR | T5 摘要题至少 2 个 `required=true` 要点 |
+| `t5_attribute_soup` | ERROR | T5 答案不得是“属性：值；”清单拼接（冒号列表 ≥3 处），且答案与 `key_facts` 直接拼接的 2-gram 覆盖率 < 0.90 |
+| `t6_history_dependency` | ERROR | T6 末轮题干必须含指代/上下文线索（如 它/那/这份/公司/合同），或不得自足到含完整实体而无需 history |
+| `t6_history_leak` | ERROR | T6 history 不得提前包含末轮 key_fact、`expected_answer` 数值（≥2 位）或未在题干出现的答案英文关键词 |
+| `t7_expected_refusal` | ERROR | T7 `expected_answer` 必须表达“知识库无相关信息/无法回答”的拒答语义 |
+| `t7_reason_too_short` | ERROR | T7 `unanswerable_reason` 少于 20 字 |
+| `t7_negative_recheck` | ERROR | 复算 T7 报告的 `total_chunks`、逐词 `per_term_hits` 与全语料实际结果，必须一致且全为 0 |
+| `t8_target_lock` | ERROR | T8 题干必须含版本/型号/版本年等限定词（如 `v2.1`、`修订版`、`LF-X7C`） |
+| `t8_distractor_unrelated` | ERROR | distractor 所属文档领域须与题目领域一致（知识卡可得时），且与 gold/题干 2-gram 覆盖率 ≥ 0.10（真实可混淆） |
+| `t9_version_pair` | ERROR | T9 至少 2 个 gold 文档；`version_context.doc_version`/`supersedes` 必须与 gold 知识卡及 `temporal` 一致；`key_facts` 必须同时绑定当前版本与旧版本证据 chunk |
+| `answer_leak` | ERROR | T2/T3/T5/T6 题干与 `expected_answer` 的 3-gram 覆盖率 ≥ 0.60 或中文 LCS ≥ 12 |
+| `answer_overlap_high` | WARN | 同上门槛的 WARN 档：3-gram 覆盖率 ≥ 0.50 或中文 LCS ≥ 10，必须有人工结论 |
 
-> **Dataset Quality 与 RAG Performance 分离**：质量门只回答“题目/答案/证据/标签是否正确”；Recall@K、Faithfulness、Citation Accuracy 等属于 P8 实测指标，不能用 RAG 失败反推题目标注正确。
->
-> P1 的 `--self-test` 已覆盖 5.1 全部结构规则与 5.2 的确定性质量门规则；P5 追加语义规则时同步扩充 `samples/v3/invalid/`。
+说明：`answer_leak` 仅作用于需要语义改写的 T2/T3/T5/T6；T1/T4 模板题题干必然包含主体/操作数标签，T8/T9 题干必然包含版本/型号锁定词，不适用同一阈值。`expected_answer_grounded` 继续由 `expected_answer_ungrounded`（数字必须回溯 gold chunk 或可推导）与 `key_fact_expected_answer_missing`（required key_fact 反向覆盖）共同保证。
+
+**P5 自动质检报告：**
+
+- `qset-v3-pilot/qc-report.json`：`summary`（ERROR/WARN/未复核数、`strict_ok`）、`semantic_gates`（按 T2/T3/T5/T6/T7/T8/T9 统计通过数 + answer_leak 指标）、`evidence_closure`（key_facts 支撑率/答案覆盖率/双向一致率/废弃字段残留/跨 chunk claim 统计）、`warnings_review`、`issues`。
+- `qset-v3-pilot/duplication-report.json`：近重复题（3-gram Jaccard / 中文 LCS）、答案重复（同任务 ERROR、跨任务 WARN）、gold 复用计数（pilot 阈值 warn >5、error >10）、模板多样性（题干 3-gram 重复率 warn 0.35 / error 0.50；6 字前缀最大占比 warn 0.15 / error 0.25）。
+- `qset-v3-pilot/qc/warnings-review.json`：逐条 WARN 人工结论（键：validator 为 `rule|record_id|where`，duplication 为 `rule|doc_id` 或 `rule|a|b`）；`--strict` 要求 ERROR=0、未复核 WARN=0、去重/模板错误=0。
+
+> **Dataset Quality 与 RAG Performance 分离**：质量门只回答“题目/答案/证据/评分点是否正确”；Recall@K、Faithfulness、Citation Accuracy 等属于 P8 实测指标，不能用 RAG 失败反推题目标注正确。
 
 ---
 
@@ -332,17 +339,19 @@ thinking: enabled
 
 | Prompt | 用途 | 输出 |
 |---|---|---|
-| `doc-knowledge-extract.v1.md` | 单篇文档 → 双层知识卡 | `knowledge-v1` JSON |
-| `question-t2.v1.md` | 语义理解题 | 题目字段片段（question / answer / key_facts / claim_ids / evidence_quotes / difficulty） |
-| `question-t3.v1.md` | 多跳推理题 | 同上 + evidence_groups |
+| `doc-knowledge-extract.v1.md` | 单篇文档 → 双层知识卡 | `knowledge-v1` JSON（claim 无 quote；跨 chunk 可带 `support_chunk_ids`） |
+| `question-t2.v1.md` | 语义理解题 | 题目字段片段（question / answer / key_facts / claim_ids / difficulty） |
+| `question-t3.v1.md` | 多跳推理题 | 同上 + evidence_groups（跨 chunk/文档） |
 | `question-t4.v1.md` | 表格/数值计算题（脚本通道的选材与计算设计） | 计算方案 JSON（由脚本组装最终题） |
-| `question-t5.v1.md` | 摘要题 | 题目字段片段 + 多 claim / 多 quote |
+| `question-t5.v1.md` | 摘要题 | 题目字段片段 + 多 claim / 多要点 |
 | `question-t6.v1.md` | 多轮题 | 题目字段片段 + history |
-| `question-t7.v1.md` | 无答案题 | 题目字段片段（claim / evidence 为空） |
+| `question-t7.v1.md` | 无答案题 | 题目字段片段（claim / key_facts 为空） |
 | `question-t8.v1.md` | 抗干扰题 | 题目字段片段 + distractor_chunk_ids |
 | `question-t9.v1.md` | 版本题 | 题目字段片段 + version_context |
-| `judge-question.v1.md` | 题目质量 judge | 六维评分 + 理由 + 结论 |
-| `judge-answer.v1.md` | 答案质量 judge | 三维评分 + 要点覆盖 + 理由 + 结论 |
+| `judge-question.v1.md` | 题目质量 judge | 六维评分 + 理由 + 结论；证据直接读 chunk 全文（跨 chunk 读相邻 chunk） |
+| `judge-answer.v1.md` | 答案质量 judge | 三维评分 + 要点覆盖（逐条对照结构化 key_facts）+ 理由 + 结论；证据读 chunk 全文 |
+
+> 生成器脚本负责把 LLM 输出的 key_facts 规范为结构化对象（解析 `evidence_chunk_ids` / `derivation`）；不再生成或复制 `evidence_quotes`。
 
 ---
 
@@ -352,13 +361,18 @@ thinking: enabled
 # 自测：v3 合法样例 0 ERROR；非法反例命中预期规则
 python3 evals/schema/validate_questions_v3.py --self-test
 
-# 校验实际题集（质量门必须提供知识卡与 T7 报告）
+# 校验实际题集（P5：质量门 + 语义门 + QC/去重报告 + strict）
 python3 evals/schema/validate_questions_v3.py \
   --knowledge-dir evals/corpus-full/knowledge \
   --t7-report evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/qc/t7-negative-check.json \
+  --warnings-review evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/qc/warnings-review.json \
+  --qc-report evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/qc-report.json \
+  --duplication-report evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/duplication-report.json \
+  --strict \
   evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/t*.jsonl
 
-# 知识卡校验
+# 知识卡校验（chunk 级支撑）
+python3 evals/corpus-full/tools/check_knowledge.py
 python3 evals/corpus-full/tools/knowledge_schema.py evals/corpus-full/knowledge/*.json
 ```
 
@@ -366,11 +380,10 @@ python3 evals/corpus-full/tools/knowledge_schema.py evals/corpus-full/knowledge/
 
 | 文件 | 内容 |
 |---|---|
-| `samples/v3/valid-all-types.jsonl` | T1–T9 各 1 条，引用 corpus-full 真实 chunk，claim/quote 与 fixture 知识卡同源 |
+| `samples/v3/valid-all-types.jsonl` | T1–T9 各 1 条，引用 corpus-full 真实 chunk，结构化 key_facts 与 fixture 知识卡同源，无 quote/evidence_quotes |
 | `samples/v3/fixture-knowledge/` | 与样例配套的 d1-001 / d1-002 / d1-005 fixture 知识卡（仅用于自测，不是正式 P2 产物） |
 | `samples/v3/t7-negative-check.json` | T7 全语料检索留痕 fixture |
-| `samples/v3/invalid/` | 结构 + 质量门反例，每个文件至少命中 1 条预期规则 |
-| `samples/v3/invalid/*.jsonl` | P1 结构规则反例，每个文件至少命中 1 条预期规则 |
+| `samples/v3/invalid/` | 结构 + chunk 级质量门 + P5 语义门反例，每个文件至少命中 1 条预期规则（含 `deprecated-evidence-quotes.jsonl`、`key-fact-*.jsonl`、`t2-keyword-overlap.jsonl`、`t5-attribute-soup.jsonl`、`answer-leak.jsonl`、`attribute-fragment.jsonl` 等） |
 
 ---
 
@@ -379,3 +392,5 @@ python3 evals/corpus-full/tools/knowledge_schema.py evals/corpus-full/knowledge/
 | 日期 | 版本 | 变更 |
 |---|---|---|
 | 2026-12-07 | v3-pilot / knowledge-v1 | 创建：双层知识卡、claim 溯源、evidence_quotes、generation_channel；P1 结构校验落地，语义门留待 V3-P5 |
+| 2026-12-17 | v3-pilot / knowledge-v1 | **口径变更**：删除 `claim.quote` 与题目 `evidence_quotes`；证据以 chunk 原文为准，跨 chunk 允许 `support_chunk_ids` 相邻 chunk；`key_facts` 改为结构化评分点（fact_id/text/required/evidence_chunk_ids/derivation）；新增 chunk 级支撑、key_fact↔expected_answer 覆盖、expected_answer 数字可回溯校验；judge 改为直接读取证据 chunk 全文 |
+| 2026-12-17 | v3-pilot / knowledge-v1 | **V3-P5**：新增 P5 语义门（T2 关键词重合、T3 跨证据、T5 非拼接、T6 历史依赖/泄题、T7 拒答与负样本复算、T8 目标锁定/干扰真实性、T9 版本对、answer_leak、属性残句）；新增 `--qc-report`、`--duplication-report`、`--warnings-review`、`--strict`，产出 `qc-report.json`、`duplication-report.json`；10 类语义反例纳入 `--self-test` |

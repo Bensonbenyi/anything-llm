@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * 任务 2：通过真实摄取链路把 corpus-small 灌入评测 workspace。
+ * 通过真实摄取链路把 corpus-full 灌入评测 workspace。
  *
  * 链路：POST /api/v1/document/upload -> collector 解析 -> TextSplitter -> embedding -> LanceDB。
  * 不绕过系统直接写向量库；本脚本只负责逐篇调用官方 HTTP API 并记录耗时与 chunk 数。
  *
  * 用法：
  *   EVAL_API_KEY=xxx node evals/corpus-full/tools/ingest_corpus.mjs \
- *     --workspace rag-eval-corpus-small \
- *     --log evals/artifacts/03-ingest-log.json
+ *     --workspace rag-eval-corpus-full \
+ *     --log evals/artifacts/04-ingest-log.json
  *
  * 支持断点续跑：日志中 status=success 的 id 会被跳过。
  */

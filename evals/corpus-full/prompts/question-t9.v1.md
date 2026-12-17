@@ -29,12 +29,11 @@ thinking: enabled
   "primary_task": "T9",
   "question": "问当前版本值或新旧差异的问题",
   "expected_answer": "当前版本值 / 差异说明",
-  "key_facts": ["当前版本事实", "旧版本对照事实"],
-  "claim_ids": ["d1-001-c001", "d1-002-c001"],
-  "evidence_quotes": [
-    {"doc_id": "d1-001", "chunk_id": "chunk-new", "quote": "原文片段", "claim_id": "d1-001-c001"},
-    {"doc_id": "d1-002", "chunk_id": "chunk-old", "quote": "原文片段", "claim_id": "d1-002-c001"}
+  "key_facts": [
+    {"fact_id": "kf-1", "text": "当前版本事实", "required": true, "evidence_chunk_ids": ["chunk-new"], "derivation": null},
+    {"fact_id": "kf-2", "text": "旧版本对照事实", "required": true, "evidence_chunk_ids": ["chunk-old"], "derivation": null}
   ],
+  "claim_ids": ["d1-001-c001", "d1-002-c001"],
   "version_context": {
     "doc_version": "v2.1",
     "effective_date": "not-stated",
@@ -54,7 +53,7 @@ thinking: enabled
 2. **旧值真实存在**：`DIFF_ANCHORS_JSON` 中每个旧值必须能在旧文档 claim 中找到；不得编造“旧版本值”。
 3. **当前版本明确**：`version_context` 五字段完整；`doc_version` 指向新文档；`supersedes` 指向旧文档版本；日期未知写 `not-stated`，不得编造。
 4. **答案取当前值**：`expected_answer` 以当前版本为准；若问题要求对比，给出新旧对照并明确哪个是当前值。
-5. **证据成对**：`claim_ids` 至少 1 条新 claim，建议同时包含旧 claim；`evidence_quotes` 覆盖新旧文档各 ≥1 条（若题目只问当前值，也必须给出新文档 quote，旧文档 quote 可选用于证明旧值真实存在）。
+5. **证据成对**：`claim_ids` 至少 1 条新文档 claim，建议同时包含旧文档 claim；`key_facts[].evidence_chunk_ids` 至少覆盖新文档 1 个 chunk，建议同时包含旧文档 chunk（若题目只问当前值，新文档必含，旧文档可选用于证明旧值真实存在）；`expected_answer` 覆盖全部 required key_facts；不需要也不得输出 `evidence_quotes`。
 6. **不混淆固件版本与硬件版本**：若文档存在固件版本说明，不得把固件版本当成硬件版本。
 
 ## 禁止事项

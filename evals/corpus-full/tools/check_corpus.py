@@ -2,7 +2,7 @@
 """corpus-full 自检：manifest 一致性、源/成品存在性、字数口径、格式分布。
 
 默认只检查 manifest 中已登记的文档（支持分领域逐步铺量）；
---require-count 80 时要求全量 80 篇，未铺满即失败。
+--require-count 800 时要求 corpus-full 全量 800 篇，未铺满即失败。
 """
 
 import argparse
