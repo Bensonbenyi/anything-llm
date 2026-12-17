@@ -24,19 +24,15 @@ sync-upstream.sh
 #       语料、chunks、题集、指纹、灌库日志等数据全部忽略。
 # ============================================================
 
-# corpus-small：数据忽略；保留 README 与 tools 生成脚本
-evals/corpus-small/*
-!evals/corpus-small/README.md
-!evals/corpus-small/tools/
-!evals/corpus-small/tools/**
-evals/corpus-small/tools/__pycache__/
-
-# corpus-full：数据忽略；保留 README / planning / tools / reports
+# corpus-full：语料 v2 数据/账本/派生数据全部本地保留、不提交 git
 evals/corpus-full/sources/
 evals/corpus-full/files/
-evals/corpus-full/facts/
+evals/corpus-full/ledgers/
+evals/corpus-full/knowledge/
+evals/corpus-full/knowledge-*.json
 evals/corpus-full/manifest.json
 evals/corpus-full/source-sha256.json
+evals/corpus-full/planning/*selection*.json
 evals/corpus-full/planning/doc-groups.json
 
 # corpus-robustness：全部为 overlay / base 数据

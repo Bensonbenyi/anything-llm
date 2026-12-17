@@ -3,6 +3,12 @@
 > 所属：[阶段 01 环境构建](plan/01-environment-setup.md) ｜ 生成时间：2026-12-04
 > 性质：**冻结基线记录**。任何字段变更（模型、温度、依赖、commit）= 新基线，需重走对齐与受影响实验。
 > 本文件内容将作为属性写入每次实验的 `eval.run` 根 span（见方案 5.6.3）。
+>
+> **2026-12-17 V3-P8 实测经验补充（pilot-v3.0；旧语料/旧 artifacts 已删除）**
+> - 历史 pilot 基线配置（经验保留，供正式语料 v2 基线参考）：`topN=4`、`similarityThreshold=0.25`、`vectorSearchMode=default`、`openAiHistory=20`；请求时设 `openAiTemp=1`，按题目 `chat_mode` 逐题切换 `chatMode`（T6=chat，其余=query）；每题前后清空 `workspace_chats`，T6 按题目 `history` 预置 2 轮历史。
+> - `server/.env.development` 已新增 `GENERIC_OPEN_AI_MAX_TOKENS=8192`（经验：默认 1024 时 thinking 耗尽输出预算导致 9/50 空回答；正式基线运行前必须预检空回答与 `finish_reason=length`）。
+> - tracing：`EVAL_TRACING_ENABLED=true`、`PHOENIX_PROJECT_NAME=anythingllm-rag-eval`；请求体 `reasoningEffort=low` 被服务端能力检查判为不支持（记录为 `none`），模型默认 thinking 仍开启。
+> - 旧 corpus-full 800 篇、旧 workspace `rag-eval-corpus-full`、pilot 数据集与 artifacts 已于 2026-12-17 全量删除；正式语料库 v2 重建按 `evals/plan/03-dataset-construction.md` 与 `evals/corpus-full/planning/corpus-generation-rules.md` 执行。
 
 ---
 
@@ -43,7 +49,7 @@
 - `all-MiniLM-L6-v2/`（23 MB，旧基线英文模型，保留供“换 embedding”对比实验）
 - `ms-marco-MiniLM-L-6-v2/`（23 MB，rerank）
 
-> **基线变更（2026-12-04）**：embedding 由 `all-MiniLM-L6-v2`（英文）→ `bge-small-zh-v1.5`（中文专用）。原因：英文模型对中文语料区分度差、相似度挤在 0.3x 且贴近 0.25 阈值，会掩盖其他参数实验的差异（地板效应）。变更后须重建向量库（已执行：删 workspace → 重建 → 重灌），旧向量作废；`evals/artifacts/01-first-rag-baseline.json` 的 `previousBaseline` 字段保留了变更前分数供对比。
+> **基线变更（2026-12-04）**：embedding 由 `all-MiniLM-L6-v2`（英文）→ `bge-small-zh-v1.5`（中文专用）。原因：英文模型对中文语料区分度差、相似度挤在 0.3x 且贴近 0.25 阈值，会掩盖其他参数实验的差异（地板效应）。变更后须重建向量库（已执行：删 workspace → 重建 → 重灌），旧向量作废；旧阶段基准产物已随旧语料/产物清理删除。
 
 ## 4. 温度基线
 
@@ -58,12 +64,12 @@
 - **实测**：响应含 `reasoning_content`（本次 273 字符）；经 AnythingLLM `handleDefaultStreamResponseV2` 以 ASCII think 标签（字节序列 60,116,104,105,110,107,62，即左尖括号+t+h+i+n+k+右尖括号）包裹拼入正文开头，最终回答 = think 块 + 正文（机器验证：openTag 位于 0，closeTag 位于 265，见基准 JSON）。
 - usage 含 `completion_tokens_details.reasoning_tokens`（思考 token 单独计数、计费）。
 - **评测对策**（harness 侧，不改被测系统）：评分前剥离前导 think 块；TTFT 归因以 think 块结束点切分"思考期/正文期"。
-- 基准留档：`evals/artifacts/01-first-rag-baseline.json`（含 thinkingChars/answerChars 分离记录）。
+- 阶段 01/02 基准留档已随旧语料/产物清理删除；截断/思考块处理规则保留在 harness 工具中。
 
 ### 5.1 引用与相似度字段语义（消除歧义）
 
 - **chunk 引用标识 = `vectorId`**：sources 里的 `id`（LanceDB 的 id 列，UUID 形如 `ab2ee173-...`）。`chunkSource` **不是** chunk 标识——它是外部来源 URL 字段，仅 `link://`/`youtube://` 抓取的文档才有值，本地上传文件恒为空，**空不代表未引用 chunk**。
-- **vectorId → 完整 chunk 文本映射**：`evals/artifacts/01-chunk-map.json`（每轮基准生成；key=vectorId，value=完整 chunk text + title/wordCount 等元数据）。基准 JSON 的每个 source 用 `chunkTextRef` 指向该映射，可据此核对“引用的是哪个 chunk、内容是否正确”。
+- **vectorId → 完整 chunk 文本映射**：由 `evals/datasets/<corpus_id>/chunks.jsonl` 提供（旧 01-chunk-map 已清理）。
 - **`score` 是余弦相似度，不是质量得分**：AnythingLLM 内部字段名为 `score`，值是 `distanceToSimilarity(cosine_distance) = 1 - distance`，即检索相似度。为消除“score=得分”的歧义，评测资产统一记为 `cosine_similarity`。**rerank 模式下该字段会被 CrossEncoder 的 `rerank_score` 替换，rerank on/off 两 variant 不可直接比较此字段**（实测同一文档集：default 模式 cosine_similarity≈0.59~0.75，rerank 模式同字段显示为 rerank_score≈0.99，量纲完全不同）。
 
 ## 6. Phoenix（可观测后端）
@@ -132,7 +138,5 @@ curl -s -N -X POST localhost:3001/api/workspace/rag-eval-baseline/stream-chat \
 
 ## 12. 交付物索引
 
-- 首次 RAG 问答基准：`evals/artifacts/01-first-rag-chat.sse`（原始流）+ `01-first-rag-baseline.json`（结构化，sources 含 vectorId + cosine_similarity）
-- chunk 文本映射：`evals/artifacts/01-chunk-map.json`（vectorId → 完整 chunk 文本，用于核对引用）
-- rerank 验证留档：`evals/artifacts/01-rerank-verification.sse`
-- 评测语料种子：`evals/corpus/guanlan-rag-whitepaper.md`（阶段 03 将扩展为 8 领域、每领域 10 篇共 80 篇的多领域虚构语料集）
+- 当前生效：计划与规则见 `evals/plan/`、`RAG_EVAL_PLAN.md`、`evals/corpus-full/planning/`、`evals/corpus-full/prompts/`；工具见 `evals/corpus-full/tools/`；schema 见 `evals/schema/`。
+- 旧 corpus-full 800 篇、pilot 数据、旧 artifacts 与旧 workspace 已于 2026-12-17 清理；正式语料库 v2 重建后生成新的本地数据与 `corpus_id`。

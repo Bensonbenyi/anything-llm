@@ -33,20 +33,20 @@
 
 ### 4. judge 校准（企业级必做，不可跳过）
 
-10. 从 Hidden 集抽 ~10%（约 20 题）建黄金对齐集，由人工按同一 rubric 打分。
+10. 从 Hidden 集抽约 10%（约 8–10 题）并结合 T1–T9/D1–D8 分层组成正式 judge 校准集（约 40 题），由人工/代理审核按同一 rubric 打分。
 11. 计算一致性：分类判定报 Cohen's κ（目标 ≥ 0.7），连续分报 Spearman 或 Pearson（目标 ≥ 0.7）；不达标则修 prompt/rubric 后重校准（第 6.4 节）。
 12. 记录 judge 版本（模型 + prompt + rubric），此后任何变更必须重跑对齐集，否则历史分数不可比。
 13. 抽样验证长度/位置偏置无系统性差异，关键结论可用 3 次多数投票增强稳定性。
 
 ### 5. 评测执行器（harness）
 
-14. 实现评测执行器 `evals/harness/run.js`：加载数据集 → 逐题调用被测系统（温度=0，T5 携带 history）→ 每题产生一条 trace 并挂入 `eval.run` 根 span → 运行评分器 → 写回 Phoenix Experiment → 输出聚合结果与 JSON/Markdown 报告。
+14. 实现评测执行器 `evals/harness/run.js`：加载数据集 → 逐题调用被测系统（生成温度按冻结基线默认 1，judge 温度=0；T6 携带 history 并用 chat 模式，其余 query 模式）→ 每题产生一条 trace 并挂入 `eval.run` 根 span → 运行评分器 → 写回 Phoenix Experiment → 输出聚合结果与 JSON/Markdown 报告。
 15. 单题异常允许重试 1 次；仍失败记为 **error**（不等于答错），error 与 wrong 分开统计（第 8.7 节）。
 16. 慢评测逻辑全部留在 `evals/harness/`，不得进入 `__tests__`（第 8.2 节）。
 
 ### 6. 跑 baseline 并冻结快照
 
-17. 用仓库默认检索配置（topN=4、similarityThreshold=0.25、vectorSearchMode=default）作为 `baseline` variant；评测语料切分按 bge-small-zh 窗口校准为 `chunkSize=500`、`chunkOverlap=20`（见环境清单 K9）。先预热再完整跑题集。
+17. 用仓库默认检索配置（topN=4、similarityThreshold=0.25、vectorSearchMode=default）作为 `baseline` variant；评测语料切分按 bge-small-zh 窗口校准为 `chunkSize=500`、`chunkOverlap=20`（见环境清单 K9）。运行前预检 `GENERIC_OPEN_AI_MAX_TOKENS≥8192`、空回答与 `finish_reason`；先预热再完整跑题集。
 18. 重跑至少一次确认可复现：确定性指标应完全一致，judge 指标差异在容差内。
 19. 产出基线报告：五层指标全量 + 切片 + 失败样例清单（题号/期望/实际/检索到的 chunk/错误类型），失败样例如实呈现，不许只挑成功题。
 20. 生成 `evals/baselines/baseline.json` 基线快照，与语料指纹、题集版本、配置、模型标识绑定（第 8.4.1 节），作为阶段 06 门禁的比较基准。

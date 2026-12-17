@@ -19,7 +19,7 @@
    - Step 2 准备语料：校验语料指纹一致，清空历史向量库；
    - Step 3 灌库：走真实摄取链路，记录 chunk_count、embed 总耗时、向量库大小；
    - Step 4 预热：跑 3~5 条无关 query，让 embedding/rerank 模型完成加载；
-   - Step 5 跑题集：逐题调用（温度=0），每题一条 trace，T5 带 history；
+   - Step 5 跑题集：逐题调用（生成温度按冻结基线、judge 温度=0），每题一条 trace，T6 带 history（chat 模式）；
    - Step 6 评分：确定性评分器 + 冻结版本的 judge，写回 Phoenix Experiment；
    - Step 7 聚合：整体 + 切片汇总，计算均值与置信区间；
    - Step 8 显著性：按指标类型选 paired bootstrap / McNemar（布尔成功）/ Wilcoxon（连续分），产出对比报告。
