@@ -27,8 +27,8 @@ pilot-v3.0 闭环对旧 800 篇 corpus-full 做了抽样与自动扫描，确认
 | 项 | 要求 |
 |---|---|
 | 语料名 | `corpus-full-v2`（新 `corpus_id` 由构建后指纹生成；不复用旧 `corpus-full-380f44b069fc` 任何数据/ID） |
-| 规模 | 800 篇：8 领域 × 100 篇 |
-| 格式 | PDF 205 / DOCX 180 / XLSX 105 / Markdown 310（与领域分配见正式计划） |
+| 规模 | 400 篇：8 领域 × 50 篇 |
+| 格式 | PDF 103 / DOCX 88 / XLSX 53 / Markdown 156（与领域分配见正式计划） |
 | 长度 | 中文文档 3000–3600 汉字；D6 英文文档 ≥650 词且 ≥3800 非空白字符；XLSX 解析后非空白字符 ≥1800 |
 | 切分 | 评测灌库 `chunkSize=500` / `chunkOverlap=20`（bge-small-zh-v1.5 512 token 窗口） |
 | 版本 | 新语料冻结后记录新 `corpus_id`；旧语料相关 ID、哈希、workspace 全部作废 |
@@ -38,7 +38,7 @@ pilot-v3.0 闭环对旧 800 篇 corpus-full 做了抽样与自动扫描，确认
 
 ## 2. 单一事实来源：Cluster Ledger（每个主题簇必须先生成账本）
 
-同一主题簇（建议每领域 10 个簇、每簇 10 篇文档）必须先冻结一份 `CLUSTER_LEDGER_JSON`，再由它驱动该簇内所有文档的生成：
+同一主题簇（每领域 10 个簇、每簇 5 篇文档）必须先冻结一份 `CLUSTER_LEDGER_JSON`，再由它驱动该簇内所有文档的生成：
 
 ```json
 {

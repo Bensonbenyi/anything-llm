@@ -1,7 +1,7 @@
 # Schema v3-pilot 规范（qset-v3-pilot 专用）
 
 > 所属：[阶段 03 正式计划](../plan/03-dataset-construction.md) ｜ 任务：V3-P1
-> 状态：**V3 字段口径（2026-12-07 创建；2026-12-17 改为 chunk 级证据口径）**。pilot-v3.0 已验证此口径（旧 pilot 语料/数据已删除，仅保留 schema 作为 V3 字段参考）；正式计划（语料库 v2 重建 + 400 正式 + 100 鲁棒性，formal-v3.0）采用 V3 架构，正式 P1 将固化为 `schema-v3`。旧 Schema v1/v2 已删除，不维护双 Schema。
+> 状态：**V3 字段口径（2026-12-07 创建；2026-12-17 改为 chunk 级证据口径）**。pilot-v3.0 已验证此口径（旧 pilot 语料/数据已删除，仅保留 schema 作为 V3 字段参考）；正式计划（语料库 v2 重建 + 200 正式 + 40 鲁棒性，formal-v3.0）采用 V3 架构，正式 P1 将固化为 `schema-v3`。旧 Schema v1/v2 已删除，不维护双 Schema。
 
 ---
 

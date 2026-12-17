@@ -5,7 +5,7 @@
 > 评测对象：AnythingLLM 的 RAG 检索链路（WorkSpace 知识库问答）
 > 评测平台：Arize Phoenix（Trace / Dataset / Experiment / Evaluator）+ Coding Harness Tracing
 > 目标读者：项目维护者、求职面试官、评测工程师
-> 状态：生效（当前正式口径：V3 架构，400 正式题 + 100 鲁棒性题 = 500 题）
+> 状态：生效（当前正式口径：V3 架构，语料 400 篇；200 正式题 + 40 鲁棒性题 = 240 题）
 
 ---
 
@@ -219,7 +219,7 @@ return 1 - distance                   // 线性映射到 [0,1]
 ## 第 3 章 评测数据集与题集设计
 
 > 评测集是整个评测系统的"标尺"。标尺本身不准，后面所有指标、对比、回归都是自欺欺人。本章定义：用什么语料、造什么类型的题、字段怎么设计、怎么保证质量、怎么分集与版本化。
-> **2026-12-17 更新**：pilot-v3.0 最小闭环已验证 V3 架构（知识卡 → 混合出题 → validator v3 → judge 校准 → 真实 RAG 实测）。正式题量由 1,000 缩减为 **400 正式 + 100 鲁棒性 = 500**；旧 corpus-small、qset-v1/v2 与 Schema v1/v2 已清理。**同日抽查旧 corpus-full 发现实体/数值/日期/版本/重复等系统性质量问题，旧 800 篇语料、派生数据与 workspace 已全量删除，正式语料库改为按新规则重建（corpus-full-v2，新 corpus_id）。**
+> **2026-12-17 更新**：pilot-v3.0 最小闭环已验证 V3 架构（知识卡 → 混合出题 → validator v3 → judge 校准 → 真实 RAG 实测）。同日抽查旧 corpus-full 发现实体/数值/日期/版本/重复等系统性质量问题，旧 800 篇语料、派生数据与 workspace 已全量删除，正式语料库改为按新规则重建（corpus-full-v2，新 corpus_id）。**正式规模按方案 A 整体砍半**：语料 **400 篇**（8 领域 × 50）、出题文档池 **80 篇**（8 领域 × 10）、**200 正式题 + 40 鲁棒性题 = 240 题**；旧 corpus-small、qset-v1/v2 与 Schema v1/v2 已清理。
 
 ### 3.1 题集设计目标与判定口径
 
@@ -238,31 +238,31 @@ return 1 - distance                   // 线性映射到 [0,1]
 
 ### 3.2 语料库（Corpus）
 
-- **正式语料（重建中）**：`corpus-full-v2`，800 篇（8 领域 × 100 篇），新 `corpus_id` 由重建后指纹生成；旧 corpus-full 800 篇（`corpus-full-380f44b069fc`）因抽查质量不达标已全部删除，不再沿用。
+- **正式语料（重建中）**：`corpus-full-v2`，400 篇（8 领域 × 50 篇），新 `corpus_id` 由重建后指纹生成；旧 corpus-full 800 篇（`corpus-full-380f44b069fc`）因抽查质量不达标已全部删除，不再沿用。
 - **领域**：D1 产品说明 / D2 法律合同 / D3 医疗健康 / D4 学术论文 / D5 小说文学 / D6 技术文档 / D7 财务商业 / D8 新闻博客。
-- **格式**：PDF 205 / DOCX 180 / XLSX 105 / Markdown 310；带真实版式与版本对（如 v2.0/v2.1 说明书、2024/2025 修订合同）。
+- **格式**：PDF 103 / DOCX 88 / XLSX 53 / Markdown 156；带真实版式与版本对（如 v2.0/v2.1 说明书、2024/2025 修订合同）。
 - **切片参数**：`chunkSize=500`（字符）、`chunkOverlap=20`；embedding 为 `Xenova/bge-small-zh-v1.5`（512 维，本地 ONNX）。
-- **出题文档池**：语料 v2 冻结后从 800 篇中选出 **160 篇**（8 领域 × 20 篇，覆盖四格式、版本对、跨文档组、同域相似文档）用于知识卡与出题；其余 640 篇仍保留在评测 workspace 中作为真实检索干扰。
+- **出题文档池**：语料 v2 冻结后从 400 篇中选出 **80 篇**（8 领域 × 10 篇，覆盖四格式、版本对、跨文档组、同域相似文档）用于知识卡与出题；其余 320 篇仍保留在评测 workspace 中作为真实检索干扰。
 - **语料生成规则（新增）**：采用「结构化账本（Cluster Ledger：实体/数值/版本）→ AI 生成 → 程序校验 → 独立 AI 审计 → 人工抽检」；规则见 `evals/corpus-full/planning/corpus-generation-rules.md`，prompt 见 `corpus-doc-generate.v1.md` / `corpus-doc-audit.v1.md`。强制门禁：实体命名唯一、数值可复算、日期合法、版本四处一致、无重复/换名克隆、无模板占位残留、每篇含虚构声明；旧语料审计发现的问题全部转为生成约束。
 - **数据与逻辑分离**：语料源/成品/manifest/数据集/artifacts 只留本地，不进 git；仓库保留脚本、计划、报告与 schema。
 
-### 3.3 题目类型分类法（T1–T9）与 400 题配比
+### 3.3 题目类型分类法（T1–T9）与 200 题配比
 
 | 编号 | 类型 | 数量 | 占比 | 考察能力 |
 |---|---|---:|---:|---|
-| T1 | 事实检索 | 64 | 16% | 精确事实提取 |
-| T2 | 语义理解 | 56 | 14% | 同义表达、语义改写 |
-| T3 | 多跳推理 | 80 | 20% | 跨 chunk / 跨文档证据整合 |
-| T4 | 表格/数值 | 44 | 11% | 表格解析、数值提取与计算 |
-| T5 | 摘要 | 40 | 10% | 多要点归纳与压缩 |
-| T6 | 多轮对话 | 36 | 9% | 历史上下文、指代与约束理解 |
-| T7 | 无答案 | 32 | 8% | 信息缺失识别、正确拒答 |
-| T8 | 抗干扰 | 28 | 7% | 噪声识别、相似信息辨别 |
-| T9 | 版本 | 20 | 5% | 版本识别、新旧信息判断 |
-| **合计** | | **400** | **100%** | 8 领域 × 50 题 |
+| T1 | 事实检索 | 32 | 16% | 精确事实提取 |
+| T2 | 语义理解 | 28 | 14% | 同义表达、语义改写 |
+| T3 | 多跳推理 | 40 | 20% | 跨 chunk / 跨文档证据整合 |
+| T4 | 表格/数值 | 22 | 11% | 表格解析、数值提取与计算 |
+| T5 | 摘要 | 20 | 10% | 多要点归纳与压缩 |
+| T6 | 多轮对话 | 18 | 9% | 历史上下文、指代与约束理解 |
+| T7 | 无答案 | 16 | 8% | 信息缺失识别、正确拒答 |
+| T8 | 抗干扰 | 14 | 7% | 噪声识别、相似信息辨别 |
+| T9 | 版本 | 10 | 5% | 版本识别、新旧信息判断 |
+| **合计** | | **200** | **100%** | 8 领域 × 25 题 |
 
-- **T3 子类型（80）**：同领域同文档跨 chunk 20 / 同领域跨文档 30 / 跨领域同知识库 10 / 跨领域跨文档 20。
-- **T7 负样本（32）**：`absolute` 10 / `near_miss` 6 / `temporal` 6 / `entity_absent` 4 / `out_of_scope` 6；near_miss 必须做类别语义复核，全语料检索留痕 0 命中。
+- **T3 子类型（40）**：同领域同文档跨 chunk 10 / 同领域跨文档 15 / 跨领域同知识库 5 / 跨领域跨文档 10。
+- **T7 负样本（16）**：`absolute` 5 / `near_miss` 3 / `temporal` 3 / `entity_absent` 2 / `out_of_scope` 3；near_miss 必须做类别语义复核，全语料检索留痕 0 命中。
 - **T1 强制范围限定**：同实体在多个文档/版本存在冲突值时，题干必须包含文档/版本限定词；validator v3 以 `t1_scope_ambiguous` 拦截。
 - **T5 证据跨度**：题面所需 gold chunk 数应与评测基线 topN 对齐（默认 topN=4 时拆分/控制在 ≤4；若基线 topN 调大则同步冻结），避免结构性不可答。
 - **T6 多轮**：`history` 2–3 轮，末轮依赖指代/上下文且不泄题；评测时 chat 模式并预置 history；AnythingLLM 当前不做 query rewrite，T6 检索弱单列归因。
@@ -283,13 +283,13 @@ return 1 - distance                   // 线性映射到 [0,1]
 
 ### 3.5 题集生产路径（V3 架构）
 
-0. **语料 v2 构建（前置）**：先生成簇级实体/数值/版本账本；按 `corpus-doc-generate.v1` 逐篇生成（800 篇）；程序校验 + `corpus-doc-audit.v1` 独立审计 + 每批 20 篇停审/人工抽检 ≥30%；通过后真实灌库并冻结新 `corpus_id`。
-1. **知识卡抽取**：对 160 篇出题文档产出 doc 级 + claim 级知识卡；claim 以 chunk 原文为依据（保留 `chunk_id` 与跨 chunk `support_chunk_ids`）。人工抽检 ≥30%，语义准确率 ≥95%；自动 chunk 支撑校验 0 ERROR。
+0. **语料 v2 构建（前置）**：先生成簇级实体/数值/版本账本；按 `corpus-doc-generate.v1` 逐篇生成（400 篇）；程序校验 + `corpus-doc-audit.v1` 独立审计 + 每批 20 篇停审/人工抽检 ≥30%；通过后真实灌库并冻结新 `corpus_id`。
+1. **知识卡抽取**：对 80 篇出题文档产出 doc 级 + claim 级知识卡；claim 以 chunk 原文为依据（保留 `chunk_id` 与跨 chunk `support_chunk_ids`）。人工抽检 ≥30%，语义准确率 ≥95%；自动 chunk 支撑校验 0 ERROR。
 2. **混合出题**：
    - 脚本通道：T1 单点事实、T4 表格计算等由知识卡 claim / 表格结构确定性组题；
    - LLM 通道：T2/T3/T5–T9 由 LLM 依据知识卡出题，绑定 claim_ids 与证据 chunk 集合（跨 chunk 含相邻 chunk），输出结构化 `key_facts`。
 3. **自动质检（validator v3）**：结构/证据闭环 + 语义门（T2 关键词重合、T3 跨证据、T5 非拼接、T6 历史依赖/泄题、T7 全语料无答案、T8 干扰真实性、T9 版本对、T1 范围歧义、答案泄漏）；去重与模板多样性报告；WARN 逐条人工复核。
-4. **Judge 评分与校准**：`judge-question.v1` 评估题目质量；`judge-answer.v2` 评估真实回答，显式拆分 `GOLD_EVIDENCE_JSON`（正确性/key_facts）与 `RETRIEVED_CONTEXT_JSON`（忠实度/引用核验），引用准确率区分检索来源支持性与模型显式引用。校准集 40 题（10%），双 LLM 交叉标注 + 人工仲裁；如实写 LLM–LLM agreement，不冒充人类双人 κ。
+4. **Judge 评分与校准**：`judge-question.v1` 评估题目质量；`judge-answer.v2` 评估真实回答，显式拆分 `GOLD_EVIDENCE_JSON`（正确性/key_facts）与 `RETRIEVED_CONTEXT_JSON`（忠实度/引用核验），引用准确率区分检索来源支持性与模型显式引用。校准集 20 题（10%），双 LLM 交叉标注 + 人工仲裁；如实写 LLM–LLM agreement，不冒充人类双人 κ。
 5. **冻结版本化**：题集与 `source_corpus_id`、`source_sha256`、prompt/模型版本、语料指纹绑定；任何变更升版本。
 
 pilot-v3.0 已验证该链路可行，并定位/修正了 3 类题集问题（T1 范围歧义 ×2、T7 near_miss ×1）、T5 证据跨度与 topN 失配、T6 query rewrite 缺失、D6 英文检索弱、默认 max_tokens=1024 导致空回答、judge-answer gold-only 证据池误判引用等；正式版规则已吸收到本节与阶段 03 计划。
@@ -308,38 +308,38 @@ pilot-v3.0 已验证该链路可行，并定位/修正了 3 类题集问题（T1
 
 ### 3.8 数据集划分：Dev / Regression / Hidden
 
-正式 400 题按**文档集合**划分，同一文档的题目不跨集：
+正式 200 题按**文档集合**划分，同一文档的题目不跨集：
 
-| 分集 | 题数 | 占比 | 文档池（160 篇） | 用途 |
+| 分集 | 题数 | 占比 | 文档池（80 篇） | 用途 |
 |---|---:|---:|---|---|
-| Dev | 80 | 20% | 32 篇（每领域 4 篇） | 调参、试错、快速迭代 |
-| Regression-full | 240 | 60% | 96 篇（每领域 12 篇） | 日常回归、版本对比 |
-| Hidden | 80 | 20% | 32 篇（每领域 4 篇） | 最终客观评测 |
-| **合计** | **400** | **100%** | **160 篇** | |
+| Dev | 40 | 20% | 16 篇（每领域 2 篇） | 调参、试错、快速迭代 |
+| Regression-full | 120 | 60% | 48 篇（每领域 6 篇） | 日常回归、版本对比 |
+| Hidden | 40 | 20% | 16 篇（每领域 2 篇） | 最终客观评测 |
+| **合计** | **200** | **100%** | **80 篇** | |
 
-- 每领域 Dev / Regression / Hidden = 10 / 30 / 10 题。
-- Regression 内部再拆 `regression-smoke` 约 40 题，覆盖 8 领域与 T1–T9 主要单元，供 CI quick 回归。
-- 鲁棒性 Suite 100 题独立管理，不参与上述分集；其 `base_question_id` 指向正式题，但不计入 400 题配额。
+- 每领域 Dev / Regression / Hidden = 5 / 15 / 5 题。
+- Regression 内部再拆 `regression-smoke` 约 20 题，覆盖 8 领域与 T1–T9 主要单元，供 CI quick 回归。
+- 鲁棒性 Suite 40 题独立管理，不参与上述分集；其 `base_question_id` 指向正式题，但不计入 200 题配额。
 - 调参只看 Dev，结论只看 Hidden；Hidden 定版前不参与调参。
 
 ### 3.9 规模与切分说明
 
 | 组成 | 数量 | 备注 |
 |---|---:|---|
-| 语料 | 800 篇 | 重新构建 `corpus-full-v2`；新 `corpus_id` 构建后生成（旧 corpus-full 已删除） |
-| 出题文档池 | 160 篇 | 8 领域 × 20 篇 |
-| 正式题 | 400 | 8 领域 × 50；T1–T9 列和见 3.3 |
-| 鲁棒性题 | 100 | 6 场景 20/20/20/15/15/10 |
-| 总评测案例 | 500 | 400 + 100 |
-| 难度 | 120 / 200 / 80 | Easy/Medium/Hard = 30%/50%/20% |
+| 语料 | 400 篇 | 重新构建 `corpus-full-v2`；新 `corpus_id` 构建后生成（旧 corpus-full 已删除） |
+| 出题文档池 | 80 篇 | 8 领域 × 10 篇 |
+| 正式题 | 200 | 8 领域 × 25；T1–T9 列和见 3.3 |
+| 鲁棒性题 | 40 | 6 场景 8/8/8/6/6/4 |
+| 总评测案例 | 240 | 200 + 40 |
+| 难度 | 60 / 100 / 40 | Easy/Medium/Hard = 30%/50%/20% |
 
-> 统计提醒：缩减后单题型 20–80 题、单领域×题型切片仅 1–10 题，切片差异只作趋势参考，报告必须标注样本量不足。
+> 统计提醒：整体砍半后单题型 10–40 题、单领域×题型切片仅约 1–5 题，切片差异只作趋势参考，报告必须标注样本量不足。
 
 ### 3.10 数据版本管理与 Phoenix Dataset 集成
 
 - 版本号：`dataset_version=formal-v3.0`、`qset_version=qset-v3-formal-1`、`schema_version=v3-formal`、`annotation_version=ann-v3`、`knowledge_schema_version=knowledge-v1`，与新建语料 `corpus_id`（构建后生成）分开记录。
 - 冻结文件：`dataset-version.json`（模型/chunk/embedding/reranker/prompt 版本与文件哈希）、`README.md`（覆盖矩阵、审核索引）、`questions-all.jsonl` 与四分集 JSONL。
-- Phoenix Dataset：正式版灌入五个 Dataset——`formal-v3-dev`（80）、`formal-v3-regression-full`（240）、`formal-v3-regression-smoke`（40）、`formal-v3-hidden`（80）、`formal-v3-robustness`（100）；`input=question`，reference 含 `expected_answer` / `key_facts` / `gold_chunk_ids` / `evidence_groups` 等；元数据绑定版本与 split。
+- Phoenix Dataset：正式版灌入五个 Dataset——`formal-v3-dev`（40）、`formal-v3-regression-full`（120）、`formal-v3-regression-smoke`（20）、`formal-v3-hidden`（40）、`formal-v3-robustness`（40）；`input=question`，reference 含 `expected_answer` / `key_facts` / `gold_chunk_ids` / `evidence_groups` 等；元数据绑定版本与 split。
 - 任何 prompt/模型/语料/题集变化必须升版本并重跑对应质检/校准，不与旧版本混比。
 - 旧 pilot-v3.0 数据已随旧 corpus-full 全量删除；其经验保留在历史报告中，正式构建不沿用旧数据。
 
@@ -347,7 +347,7 @@ pilot-v3.0 已验证该链路可行，并定位/修正了 3 类题集问题（T1
 
 1. 知识卡人工抽检 ≥30%，语义准确率 ≥95%；不合格 claim 标记 rejected。
 2. 题目生成后先跑 validator v3 strict，0 ERROR 且 WARN 全复核；再做去重/模板多样性检查。
-3. judge 校准集 40 题（覆盖 T1–T9/D1–D8）由双 LLM 独立标注 + 人工仲裁；争议题必须记录结论。
+3. judge 校准集 20 题（覆盖 T1–T9/D1–D8）由双 LLM 独立标注 + 人工仲裁；争议题必须记录结论。
 4. T7 全部负样本做全语料检索留痕 + 类别语义复核；T1 范围歧义、T5 证据跨度与 topN、T6 history、T8 干扰、T9 版本对逐项复核。
 5. 定版后冻结 `formal-v3.0`，未实测项如实记录，不预填、不编造。
 
@@ -883,7 +883,7 @@ function isRefusal(answer) {
 
 自动评分器如果不校准，等于"用另一个黑箱给黑箱打分"。规范：
 
-1. **黄金对齐集**：从测试集抽 ~10%（如 40 题），由人工按同一 rubric 打分，作为 judge 的"锚"。
+1. **黄金对齐集**：从测试集抽 ~10%（如 20 题），由人工按同一 rubric 打分，作为 judge 的"锚"。
 2. **一致性度量**：
    - 分类判定（支持/不支持、拒答/未拒）：报告 **Cohen's κ**，目标 κ ≥ 0.7。
    - 连续分（0–1 正确性、忠实度）：报告 **Spearman 相关**或 **Pearson**，目标 ≥ 0.7；必要时做 judge 与人工的校准映射（isotonic/线性）。
@@ -1219,7 +1219,7 @@ function evaluateGate({ baseline, current, stats }) {
 | Suite | 语料 | 题量 | 评分 | 用途 |
 |---|---|---|---|---|
 | `quick` | corpus-full-v2 | regression-smoke（约 40） | 确定性指标全量 + LLM-judge 抽 10 题 | PR 门禁（快） |
-| `full` | corpus-full-v2 | Hidden 80 + Regression-full 240 | 全部 LLM-judge + 性能压测 | nightly（全） |
+| `full` | corpus-full-v2 | Hidden 40 + Regression-full 120 | 全部 LLM-judge + 性能压测 | nightly（全） |
 
 ### 8.5 GitHub Actions 集成（新 workflow 示例）
 
@@ -1308,11 +1308,11 @@ jobs:
 - **交付物**：`evals/harness/tracing.js`、Phoenix 本地实例、一条可见 trace 截图。
 - **DoD**：能在 Phoenix 中看到 `retrieval.similarity_search` 及其耗时、候选。
 
-#### Phase 1：正式语料库 v2 重建 + 数据集 formal-v3.0（500 题企业级基线）
-- **目标**：先按质量规则重建 800 篇正式语料（corpus-full-v2，新 corpus_id），再按 V3 架构产出 400 正式题 + 100 鲁棒性题（共 500 题）的正式评测集；旧 corpus-full 及派生数据/workspace 已删除。
-- **任务**：生成簇级实体/数值/版本账本 → 用 `corpus-doc-generate.v1` 逐篇生成 800 篇（8 领域 × 100；格式 205/180/105/310）→ 程序校验 + `corpus-doc-audit.v1` 独立审计 + 抽检 ≥30% → 真实灌库冻结新 `corpus_id`；选出 160 篇出题文档池（8 领域 × 20 篇）；抽知识卡（chunk 级 claim，无 quote）；混合出题 400 题（T1 64 / T2 56 / T3 80 / T4 44 / T5 40 / T6 36 / T7 32 / T8 28 / T9 20）；validator v3 语义门（含 T1 范围歧义门）与去重；judge-question v1 / judge-answer v2 校准 40 题；按文档 20/60/20 划分 Dev 80 / Regression-full 240 / Hidden 80（Regression-smoke 约 40）；独立鲁棒性 100 题（6 场景 20/20/20/15/15/10）。
+#### Phase 1：正式语料库 v2 重建 + 数据集 formal-v3.0（240 题基线）
+- **目标**：先按质量规则重建 400 篇正式语料（corpus-full-v2，新 corpus_id），再按 V3 架构产出 200 正式题 + 40 鲁棒性题（共 240 题）的正式评测集；旧 corpus-full 及派生数据/workspace 已删除。
+- **任务**：生成簇级实体/数值/版本账本 → 用 `corpus-doc-generate.v1` 逐篇生成 400 篇（8 领域 × 50；格式 103/88/53/156）→ 程序校验 + `corpus-doc-audit.v1` 独立审计 + 抽检 ≥30% → 真实灌库冻结新 `corpus_id`；选出 80 篇出题文档池（8 领域 × 10 篇）；抽知识卡（chunk 级 claim，无 quote）；混合出题 200 题（T1 32 / T2 28 / T3 40 / T4 22 / T5 20 / T6 18 / T7 16 / T8 14 / T9 10）；validator v3 语义门（含 T1 范围歧义门）与去重；judge-question v1 / judge-answer v2 校准 20 题；按文档 20/60/20 划分 Dev 40 / Regression-full 120 / Hidden 40（Regression-smoke 约 20）；独立鲁棒性 40 题（6 场景 8/8/8/6/6/4）。
 - **交付物**：`evals/corpus-full/planning/corpus-generation-rules.md`、`prompts/corpus-doc-generate.v1.md`、`corpus-doc-audit.v1.md`；新语料（本地数据，gitignore）；`evals/datasets/corpus-full-<new_id>/qset-v3-formal/`（四分集 + dataset-version + README + QC 报告）+ 鲁棒性 suite + 知识卡/校验/校准记录 + Phoenix Dataset 五个。
-- **DoD**：语料 v2 800 篇程序校验 0 ERROR、AI 审计 ERROR 0、人工抽检 ≥30% 且准确率 ≥95%、完全重复 0、无实体/数值/日期/版本/占位符错误；T1–T9 精确 64 / 56 / 80 / 44 / 40 / 36 / 32 / 28 / 20；8 领域 × 50；难度 120 / 200 / 80；T3 子类型 20/30/10/20；T7 五类 10/6/6/4/6；V3 Schema strict 0 ERROR、无 quote/evidence_quotes、key_facts 双向一致；鲁棒性 100 六场景 20/20/20/15/15/10；双 LLM agreement + 人工仲裁记录；Dev/Regression/Hidden 80/240/80 且文档无重叠；Phoenix Dataset 可读。
+- **DoD**：语料 v2 400 篇程序校验 0 ERROR、AI 审计 ERROR 0、人工抽检 ≥30% 且准确率 ≥95%、完全重复 0、无实体/数值/日期/版本/占位符错误；T1–T9 精确 32 / 28 / 40 / 22 / 20 / 18 / 16 / 14 / 10；8 领域 × 25；难度 60 / 100 / 40；T3 子类型 10/15/5/10；T7 五类 5/3/3/2/3；V3 Schema strict 0 ERROR、无 quote/evidence_quotes、key_facts 双向一致；鲁棒性 40 六场景 8/8/8/6/6/4；双 LLM agreement + 人工仲裁记录；Dev/Regression/Hidden 40/120/40 且文档无重叠；Phoenix Dataset 可读。
 
 #### Phase 2：评分器与基线
 - **目标**：能对题集打出一套完整指标。
@@ -1333,7 +1333,7 @@ jobs:
 - **DoD**：一次人为制造的"质量退化"能被门禁拦截；PR 上能看到指标 diff。
 
 #### Phase 5：v1.1 扩展与固化
-- **目标**：在 formal-v3.0（500 题）基线上，从"能跑"到"可靠、可复用、可扩展"。
+- **目标**：在 formal-v3.0（240 题）基线上，从"能跑"到"可靠、可复用、可扩展"。
 - **任务**：在 formal-v3.0 之外扩展 Agent 任务（工具调用/多步规划）、跨 workspace 安全测试、可选 corpus-large；nightly 全量 + 趋势曲线；补 judge 校准文档、失败样例库；沉淀成团队可复用的评测 SOP。
 - **交付物**：v1.1 扩展题集、全量基线与趋势看板、评测 SOP 文档、可复现的一键脚本。
 - **DoD**：新同学按 SOP 能在一天内复现任意一次历史实验；扩展有独立版本号且不与 formal-v3.0 混比。
@@ -1508,6 +1508,7 @@ yarn test -- server/__tests__/evals
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| v2.2 | 2026-12-17 | 规模按方案 A 整体砍半控制成本：语料 corpus-full-v2 800 → 400 篇（8×50；格式 103/88/53/156；每领域 10 簇 × 5 篇），出题文档池 160 → 80 篇（8×10；其余 320 篇作检索干扰），正式题 400 → 200（8×25；T1 32/T2 28/T3 40/T4 22/T5 20/T6 18/T7 16/T8 14/T9 10；难度 60/100/40），鲁棒性 100 → 40（6 场景 8/8/8/6/6/4），分集 Dev 40 / Regression-full 120 / Hidden 40（smoke 约 20），judge 校准 40 → 20 题；总评测案例 500 → 240 |
 | v2.1 | 2026-12-17 | 旧 corpus-full 800 篇质量抽查不通过并全量删除（含派生 chunks/知识卡/pilot 题集/artifacts/workspace）；正式语料改为按规则重建 corpus-full-v2（800 篇，新 corpus_id）：Cluster Ledger 驱动 + AI 生成/独立审计 prompt + 程序校验 + 人工抽检，D1–D8 专项约束（实体命名、数值复算、日期合法、版本四处一致、API 状态码、禁止重复/换名克隆/占位残留）；新增 `corpus-generation-rules.md`、`corpus-doc-generate.v1.md`、`corpus-doc-audit.v1.md`；计划阶段重排为 P0–P8（P2 语料重建、P3 选样+知识卡） |
 | v2.0 | 2026-12-17 | pilot-v3.0 最小闭环完成并沉淀：正文第 3 章改为 V3 架构（知识卡 → 混合出题 → validator v3 语义门 → judge 校准 → 真实 RAG 实测），取消 `claim.quote` / `evidence_quotes`，证据以 chunk 原文为准、`key_facts` 结构化；正式题量由 1,000 缩减为 **400 正式 + 100 鲁棒性 = 500**（8 领域 × 50；T1 64/T2 56/T3 80/T4 44/T5 40/T6 36/T7 32/T8 28/T9 20；难度 120/200/80；Dev/Regression/Hidden 80/240/80；Regression-smoke 约 40）；出题文档池 160 篇（8×20），语料仍为冻结的 corpus-full 800 篇/8,613 chunks；吸收 pilot 教训（T1 范围限定门、T5 证据跨度与 topN 对齐、T6 query rewrite、D6 英文检索、max_tokens≥8192、judge-answer v2 的 gold evidence/retrieved context 分离与引用拆分）；清理 corpus-small、qset-v1/v2、Schema v1/v2 与旧文档/旧工具/旧数据 |
 
