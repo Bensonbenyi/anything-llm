@@ -40,7 +40,7 @@
 | 席位 | 定案 | 接入方式 | 状态 |
 |---|---|---|---|
 | ① 被测 chat LLM | **glm-5.3-flash** | `LLM_PROVIDER=generic-openai`，basePath `https://open.bigmodel.cn/api/paas/v4` | 已实测（RAG 问答 2 轮成功） |
-| ② LLM-judge | glm-5.3-flash（同款） | harness 直连同一 OpenAI 兼容端点 | 冻结于阶段 04，须过黄金对齐集 κ/Spearman 校准 |
+| ② LLM-judge | **glm-4-flash**（≠ 被测模型） | harness 直连同一 OpenAI 兼容端点（`temperature=0`、`response_format=json_object`） | 阶段 04 已冻结：prompt `judge-rag.v1` / rubric `rag-semantic-v1`；20 题校准 verdict κ=1.0、key_fact κ=0.9305、整体 Spearman=0.849（见 `evals/reports/judge-calibration.md` 与 `evals/evaluators/judge-version.json`） |
 | ③ embedding | **Xenova/bge-small-zh-v1.5**（中文专用 BGE，本地 ONNX，512 维，chunkSize=500 字符） | native embedder（已在 `native/constants.js` 注册；queryPrefix=中文检索指令“为这个句子生成表示以用于检索相关文章：”，passage 不加前缀） | 已实测（白皮书 3 chunks；余弦相似度 0.59~0.75，较英文模型约翻倍） |
 | ④ rerank | **Xenova/ms-marco-MiniLM-L-6-v2**（本地 ONNX，NativeEmbeddingReranker 默认） | 内置，vectorSearchMode=rerank 时启用 | 已实测（rerank 问答 1 轮成功） |
 
@@ -55,8 +55,11 @@
 
 - **当前状态**：workspace `openAiTemp=null` → `resolveTemperature` 返回 undefined → **请求不含 temperature 参数**，实际生效智谱服务端默认。
 - **约束事实**：智谱 OpenAI 兼容接口 temperature 区间为 **(0,1) 开区间，0 不适用**（官方文档明确）；glm-5.3-flash 官方推荐 `temperature: 1`。
-- **决策**：阶段 01 不强设显式温度（避免拍脑袋）；**阶段 04 基线冻结前**做温度敏感性实测（候选 0.01 vs 1），定值后写入本清单并冻结。judge 温度恒为可复现设置（温度参数省略或固定值，随 judge 冻结一并定）。
-- harness 配置面预留：`EVAL_CHAT_MODEL` / `EVAL_CHAT_TEMPERATURE` / `EVAL_JUDGE_MODEL` 三个独立配置项（见选型讨论结论）。
+- **阶段 04 冻结决策**：
+  - 生成：沿用 dataset-version 冻结配置 `temperature=1.0`（glm-5.3-flash 官方推荐值；workspace `openAiTemp=null` 时请求省略温度参数，服务端默认即推荐值；harness 不裁剪 thinking）；
+  - judge：`temperature=0`（glm-4-flash，独立端点调用，prompt/rubric/模型版本冻结于 `evals/evaluators/judge-version.json`）。
+  - 温度敏感性候选（0.01 vs 1）未在本阶段扩大为独立实验，原因是正式题集 `dataset-version.json` 已把生成模型/配置绑定为 `temperature=1.0`，任何温度变更都属于新基线/新 variant（阶段 05 单变量实验再评估）；此处如实记录未执行独立温度扫描。
+- harness 配置面：`--judge-model` / `EVAL_JUDGE_MODEL` 控制 judge 模型（默认 glm-4-flash）；被测生成模型由 `GENERIC_OPEN_AI_MODEL_PREF` 固定为 glm-5.3-flash。
 
 ## 5. 思考内容行为（glm-5.3-flash 实测）
 
@@ -80,6 +83,8 @@
 | UI | http://localhost:6006（200 验证通过） |
 | OTLP | 127.0.0.1:4317（TCP 连通验证通过） |
 | 评测 project | `anythingllm-rag-eval`（已创建；与既有 `claude-code`、`default` 项目隔离） |
+| 阶段 04 Experiment | 数据集 `formal-v3-formal-200`（200 题）/ `formal-v3-robustness`（40 题）；Experiment 名称 `baseline__formal-v3-formal-200__20261218` 等，写回 evaluations + 每题 trace_id 关联 |
+| 持久化 | Docker volume `phoenix_data`（容器重启不丢）；阶段 04 产物索引见 `evals/reports/baseline-formal-200.md` 与 `evals/artifacts/p4/*/phoenix-sync.json` |
 
 ## 7. 关键环境变量（仅名称，值一律不入库不入 trace）
 

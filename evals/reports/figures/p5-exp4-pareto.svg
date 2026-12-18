@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="实验 4：提示词优化质量 vs 时延（帕累托）">
+<rect width="640" height="360" fill="#ffffff"/>
+<text x="64" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#191919">实验 4：提示词优化质量 vs 时延（帕累托）</text>
+<line x1="64" y1="46.0" x2="612" y2="46.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="50.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#666666">0.667</text>
+<line x1="64" y1="110.5" x2="612" y2="110.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="114.5" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#666666">0.664</text>
+<line x1="64" y1="175.0" x2="612" y2="175.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="179.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#666666">0.660</text>
+<line x1="64" y1="239.5" x2="612" y2="239.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="243.5" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#666666">0.656</text>
+<line x1="64" y1="304.0" x2="612" y2="304.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="308.0" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#666666">0.653</text>
+<line x1="64.0" y1="46" x2="64.0" y2="304" stroke="#f0f0f0" stroke-width="1"/>
+<text x="64.0" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#666666">19771</text>
+<line x1="201.0" y1="46" x2="201.0" y2="304" stroke="#f0f0f0" stroke-width="1"/>
+<text x="201.0" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#666666">28599</text>
+<line x1="338.0" y1="46" x2="338.0" y2="304" stroke="#f0f0f0" stroke-width="1"/>
+<text x="338.0" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#666666">37428</text>
+<line x1="475.0" y1="46" x2="475.0" y2="304" stroke="#f0f0f0" stroke-width="1"/>
+<text x="475.0" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#666666">46256</text>
+<line x1="612.0" y1="46" x2="612.0" y2="304" stroke="#f0f0f0" stroke-width="1"/>
+<text x="612.0" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#666666">55084</text>
+<line x1="64" y1="304" x2="612" y2="304" stroke="#999999" stroke-width="1"/>
+<line x1="64" y1="46" x2="64" y2="304" stroke="#999999" stroke-width="1"/>
+<text x="338.0" y="346" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#666666">端到端时延 P95 (ms)</text>
+<text x="16" y="175.0" text-anchor="middle" transform="rotate(-90 16 175.0)" font-family="system-ui, sans-serif" font-size="12" fill="#666666">correctness（Hidden 40 均值）</text>
+<circle cx="539.5" cy="89.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="549.5" y="81.0" font-family="system-ui, sans-serif" font-size="12" fill="#191919">baseline (50410, 0.665)</text>
+<circle cx="136.5" cy="261.0" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="146.5" y="253.0" font-family="system-ui, sans-serif" font-size="12" fill="#191919">concise-prompt (24445, 0.655)</text>
+<rect x="72" y="32" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="87" y="41" font-family="system-ui, sans-serif" font-size="11" fill="#666666">baseline</text>
+<rect x="152" y="32" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="167" y="41" font-family="system-ui, sans-serif" font-size="11" fill="#666666">concise-prompt</text>
+</svg>

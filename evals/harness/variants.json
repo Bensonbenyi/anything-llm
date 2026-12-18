@@ -1,0 +1,91 @@
+{
+  "baseline": {
+    "version": "baseline-v1",
+    "description": "冻结基线：默认 System Prompt，topN=4、similarityThreshold=0.25、vectorSearchMode=default",
+    "require_baseline_retrieval_config": true,
+    "workspace_overrides": {},
+    "system_prompt": {
+      "mode": "unchanged"
+    }
+  },
+  "concise-prompt": {
+    "version": "concise-prompt-v1",
+    "description": "冻结基线检索配置 + 在默认 System Prompt 末尾追加简洁作答约束（只改生成侧变量）",
+    "require_baseline_retrieval_config": true,
+    "workspace_overrides": {},
+    "system_prompt": {
+      "mode": "append_file",
+      "file": "evals/harness/variants/concise-prompt.v1.txt"
+    }
+  },
+  "rerank-on": {
+    "version": "rerank-on-v1",
+    "description": "冻结基线其余配置 + 开启 rerank（vectorSearchMode=rerank）",
+    "require_baseline_retrieval_config": false,
+    "workspace_overrides": {
+      "vectorSearchMode": "rerank"
+    },
+    "system_prompt": {
+      "mode": "unchanged"
+    }
+  },
+  "topn-2": {
+    "version": "topn-2-v1",
+    "description": "冻结基线其余配置 + topN=2",
+    "require_baseline_retrieval_config": false,
+    "workspace_overrides": {
+      "topN": 2
+    },
+    "system_prompt": {
+      "mode": "unchanged"
+    }
+  },
+  "topn-6": {
+    "version": "topn-6-v1",
+    "description": "冻结基线其余配置 + topN=6",
+    "require_baseline_retrieval_config": false,
+    "workspace_overrides": {
+      "topN": 6
+    },
+    "system_prompt": {
+      "mode": "unchanged"
+    }
+  },
+  "topn-8": {
+    "version": "topn-8-v1",
+    "description": "冻结基线其余配置 + topN=8",
+    "require_baseline_retrieval_config": false,
+    "workspace_overrides": {
+      "topN": 8
+    },
+    "system_prompt": {
+      "mode": "unchanged"
+    }
+  },
+  "topn-10": {
+    "version": "topn-10-v1",
+    "description": "冻结基线其余配置 + topN=10",
+    "require_baseline_retrieval_config": false,
+    "workspace_overrides": {
+      "topN": 10
+    },
+    "system_prompt": {
+      "mode": "unchanged"
+    }
+  },
+  "rerank-opt-e1": {
+    "version": "rerank-opt-e1-v1",
+    "description": "E1 rerank 候选上限优化：开启 rerank，并设置 EVAL_RERANK_SEARCH_LIMIT_CAP=20（代码以 env 开关控制，默认 50 不变；临时 patch 实验）",
+    "require_baseline_retrieval_config": false,
+    "workspace_overrides": {
+      "vectorSearchMode": "rerank"
+    },
+    "server_env": {
+      "EVAL_RERANK_SEARCH_LIMIT_CAP": "20"
+    },
+    "notes": "代码级优化对照：对照为 rerank-on（searchLimit 上界 50）；优化版上界 20；其余冻结。",
+    "system_prompt": {
+      "mode": "unchanged"
+    }
+  }
+}

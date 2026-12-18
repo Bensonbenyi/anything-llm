@@ -1,0 +1,166 @@
+{
+  "calibrated_at": "2026-12-18T04:47:13.643Z",
+  "mode": "baseline_model_answers",
+  "judge_version": {
+    "prompt_id": "judge-rag",
+    "prompt_version": "judge-rag.v1",
+    "evaluator_version": "judge-semantic-v1",
+    "rubric_version": "rag-semantic-v1",
+    "prompt_file": "evals/evaluators/prompts/judge-rag.v1.md",
+    "prompt_sha256": "67fb3d81ae238584cf9995f306271e28b17fc0b8e492ba9428196635e5da16f7",
+    "temperature": 0,
+    "model": "glm-4-flash"
+  },
+  "calibration_set_size": 20,
+  "calibration_question_ids": [
+    "v3-t1-d5-0017",
+    "v3-t1-d6-0021",
+    "v3-t2-d6-0019",
+    "v3-t2-d7-0023",
+    "v3-t3-d7-0031",
+    "v3-t3-d8-0036",
+    "v3-t4-d1-0001",
+    "v3-t4-d8-0021",
+    "v3-t5-d2-0002",
+    "v3-t5-d2-0003",
+    "v3-t6-d3-0005",
+    "v3-t6-d3-0006",
+    "v3-t7-d1-0001",
+    "v3-t7-d1-0002",
+    "v3-t7-d2-0004",
+    "v3-t7-d3-0006",
+    "v3-t7-d4-0008",
+    "v3-t8-d4-0007",
+    "v3-t8-d4-0008",
+    "v3-t9-d5-0007"
+  ],
+  "gold_path": "evals/artifacts/p4/judge-calibration-gold.json",
+  "records_path": "evals/artifacts/p4/calib-baseline/runs.jsonl",
+  "verdict": {
+    "gold_distribution": {
+      "pass": 15,
+      "fail": 5
+    },
+    "judge_distribution": {
+      "pass": 15,
+      "fail": 5
+    },
+    "agreement": {
+      "kappa": 1,
+      "accuracy": 1,
+      "n": 20
+    },
+    "pass_vs_not_pass": {
+      "kappa": 1,
+      "accuracy": 1,
+      "n": 20
+    },
+    "disagreements": []
+  },
+  "key_facts": {
+    "total": 39,
+    "agreement_rate": 0.9744,
+    "kappa_3class": {
+      "kappa": 0.9305,
+      "accuracy": 0.9744,
+      "n": 39
+    },
+    "kappa_covered_vs_not": {
+      "kappa": 0.9305,
+      "accuracy": 0.9744,
+      "n": 39
+    },
+    "disagreements": [
+      {
+        "question_id": "v3-t5-d2-0002",
+        "fact_id": "kf-3",
+        "gold": "covered",
+        "judge": "missing"
+      }
+    ]
+  },
+  "scores": {
+    "faithfulness": {
+      "n": 20,
+      "spearman": 0.6098,
+      "note": null,
+      "mean_abs_diff": 0.2075,
+      "gold_mean": 0.9275,
+      "judge_mean": 0.775
+    },
+    "answer_relevance": {
+      "n": 20,
+      "spearman": 0.9324,
+      "note": null,
+      "mean_abs_diff": 0.065,
+      "gold_mean": 0.83,
+      "judge_mean": 0.765
+    },
+    "correctness": {
+      "n": 20,
+      "spearman": 0.9954,
+      "note": null,
+      "mean_abs_diff": 0.025,
+      "gold_mean": 0.785,
+      "judge_mean": 0.76
+    },
+    "key_fact_coverage": {
+      "n": 20,
+      "spearman": 0.9961,
+      "note": null,
+      "mean_abs_diff": 0.0125,
+      "gold_mean": 0.7875,
+      "judge_mean": 0.775
+    },
+    "context_precision": {
+      "n": 0,
+      "spearman": null,
+      "note": "样本量不足3",
+      "mean_abs_diff": null,
+      "gold_mean": null,
+      "judge_mean": 0.7333
+    },
+    "context_recall": {
+      "n": 0,
+      "spearman": null,
+      "note": "样本量不足3",
+      "mean_abs_diff": null,
+      "gold_mean": null,
+      "judge_mean": 0.7
+    },
+    "citation_precision": {
+      "n": 0,
+      "spearman": null,
+      "note": "样本量不足3",
+      "mean_abs_diff": null,
+      "gold_mean": null,
+      "judge_mean": 0.6667
+    },
+    "citation_recall": {
+      "n": 0,
+      "spearman": null,
+      "note": "样本量不足3",
+      "mean_abs_diff": null,
+      "gold_mean": null,
+      "judge_mean": 0.6667
+    }
+  },
+  "overall_continuous": {
+    "spearman": 0.849,
+    "n": 20,
+    "mean_abs_diff": 0.075,
+    "mean_dimension_spearman": 0.8834
+  },
+  "targets": {
+    "verdict_kappa_gte_0_7": true,
+    "pass_kappa_gte_0_7": true,
+    "fact_kappa_gte_0_7": true,
+    "overall_spearman_gte_0_7": true,
+    "mean_dimension_spearman_gte_0_7": true,
+    "any_target_met": true
+  },
+  "notes": [
+    "分类判定目标 κ ≥ 0.7；连续分目标 Spearman ≥ 0.7。",
+    "本模式使用 baseline 真实模型回答；金标由 assistant 按同一 rubric 代理审核（proxy-review），不冒充人类双人标注。"
+  ]
+}

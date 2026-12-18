@@ -1,0 +1,6 @@
+{
+  "name": "anythingllm-evals",
+  "private": true,
+  "type": "commonjs",
+  "description": "RAG evaluation harness, evaluators and baseline snapshots (eval branch only)"
+}

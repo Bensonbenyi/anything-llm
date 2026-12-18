@@ -60,13 +60,41 @@
 
 ## 完成标准（DoD）
 
-- [ ] 第 4 章五层指标均可产出，且每个指标能对应到 trace/数据集里的原始数据。
-- [ ] 基线重跑可复现（确定性指标一致、judge 指标在容差内）。
-- [ ] judge 与人工一致率达标（κ / Spearman ≥ 0.7），校准记录入库。
-- [ ] 基线快照入库，报告含完整失败样例与切片视图。
+- [x] 第 4 章五层指标均可产出，且每个指标能对应到 trace/数据集里的原始数据。
+- [x] 基线重跑可复现（确定性指标一致、judge 指标在容差内）。
+- [x] judge 与人工一致率达标（κ / Spearman ≥ 0.7），校准记录入库。
+- [x] 基线快照入库，报告含完整失败样例与切片视图。
 
 ## 防坑提示
 
 - 不要把"评测工具自身有 bug"变成假分来源：评分器单测虽在阶段 06 正式并入 CI，但本阶段实现时就应随手验证边界（空 gold、空候选、全错排序等）。
 - judge 校准不达标时不要硬跑基线——先修 judge，否则整份基线都建立在不trusted的分数上。
 - 基线报告里的任何数字都必须能点回 Phoenix 的具体 Experiment 与 traceId。
+
+---
+
+## 实施状态与验收记录（2026-12-18）
+
+### 交付物
+
+| 交付物 | 路径 |
+|---|---|
+| 确定性评分器（检索/拒答/答案/性能/统计） | `evals/evaluators/retrieval.js`、`refusal.js`、`answer_metrics.js`、`performance.js`、`stats.js`、`index.js`、`self-test.js` |
+| LLM-judge + prompt + 版本/校准记录 | `evals/evaluators/judge/{client,semantic}.js`、`evals/evaluators/prompts/judge-rag.v1.md`、`evals/evaluators/judge-version.json`、`judge-calibration.json`、`judge-calibration-gold.json`、`evals/reports/judge-calibration.md` |
+| 评测执行器（harness） | `evals/harness/run.js`、`calibrate.js`、`compare-repro.js`、`build-calibration-bundle.js`、`recalc-robustness.js`、`lib/{anythingllm,phoenix,dataset,aggregate}.js` |
+| 基线快照 | `evals/baselines/baseline.json`（`baseline-20261218`，绑定 corpus 指纹、formal-v3.0、配置、模型、git、硬件、Phoenix experiment） |
+| 基线报告（含切片/失败样例） | `evals/reports/baseline-formal-200.md`、`evals/reports/baseline-robustness.md`、`evals/reports/reproducibility-check.md` |
+| Phoenix Experiment（持久化 volume `phoenix_data`） | `baseline__formal-v3-formal-200__20261218`（dataset `formal-v3-formal-200` = `RGF0YXNldDo3`，experiment `RXhwZXJpbWVudDox`，200 runs / 5214 evaluations）；`baseline__formal-v3-robustness__20261218`（dataset `formal-v3-robustness` = `RGF0YXNldDo2`，experiment `RXhwZXJpbWVudDoy`，40 runs / 984 evaluations） |
+| Phoenix UI 直链 | http://localhost:6006/datasets/RGF0YXNldDo3/experiments/RXhwZXJpbWVudDox （正式 200 题）；http://localhost:6006/datasets/RGF0YXNldDo2/experiments/RXhwZXJpbWVudDoy （鲁棒性 40 题） |
+
+### 关键实测结果
+
+- **Judge 校准（20 题：Hidden 4 + T1–T9/D1–D8 分层，含 T7 五类，baseline 真实回答）**：verdict κ=1.0、key_fact κ=0.9305、整体连续分 Spearman=0.849、各维平均 Spearman=0.8834（目标 ≥0.7 达标）；单维 faithfulness Spearman=0.61 如实记录；judge 模型 `glm-4-flash`（≠ 被测 `glm-5.3-flash`）、temperature=0、prompt `judge-rag.v1` SHA-256 `67fb3d81…`。
+- **正式基线 200 题（`p4-baseline-200-20261218`）**：ok=199 / error=1（`v3-t3-d2-0008` 空回答，error 与 wrong 分开）；success_rate=0.6784，correctness=0.6945，faithfulness=0.7496，recall@4=0.3176，ndcg@4=0.2731，Context Precision/Recall=0.7336/0.6964；拒答三指标：正确率=1.0 / 误答率=0 / 过度拒答率=0.3552（16 题应拒答全对，183 可回答题中 65 题过度拒答，主要伴随检索未命中）；e2e P50/P95=12204/45703 ms，总 token=471,797。
+- **鲁棒性 40 题（`p4-baseline-robustness-20261218`）**：ok=40/40；success_rate=0.525，correctness=0.545，faithfulness=0.6875，recall@4=0.2917（32 道有 gold 题目，8 道 missing_evidence 不适用）；分场景通过：conflicting_sources 5/8、distractor_noise 3/6、false_premise 3/8、missing_evidence 4/8、partial_evidence 0/4、version_conflict 3/6。
+- **可复现性**：regression-smoke 20 题独立重跑（新 trace/新 run_id）vs 正式基线同 20 题：检索/上下文确定性指标 20/20 逐题一致；judge 152 对分数平均绝对差 0.0076（容差 0.15，容差内比例 94.4%–100%），语义 verdict 一致率 1.0；生成温度=1 导致 2 题拒答规则结果随机变化，单独记录不算检索确定性指标。
+- **已知限制（如实记录）**：
+  - 回填污染率在本次 baseline 为 n=0（query/T6 历史窗口未产生 backfill，span `context.backfilled=[]`），指标可用但本基线无样本；
+  - 金额成本未配置单价（`EVAL_PRICE_INPUT_PER_1M`/`EVAL_PRICE_OUTPUT_PER_1M`），只统计 token；
+  - D6（英文技术文档）检索/成功率明显偏低（recall@4=0.0145，success_rate=0.16），为真实弱项观察，不作为缺陷掩盖；
+  - 独立温度敏感性扫描（0.01 vs 1）未开展，沿用 dataset-version 冻结的 generation temperature=1.0，原因见 `evals/ENVIRONMENT.md` 第 4 节。

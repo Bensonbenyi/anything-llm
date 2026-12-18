@@ -1,0 +1,47 @@
+{
+  "frozen_at": "2026-12-18",
+  "judge_id": "judge-rag-v1",
+  "prompt_id": "judge-rag",
+  "prompt_version": "judge-rag.v1",
+  "evaluator_version": "judge-semantic-v1",
+  "rubric_version": "rag-semantic-v1",
+  "model": "glm-4-flash",
+  "temperature": 0,
+  "reasoning_effort_note": "glm-4-flash 通过 OpenAI 兼容端点调用，temperature=0、response_format=json_object；judge 模型 ≠ 被测生成模型 glm-5.3-flash",
+  "prompt_file": "evals/evaluators/prompts/judge-rag.v1.md",
+  "prompt_sha256": "67fb3d81ae238584cf9995f306271e28b17fc0b8e492ba9428196635e5da16f7",
+  "calibration": {
+    "set_size": 20,
+    "set_source": "formal-v3.0 judge-calibration-set（Hidden 4 + T1–T9/D1–D8 分层，含 T7 五类）",
+    "gold_source": "assistant proxy-review 按 rag-semantic-v1 rubric 对 baseline 真实回答标注（不冒充人类双人标注）；记录见 evals/artifacts/p4/judge-calibration-gold.json",
+    "calibration_report": "evals/artifacts/p4-judge-calibration/calibration-report.json",
+    "tracked_summary": "evals/evaluators/judge-calibration.json",
+    "verdict_cohen_kappa": 1.0,
+    "pass_vs_not_pass_cohen_kappa": 1.0,
+    "key_fact_kappa": 0.9305,
+    "key_fact_agreement_rate": 0.9744,
+    "overall_spearman": 0.849,
+    "mean_dimension_spearman": 0.8834,
+    "dimension_spearman": {
+      "faithfulness": 0.6098,
+      "answer_relevance": 0.9324,
+      "correctness": 0.9954,
+      "key_fact_coverage": 0.9961,
+      "context_precision": null,
+      "context_recall": null,
+      "citation_precision": null,
+      "citation_recall": null
+    },
+    "targets_met": {
+      "kappa_gte_0_7": true,
+      "spearman_gte_0_7": true,
+      "notes": [
+        "分类判定：verdict κ=1.0、key_fact κ=0.9305（≥0.7）。",
+        "连续分：整体连续分 Spearman=0.849、各维平均 Spearman=0.8834（≥0.7）。",
+        "单维 faithfulness Spearman=0.6098（正例分数饱和、拒答/检索缺失回答的 claim 计数口径差异导致），如实记录，不宣称单维达标。",
+        "context/citation 四维未纳入本轮金标（代理审核材料包未附完整上下文原文），其 judge 输出与确定性引用指标在 baseline 报告中同时留痕。"
+      ]
+    }
+  },
+  "change_policy": "任何 prompt/rubric/模型变更必须升版本并重跑 20 题校准集，否则历史分数不可比。"
+}

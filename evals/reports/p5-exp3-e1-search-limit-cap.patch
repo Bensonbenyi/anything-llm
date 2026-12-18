@@ -1,0 +1,23 @@
+diff --git a/server/utils/vectorDbProviders/lance/index.js b/server/utils/vectorDbProviders/lance/index.js
+index ca068753b..26f82afc6 100644
+--- a/server/utils/vectorDbProviders/lance/index.js
++++ b/server/utils/vectorDbProviders/lance/index.js
+@@ -129,8 +129,17 @@ class LanceDb extends VectorDatabase {
+      * Benchmarks:
+      * On Intel Mac: 2.6 GHz 6-Core Intel Core i7 - 20 docs reranked in ~5.2 sec
+      */
++    // E1 代码优化实验开关：EVAL_RERANK_SEARCH_LIMIT_CAP 未设置时默认上限 50（与原实现一致）
++    const configuredSearchLimitCap = Number(
++      process.env.EVAL_RERANK_SEARCH_LIMIT_CAP || 50
++    );
++    const searchLimitCap =
++      Number.isFinite(configuredSearchLimitCap) &&
++      configuredSearchLimitCap >= topN
++        ? Math.min(50, Math.floor(configuredSearchLimitCap))
++        : 50;
+     const searchLimit = Math.min(
+-      50,
++      searchLimitCap,
+       Math.max(10, topN, Math.ceil(totalEmbeddings * 0.1))
+     );
+     const vectorSearchResults = await withSpan(

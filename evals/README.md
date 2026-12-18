@@ -1,7 +1,7 @@
 # AnythingLLM RAG 评测资产索引
 
 > 评测对象：AnythingLLM RAG 检索 / 生成 / 拒答 / 版本链路 ｜ 平台：Arize Phoenix + OpenTelemetry（OpenInference）
-> 当前状态（2026-12-17）：旧 corpus-full 800 篇因质量抽查不通过已全量删除（含派生数据/旧 workspace/旧 artifacts）。当前进入**正式语料库 v2 重建**：400 篇（8 领域 × 50）+ formal-v3.0 题集（200 正式 + 40 鲁棒性 = 240 题）。
+> 当前状态（2026-12-18）：阶段 03（corpus-full-v2 400 篇 + formal-v3.0 200 正式题 + 40 鲁棒性题）、阶段 04（评分器全集、judge 校准、harness、基线快照与 Phoenix Experiment）与阶段 05（四个样板对比实验：rerank on/off、topN 扫描、代码优化 E1、提示词优化 concise-prompt）已完成。基线快照 `evals/baselines/baseline.json`；阶段 05 总览 `evals/reports/p5-summary.md`，分实验报告 `p5-exp1-rerank-on-off.md` / `p5-exp2-topn-sweep.md` / `p5-exp3-code-opt-e1.md` / `p5-exp4-prompt-opt.md`；Phoenix 评测页 http://localhost:6006/datasets/RGF0YXNldDo3/experiments/RXhwZXJpbWVudDox 。
 
 ## 核心文档
 
@@ -23,7 +23,7 @@
 
 ```
 evals/
-├── README.md / ENVIRONMENT.md
+├── README.md / ENVIRONMENT.md / package.json
 ├── plan/                     # 分阶段实施计划（00–07）
 ├── schema/                   # schema-v3.md + validate_questions_v3.py + samples/v3/（含 fixture-corpus）
 ├── corpus-full/              # 逻辑与规则（语料数据本地生成、gitignore）
@@ -33,6 +33,10 @@ evals/
 │   ├── reports/              # 历史 pilot 经验报告（旧数据已删除，仅作经验记录）
 │   └── ledgers/ sources/ files/ knowledge/ manifest.json source-sha256.json   # 语料 v2 重建后本地数据（❌ git）
 ├── datasets/                 # 本地数据集（❌ gitignore；语料 v2 重建后重新生成）
+├── evaluators/               # 阶段 04 评分器：确定性 + LLM-judge（prompt/版本/校准）
+├── harness/                  # 阶段 04 执行器：run.js / calibrate.js / lib
+├── baselines/                # 基线快照 baseline.json（阶段 04，入库）
+├── reports/                  # 阶段 04 基线报告与 judge 校准记录（入库）
 └── artifacts/                # 本地实验产物（❌ gitignore）
 ```
 
@@ -57,4 +61,16 @@ ls evals/corpus-full/planning/corpus-generation-rules.md \
 
 # 旧语料相关检查确认已清空（应无输出/目录不存在）
 ls evals/corpus-full/sources evals/corpus-full/files evals/datasets 2>/dev/null || true
+
+# 阶段 04：评分器自测 + judge 校准复算（缓存命中，无 LLM 新调用）
+node evals/evaluators/self-test.js
+node evals/harness/calibrate.js --records evals/artifacts/p4/calib-baseline/runs.jsonl \
+  --gold evals/evaluators/judge-calibration-gold.json \
+  --out-dir evals/artifacts/p4-judge-calibration --judge-model glm-4-flash
+
+# 阶段 04：基线报告/快照重聚合与复现性对比
+node evals/harness/run.js --suite formal-v3-formal-200 --variant baseline \
+  --run-id p4-baseline-200-20261218 --out-dir evals/artifacts/p4/p4-baseline-200 \
+  --reaggregate --snapshot-out evals/baselines/baseline.json \
+  --report-out evals/reports/baseline-formal-200.md
 ```
