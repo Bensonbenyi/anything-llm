@@ -3,14 +3,14 @@
  * 从真实灌库结果生成 corpus-full chunk 台账、语料指纹与灌库报告。
  *
  * 数据来源（只读，不写向量库）：
- * - LanceDB 表 rag-eval-corpus-full：真实 chunk（id / text / 元数据）
+ * - LanceDB 表（workspace slug）：真实 chunk（id / text / 元数据）
  * - SQLite workspace_documents + document_vectors：docId / vectorId 映射
  * - server/storage/vector-cache：同一文档 chunk 的原始顺序（用于稳定排序）
- * - evals/artifacts/03-ingest-log.json：逐篇灌库耗时与文档位置
+ * - evals/artifacts/04-ingest-log.json：逐篇灌库耗时与文档位置
  *
  * 用法：
  *   node evals/corpus-full/tools/finalize_ingest.mjs \
- *     --workspace rag-eval-corpus-full \
+ *     --workspace rag-eval-corpus-full-v2 \
  *     --log evals/artifacts/04-ingest-log.json \
  *     --datasets-dir evals/datasets
  */
@@ -34,7 +34,7 @@ const { tokenizeString } = COLLECTOR_REQUIRE("./utils/tokenizer");
 
 function parseArgs(argv) {
   const args = {
-    workspace: "rag-eval-corpus-full",
+    workspace: "rag-eval-corpus-full-v2",
     log: "evals/artifacts/04-ingest-log.json",
     datasetsDir: "evals/datasets",
     db: "server/storage/anythingllm.db",
@@ -171,7 +171,7 @@ if (ledger.length !== expectedChunks)
 if (usedVectorIds.size !== rows.length)
   throw new Error(`Duplicate or missing vector ids in ledger`);
 
-// 7. 计算 80 篇成品文件哈希（语料指纹的稳定部分）
+// 7. 计算 400 篇成品文件哈希（语料指纹的稳定部分）
 const fileHashes = manifest.docs
   .map((doc) => ({
     id: doc.id,
@@ -278,9 +278,15 @@ fs.writeFileSync(
   JSON.stringify(fingerprint, null, 2) + "\n",
   "utf8"
 );
+const sourceShaPath = path.resolve(ROOT, args.corpusDir, "source-sha256.json");
+if (fs.existsSync(sourceShaPath)) {
+  fs.copyFileSync(sourceShaPath, path.join(outDir, "source-sha256.json"));
+}
 
 const report = {
   corpus_id: corpusId,
+  corpus: manifest.corpus || "corpus-full",
+  corpus_version: manifest.corpus_version || "v1",
   workspace: args.workspace,
   workspace_id: workspace.id,
   ingest_method:
@@ -292,11 +298,7 @@ const report = {
   docs_failed: ingestLog.docs.filter((d) => d.status !== "success").length,
   retries: ingestLog.docs.filter((d) => (d.attempts || 1) > 1).length,
   chunk_count: ledger.length,
-  chunk_target_range: [7200, 8800],
-  chunk_over_target: Math.max(0, ledger.length - 8800),
-  chunk_over_target_pct: Number(
-    (Math.max(0, ledger.length - 8800) / 8000 * 100).toFixed(2)
-  ),
+  chunks_per_doc_mean: Number((ledger.length / manifest.docs.length).toFixed(2)),
   ingest_elapsed_ms_total: elapsedMs,
   ingest_elapsed_note:
     "逐篇 HTTP 上传耗时之和，含 collector 解析、切分、embedding 与 LanceDB 写入；不是单独的 embedding 耗时。",
@@ -322,7 +324,7 @@ const report = {
     chunk_count: perCorpus.get(doc.id) || 0,
     elapsed_ms: logById.get(doc.id)?.elapsed_ms || 0,
   })),
-  deviation_note: "corpus-full 目标约 8000 chunk（±10%）。XLSX 工作簿在 collector 中按 sheet 拆分，chunk 按整簿汇总；实际偏差见 per_domain 与 chunk_over_target_pct。",
+  deviation_note: "正式计划 v2 未设固定 chunk 总数目标；灌库完整性以 chunks.jsonl 行数 = LanceDB 行数 = ingest-log chunk 总数三方一致为准。XLSX 工作簿在 collector 中按 sheet 拆分，chunk 按整簿汇总。",
 };
 fs.writeFileSync(
   path.join(outDir, "ingest-report.json"),
@@ -337,7 +339,7 @@ console.log(
       out_dir: path.relative(ROOT, outDir),
       chunks: ledger.length,
       docs: report.docs_success,
-      over_800: report.chunk_over_target,
+      chunks_per_doc_mean: report.chunks_per_doc_mean,
       per_domain: perDomain,
     },
     null,

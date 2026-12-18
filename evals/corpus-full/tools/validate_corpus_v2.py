@@ -76,7 +76,7 @@ SELF_CHECK_FIELDS = [
 ]
 
 RESIDUE_PATTERNS = [
-    ("占位符残留", re.compile(r"\{\{|\}\}")),
+    ("占位符残留", re.compile(r"\{\{[^{}]{0,80}\}\}")),
     ("占位符 XXX", re.compile(r"\bXXX\b")),
     ("占位符 某某", re.compile(r"某某")),
     ("重复后缀 片片", re.compile(r"片片")),
@@ -459,8 +459,11 @@ def validate_corpus_doc(doc: object, ledger: dict | None = None, ledger_path: st
                         issues.append(_issue("xlsx_sheet_invalid", spath, "sheet 必须是对象"))
                         continue
                     issues.extend(_check_required(sheet, ["name", "headers", "rows"], {"name", "headers", "rows"}, spath))
-                    if not _nonempty_str(sheet.get("name")):
+                    sheet_name = sheet.get("name")
+                    if not _nonempty_str(sheet_name):
                         issues.append(_issue("xlsx_sheet_invalid", f"{spath}.name", "sheet name 不能为空"))
+                    elif re.search(r"[\\/?*\[\]:]", sheet_name):
+                        issues.append(_issue("xlsx_sheet_invalid", f"{spath}.name", "sheet name 不得包含 \\ / ? * [ ] : 等非法字符"))
                     headers = sheet.get("headers")
                     rows = sheet.get("rows")
                     if not isinstance(headers, list) or not headers or not all(_nonempty_str(h) for h in headers):

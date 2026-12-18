@@ -34,7 +34,7 @@ DEFAULT_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
 DEFAULT_MODEL = "glm-5.3-flash"
 DEFAULT_CACHE_DIR = ROOT / "evals/artifacts/v3-llm-cache"
 DEFAULT_MANIFEST = ROOT / "evals/corpus-full/manifest.json"
-DEFAULT_CHUNKS = ROOT / "evals/datasets/corpus-full-380f44b069fc/chunks.jsonl"
+DEFAULT_CHUNKS = ROOT / "evals/datasets/corpus-full-v2-0dea63bde9bc/chunks.jsonl"
 DEFAULT_PROMPT = ROOT / "evals/corpus-full/prompts/doc-knowledge-extract.v1.md"
 
 RETRYABLE_HTTP = {429, 500, 502, 503, 504}
@@ -78,15 +78,23 @@ def extract_json(text: str) -> dict:
     if not isinstance(text, str) or not text.strip():
         raise LLMError("模型返回内容为空")
     cleaned = text.strip()
-    fence = re.search(r"```(?:json)?\s*(.*?)```", cleaned, flags=re.S)
-    if fence:
-        cleaned = fence.group(1).strip()
+    # 先直接解析整体 JSON；否则正文里的 Markdown 代码块（```bash ...```）会被误当成围栏截断
     try:
         value = json.loads(cleaned)
         if isinstance(value, dict):
             return value
     except json.JSONDecodeError:
         pass
+    if not cleaned.startswith("{"):
+        fence = re.search(r"```(?:json)?\s*(.*?)```", cleaned, flags=re.S)
+        if fence:
+            fence_body = fence.group(1).strip()
+            try:
+                value = json.loads(fence_body)
+                if isinstance(value, dict):
+                    return value
+            except json.JSONDecodeError:
+                pass
     start = cleaned.find("{")
     end = cleaned.rfind("}")
     if start != -1 and end > start:
@@ -304,7 +312,7 @@ def load_doc_payload(doc_id: str, manifest_path: Path = DEFAULT_MANIFEST, chunks
         "domain": doc["domain"],
         "sub_domain": doc["sub_domain"],
         "format": doc["format"],
-        "doc_version": doc.get("version_label") or "n/a",
+        "doc_version": doc.get("version_label") or doc.get("version") or "n/a",
     }
     return metadata, chunks
 

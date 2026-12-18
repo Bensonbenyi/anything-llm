@@ -1,7 +1,7 @@
-# corpus-full：正式语料库 v2（重建中）
+# corpus-full：正式语料库 v2
 
 > 所属：[阶段 03 评测数据集与题集构建](../plan/03-dataset-construction.md) ｜ 方案依据：[RAG_EVAL_PLAN.md](../../RAG_EVAL_PLAN.md) 第 3 章
-> 状态（2026-12-17）：旧 800 篇 `corpus-full-380f44b069fc` 及全部派生数据（chunks、知识卡、pilot 题集、artifacts、旧 workspace）因质量抽查不通过已全量删除。当前目录只保留逻辑/规则/工具；正式语料库 v2 待按规则重建（400 篇，新 `corpus_id`）。
+> 状态（2026-12-18）：旧 800 篇 `corpus-full-380f44b069fc` 及全部派生数据（chunks、知识卡、pilot 题集、artifacts、旧 workspace）已全量删除且不再沿用。正式语料库 v2 已重建并真实灌库冻结：400 篇（8 领域 × 50），workspace `rag-eval-corpus-full-v2`，`corpus_id=corpus-full-v2-0dea63bde9bc`，5,378 chunks；200 正式题 + 40 鲁棒性题已冻结为 `formal-v3.0`，Phoenix 五个 Dataset 已绑定，阶段 DoD 10/10 通过；详见 `reports/p2-corpus-v2-ingest-report.md`、`reports/p6-robustness-report.md`、`reports/p7-p8-freeze-and-phoenix-report.md`。
 
 ## 目录职责
 

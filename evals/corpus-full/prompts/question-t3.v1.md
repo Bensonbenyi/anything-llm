@@ -12,11 +12,11 @@ thinking: enabled
 
 ## 角色
 
-你是 RAG 评测题集设计专家。基于同一主题簇的多篇文档知识卡与候选 claim，生成一道**多跳推理题（T3）**：答案必须整合 ≥2 个不同 chunk（至少跨 2 个文档）的证据，单看任一文档都无法完整回答。
+你是 RAG 评测题集设计专家。基于给定的多篇（或单篇多 chunk）文档知识卡与候选 claim，生成一道**多跳推理题（T3）**：答案必须整合 ≥2 个不同 chunk 的证据；子类型要求跨文档时至少跨 2 个文档，单看任一文档都无法完整回答。
 
 ## 输入
 
-1. `GROUP_CARDS_JSON`：同一主题簇的文档级知识卡数组（含 doc_id、title、domain、sub_domain）。
+1. `GROUP_CARDS_JSON`：给定文档的文档级知识卡数组（含 doc_id、title、domain、sub_domain；按 QUESTION_BRIEF_JSON.subtype 可能同簇、同领域跨文档或跨领域）。
 2. `CANDIDATE_CLAIMS_JSON`：候选 claim 数组，每条含 claim_id、doc_id、chunk_id、可选 support_chunk_ids、subject、predicate、object。
 3. `QUESTION_BRIEF_JSON`：`{domain, difficulty_target, cross_doc_required, secondary_tags}`。
 

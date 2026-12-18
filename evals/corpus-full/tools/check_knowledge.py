@@ -31,12 +31,15 @@ sys.path.insert(0, str(TOOLS_DIR))
 from knowledge_schema import strip_document_metadata, validate_card  # noqa: E402
 
 DEFAULT_KNOWLEDGE_DIR = ROOT / "evals/corpus-full/knowledge"
-DEFAULT_CHUNKS = ROOT / "evals/datasets/corpus-full-380f44b069fc/chunks.jsonl"
-DEFAULT_SELECTION = ROOT / "evals/corpus-full/planning/pilot-v3-selection.json"
+DEFAULT_CHUNKS = ROOT / "evals/datasets/corpus-full-v2-0dea63bde9bc/chunks.jsonl"
+DEFAULT_SELECTION = ROOT / "evals/corpus-full/planning/formal-v3-selection.json"
 DEFAULT_REPORT = ROOT / "evals/corpus-full/knowledge-check-report.json"
 
 BAD_PREDICATE_PATTERNS = ["成交价的", "弟弟顾在", "并在"]
-PREDICATE_BAD_TAIL_RE = re.compile(r"(的|并在|和|与|及|或|、|，|,|；|;|：|:)$")
+# 仅拦“疑似被截断的虚词尾巴”；避免误伤“目的/之和/参与/涉及”等完整词
+PREDICATE_BAD_TAIL_RE = re.compile(
+    r"(?:(?<!目)的|(?<!之)和|(?<!参)与|(?<!涉)及|并在|、|，|,|；|;|：|:)$"
+)
 PREDICATE_BAD_HEAD_RE = re.compile(r"^([、，,；;：:。.\)）])")
 NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
 
@@ -250,10 +253,13 @@ def main() -> int:
     parser.add_argument("--report", default=str(DEFAULT_REPORT))
     args = parser.parse_args()
 
-    knowledge_dir = Path(args.knowledge_dir)
-    chunks, chunks_by_doc = load_chunks(Path(args.chunks))
+    knowledge_dir = Path(args.knowledge_dir).resolve()
+    chunks_path = Path(args.chunks).resolve()
+    selection_path = Path(args.selection).resolve()
+    report_path = Path(args.report).resolve()
+    chunks, chunks_by_doc = load_chunks(chunks_path)
     chunk_index = {doc_id: {c["chunk_id"] for c in items} for doc_id, items in chunks_by_doc.items()}
-    selection = json.loads(Path(args.selection).read_text(encoding="utf-8"))
+    selection = json.loads(selection_path.read_text(encoding="utf-8"))
     expected_docs = [item["doc_id"] for item in selection.get("documents", [])]
 
     docs_report: list[dict] = []
@@ -267,7 +273,7 @@ def main() -> int:
         path = knowledge_dir / f"{doc_id}.json"
         if not path.exists():
             docs_report.append({
-                "doc_id": doc_id, "file": str(path.relative_to(ROOT)), "status": "missing",
+                "doc_id": doc_id, "file": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path), "status": "missing",
                 "claims": 0, "errors": 1, "warnings": 0,
                 "issues": [{"severity": "ERROR", "code": "card_missing", "claim_id": None, "message": "知识卡文件不存在"}],
             })
@@ -301,9 +307,9 @@ def main() -> int:
     report = {
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "evidence_mode": "chunk_level_with_adjacent_support_chunks",
-        "corpus_id": "corpus-full-380f44b069fc",
+        "corpus_id": "corpus-full-v2-0dea63bde9bc",
         "knowledge_dir": str(knowledge_dir.relative_to(ROOT)) if knowledge_dir.is_relative_to(ROOT) else str(knowledge_dir),
-        "chunks_source": str(Path(args.chunks).relative_to(ROOT)) if Path(args.chunks).is_relative_to(ROOT) else args.chunks,
+        "chunks_source": str(chunks_path.relative_to(ROOT)) if chunks_path.is_relative_to(ROOT) else str(chunks_path),
         "summary": {
             "docs_expected": len(expected_docs),
             "docs_present": len([d for d in docs_report if d["status"] != "missing"]),
@@ -320,7 +326,6 @@ def main() -> int:
         "extra_files": extra_files,
     }
 
-    report_path = Path(args.report)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

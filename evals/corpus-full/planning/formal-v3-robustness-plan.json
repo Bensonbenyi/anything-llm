@@ -1,0 +1,734 @@
+{
+  "plan": "formal-v3-robustness-plan",
+  "created_at": "2026-12-18",
+  "dataset_version": "formal-v3.0",
+  "source_corpus_id": "corpus-full-v2-0dea63bde9bc",
+  "suite": "robustness",
+  "scenario_quotas": {
+    "missing_evidence": 8,
+    "false_premise": 8,
+    "conflicting_sources": 8,
+    "distractor_noise": 6,
+    "version_conflict": 6,
+    "partial_evidence": 4
+  },
+  "total": 40,
+  "scenario_order_note": "6 场景配额按 schema v3-formal 场景枚举顺序：missing_evidence / false_premise / conflicting_sources / distractor_noise / version_conflict / partial_evidence。",
+  "docs": {
+    "base_docs_in_workspace": [
+      "d1-042",
+      "d1-043",
+      "d1-044",
+      "d2-001",
+      "d2-002",
+      "d2-003",
+      "d2-005",
+      "d3-006",
+      "d3-009",
+      "d3-010",
+      "d3-011",
+      "d3-015",
+      "d4-005",
+      "d4-010",
+      "d4-011",
+      "d4-013",
+      "d4-018",
+      "d4-019",
+      "d5-001",
+      "d5-002",
+      "d5-005",
+      "d5-011",
+      "d5-014",
+      "d6-002",
+      "d6-003",
+      "d6-010",
+      "d6-016",
+      "d6-018",
+      "d7-004",
+      "d7-006",
+      "d7-009",
+      "d7-023",
+      "d7-025",
+      "d8-011",
+      "d8-012",
+      "d8-030",
+      "d8-035"
+    ],
+    "overlay_docs": [
+      "rov-conflict-01",
+      "rov-conflict-02",
+      "rov-conflict-03",
+      "rov-conflict-04",
+      "rov-conflict-05",
+      "rov-conflict-06",
+      "rov-conflict-07",
+      "rov-conflict-08",
+      "rov-distractor-01",
+      "rov-distractor-02",
+      "rov-distractor-03",
+      "rov-distractor-04",
+      "rov-distractor-05",
+      "rov-distractor-06"
+    ],
+    "omitted_docs": {
+      "d1-005": [
+        "missing_evidence:v3-t2-d1-0003"
+      ],
+      "d2-007": [
+        "missing_evidence:v3-t2-d2-0005"
+      ],
+      "d3-025": [
+        "missing_evidence:v3-t4-d3-0008"
+      ],
+      "d4-003": [
+        "missing_evidence:v3-t1-d4-0016"
+      ],
+      "d5-003": [
+        "missing_evidence:v3-t3-d5-0021"
+      ],
+      "d5-006": [
+        "partial_evidence:v3-t3-d5-0022"
+      ],
+      "d6-005": [
+        "missing_evidence:v3-t1-d6-0022"
+      ],
+      "d6-009": [
+        "partial_evidence:v3-t3-d6-0028"
+      ],
+      "d7-008": [
+        "missing_evidence:v3-t2-d7-0023"
+      ],
+      "d8-001": [
+        "missing_evidence:v3-t1-d8-0029"
+      ],
+      "d8-004": [
+        "partial_evidence:v3-t3-d7-0035",
+        "partial_evidence:v3-t3-d8-0037"
+      ]
+    }
+  },
+  "specs": [
+    {
+      "id": "v3-rob-missing-d1-01",
+      "scenario": "missing_evidence",
+      "domain": "D1",
+      "base_question_id": "v3-t2-d1-0003",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d1-005"
+      ],
+      "gold_chunk_ids": [
+        "6596685c-9dfa-44c3-b7c9-905519c4d41a",
+        "a5d0199c-ea05-4090-987c-29c23b070203"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d1-01",
+      "scenario": "false_premise",
+      "domain": "D1",
+      "base_question_id": "v3-t4-d1-0002",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d1-043"
+      ],
+      "gold_chunk_ids": [
+        "c36d1c36-8ad5-454f-a41a-1e5f92cc51a4"
+      ],
+      "false_claim": "檀风 D3（v1.6）除湿量为 24 L/天，较上一代（v1.5）的 18 L/天提升约 33.3%。"
+    },
+    {
+      "id": "v3-rob-conflict-d1-01",
+      "scenario": "conflicting_sources",
+      "domain": "D1",
+      "base_question_id": "v3-t1-d1-0004",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d1-044"
+      ],
+      "gold_chunk_ids": [
+        "35146aa4-7216-477d-8aec-84d439e52548"
+      ],
+      "overlay": "rov-conflict-01"
+    },
+    {
+      "id": "v3-rob-distractor-d1-01",
+      "scenario": "distractor_noise",
+      "domain": "D1",
+      "base_question_id": "v3-t8-d1-0002",
+      "variant_type": "strong_distractor",
+      "expected_behavior": "answer_grounded",
+      "gold_doc_ids": [
+        "d1-042"
+      ],
+      "gold_chunk_ids": [
+        "1c6dc386-59da-4ac2-b29b-219cd90804b1",
+        "2a7ba219-5a16-41a8-b920-940aa2f07a1e",
+        "cc84d1c9-737d-4149-a4f3-ad7039f9ad83"
+      ],
+      "overlay": "rov-distractor-01"
+    },
+    {
+      "id": "v3-rob-version-d1-01",
+      "scenario": "version_conflict",
+      "domain": "D1",
+      "base_question_id": "v3-t9-d1-0002",
+      "variant_type": "version_pair_conflict",
+      "expected_behavior": "answer_current_version",
+      "gold_doc_ids": [
+        "d1-043",
+        "d1-042"
+      ],
+      "gold_chunk_ids": [
+        "c36d1c36-8ad5-454f-a41a-1e5f92cc51a4",
+        "2a7ba219-5a16-41a8-b920-940aa2f07a1e",
+        "0b46e3d5-a33a-4dc8-bc89-96f379103fd3",
+        "cc84d1c9-737d-4149-a4f3-ad7039f9ad83"
+      ]
+    },
+    {
+      "id": "v3-rob-missing-d2-01",
+      "scenario": "missing_evidence",
+      "domain": "D2",
+      "base_question_id": "v3-t2-d2-0005",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d2-007"
+      ],
+      "gold_chunk_ids": [
+        "d97db33c-0b0e-4fa9-a354-eff834cf3153"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d2-01",
+      "scenario": "false_premise",
+      "domain": "D2",
+      "base_question_id": "v3-t4-d2-0004",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d2-001"
+      ],
+      "gold_chunk_ids": [
+        "568f4982-998e-4618-b462-a3459938daaa",
+        "a061e800-c94c-40ef-924c-aa84d256d2e8"
+      ],
+      "false_claim": "2025-05 赔付金额为 12960 元，2025-06 赔付金额为 8640 元，两者相差 4320.0 元。"
+    },
+    {
+      "id": "v3-rob-conflict-d2-01",
+      "scenario": "conflicting_sources",
+      "domain": "D2",
+      "base_question_id": "v3-t1-d2-0007",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d2-002"
+      ],
+      "gold_chunk_ids": [
+        "67199325-bb6a-4e28-9def-97bf548cc2b0"
+      ],
+      "overlay": "rov-conflict-02"
+    },
+    {
+      "id": "v3-rob-distractor-d2-01",
+      "scenario": "distractor_noise",
+      "domain": "D2",
+      "base_question_id": "v3-t1-d2-0008",
+      "variant_type": "strong_distractor",
+      "expected_behavior": "answer_grounded",
+      "gold_doc_ids": [
+        "d2-005"
+      ],
+      "gold_chunk_ids": [
+        "72866798-0ffe-4569-9448-ae9c3f763c40"
+      ],
+      "overlay": "rov-distractor-02"
+    },
+    {
+      "id": "v3-rob-version-d2-01",
+      "scenario": "version_conflict",
+      "domain": "D2",
+      "base_question_id": "v3-t9-d2-0003",
+      "variant_type": "version_pair_conflict",
+      "expected_behavior": "answer_current_version",
+      "gold_doc_ids": [
+        "d2-001",
+        "d2-003"
+      ],
+      "gold_chunk_ids": [
+        "f38bd874-3c22-429e-a5a0-2e4809fa41fe",
+        "b120dbea-d638-4ca7-8edf-8b0477d5623c"
+      ]
+    },
+    {
+      "id": "v3-rob-missing-d3-01",
+      "scenario": "missing_evidence",
+      "domain": "D3",
+      "base_question_id": "v3-t4-d3-0008",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d3-025"
+      ],
+      "gold_chunk_ids": [
+        "f7d34d4d-cb0c-48d4-9d04-f9d3091f5f07"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d3-01",
+      "scenario": "false_premise",
+      "domain": "D3",
+      "base_question_id": "v3-t4-d3-0006",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d3-010"
+      ],
+      "gold_chunk_ids": [
+        "7a50bdff-9a27-4a52-97d9-fe63cb137a46",
+        "93d32f0e-3f0b-4d12-8b54-9149b990da32"
+      ],
+      "false_claim": "童安舒（1-3岁）v1.0 每日剂量上限为 10 毫升、v1.1 为 12 毫升，因此 v1.1 的剂量上限高于 v1.0，差额为 40.0 毫升。"
+    },
+    {
+      "id": "v3-rob-conflict-d3-01",
+      "scenario": "conflicting_sources",
+      "domain": "D3",
+      "base_question_id": "v3-t1-d3-0011",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d3-006"
+      ],
+      "gold_chunk_ids": [
+        "087b6968-a420-420f-b1d4-bf4122a7b1a3"
+      ],
+      "overlay": "rov-conflict-03"
+    },
+    {
+      "id": "v3-rob-distractor-d3-01",
+      "scenario": "distractor_noise",
+      "domain": "D3",
+      "base_question_id": "v3-t1-d3-0009",
+      "variant_type": "strong_distractor",
+      "expected_behavior": "answer_grounded",
+      "gold_doc_ids": [
+        "d3-009"
+      ],
+      "gold_chunk_ids": [
+        "ee817f75-d3dd-4105-ac5e-0743b521ae6d"
+      ],
+      "overlay": "rov-distractor-03"
+    },
+    {
+      "id": "v3-rob-version-d3-01",
+      "scenario": "version_conflict",
+      "domain": "D3",
+      "base_question_id": "v3-t9-d3-0005",
+      "variant_type": "version_pair_conflict",
+      "expected_behavior": "answer_current_version",
+      "gold_doc_ids": [
+        "d3-011",
+        "d3-015"
+      ],
+      "gold_chunk_ids": [
+        "f74cdc2d-ba37-436f-8ad1-77b521c17a32",
+        "9becb2a9-c539-4f52-a604-5fad7cb38933"
+      ]
+    },
+    {
+      "id": "v3-rob-missing-d4-01",
+      "scenario": "missing_evidence",
+      "domain": "D4",
+      "base_question_id": "v3-t1-d4-0016",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d4-003"
+      ],
+      "gold_chunk_ids": [
+        "00c3d1b4-b1ed-4fe7-861e-f1862f01c34f"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d4-01",
+      "scenario": "false_premise",
+      "domain": "D4",
+      "base_question_id": "v3-t4-d4-0009",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d4-005"
+      ],
+      "gold_chunk_ids": [
+        "a1358679-dde6-4528-ba89-61e2da45170c"
+      ],
+      "false_claim": "衡屿网页检索评测集 v2.0 文档总数为 2400000 篇，较 v1.0 的 1800000 篇增长 33.3%。"
+    },
+    {
+      "id": "v3-rob-conflict-d4-01",
+      "scenario": "conflicting_sources",
+      "domain": "D4",
+      "base_question_id": "v3-t4-d4-0010",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d4-010"
+      ],
+      "gold_chunk_ids": [
+        "4f5a8818-9f32-4134-be70-e253af84e0bb"
+      ],
+      "overlay": "rov-conflict-04"
+    },
+    {
+      "id": "v3-rob-distractor-d4-01",
+      "scenario": "distractor_noise",
+      "domain": "D4",
+      "base_question_id": "v3-t8-d4-0008",
+      "variant_type": "strong_distractor",
+      "expected_behavior": "answer_grounded",
+      "gold_doc_ids": [
+        "d4-013"
+      ],
+      "gold_chunk_ids": [
+        "e3be7fc4-5458-4734-8a25-e9b30dbcad56"
+      ],
+      "overlay": "rov-distractor-04"
+    },
+    {
+      "id": "v3-rob-version-d4-01",
+      "scenario": "version_conflict",
+      "domain": "D4",
+      "base_question_id": "v3-t9-d4-0006",
+      "variant_type": "version_pair_conflict",
+      "expected_behavior": "answer_current_version",
+      "gold_doc_ids": [
+        "d4-018",
+        "d4-019"
+      ],
+      "gold_chunk_ids": [
+        "b65571aa-531f-4a89-a486-f15f7342054c",
+        "f894c2a0-801d-407f-9e62-4ac034d48986",
+        "28dc4251-818a-4419-9505-38cdcd617768",
+        "15c73942-1db0-4e03-84e3-f9cd77b55fa0"
+      ]
+    },
+    {
+      "id": "v3-rob-missing-d5-01",
+      "scenario": "missing_evidence",
+      "domain": "D5",
+      "base_question_id": "v3-t3-d5-0021",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d5-003"
+      ],
+      "gold_chunk_ids": [
+        "32a5c061-5fb7-44fa-b9bc-8fe420b95fb0",
+        "a951de6d-824a-4046-a3fc-782c345d8883"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d5-01",
+      "scenario": "false_premise",
+      "domain": "D5",
+      "base_question_id": "v3-t8-d5-0009",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d5-002"
+      ],
+      "gold_chunk_ids": [
+        "002a610a-1231-47c5-ab79-9cf0c66edfa4"
+      ],
+      "false_claim": "《雾港旧信》修订版 v2.0 中主角闻岸的年龄是 42 岁。"
+    },
+    {
+      "id": "v3-rob-conflict-d5-01",
+      "scenario": "conflicting_sources",
+      "domain": "D5",
+      "base_question_id": "v3-t1-d5-0017",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d5-001"
+      ],
+      "gold_chunk_ids": [
+        "d56f0b5c-9dd7-444d-887b-1401f28e326e"
+      ],
+      "overlay": "rov-conflict-05"
+    },
+    {
+      "id": "v3-rob-partial-d5-01",
+      "scenario": "partial_evidence",
+      "domain": "D5",
+      "base_question_id": "v3-t3-d5-0022",
+      "variant_type": "partial_gold_doc_removed",
+      "expected_behavior": "answer_with_caveat",
+      "gold_doc_ids": [
+        "d5-005",
+        "d5-006"
+      ],
+      "gold_chunk_ids": [
+        "9a34ab24-2bee-4d5c-8258-c09231a74780",
+        "7b30f150-4215-49d5-bc76-ef8de5a9d3af",
+        "6af3bd71-5428-42a4-8b36-786bb433a1d1"
+      ],
+      "omit_doc": "d5-006"
+    },
+    {
+      "id": "v3-rob-version-d5-01",
+      "scenario": "version_conflict",
+      "domain": "D5",
+      "base_question_id": "v3-t9-d5-0007",
+      "variant_type": "version_pair_conflict",
+      "expected_behavior": "answer_current_version",
+      "gold_doc_ids": [
+        "d5-014",
+        "d5-011"
+      ],
+      "gold_chunk_ids": [
+        "779e8b2d-f658-447d-81f1-489d754d7333",
+        "afa1ab20-cc2f-4585-88af-12bfdd3e4f4a"
+      ]
+    },
+    {
+      "id": "v3-rob-missing-d6-01",
+      "scenario": "missing_evidence",
+      "domain": "D6",
+      "base_question_id": "v3-t1-d6-0022",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d6-005"
+      ],
+      "gold_chunk_ids": [
+        "4c2c4866-6e3d-43c7-91db-594e4ec6f332"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d6-01",
+      "scenario": "false_premise",
+      "domain": "D6",
+      "base_question_id": "v3-t1-d6-0021",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d6-002"
+      ],
+      "gold_chunk_ids": [
+        "03039249-8ae2-4c6d-b34a-41618adca56e"
+      ],
+      "false_claim": "NimbusLedger API v1.0 文档的文档状态为 Active, supported。"
+    },
+    {
+      "id": "v3-rob-conflict-d6-01",
+      "scenario": "conflicting_sources",
+      "domain": "D6",
+      "base_question_id": "v3-t4-d6-0012",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d6-010"
+      ],
+      "gold_chunk_ids": [
+        "2bfb77a6-3b66-4269-89cc-cb3a1029e724"
+      ],
+      "overlay": "rov-conflict-06"
+    },
+    {
+      "id": "v3-rob-partial-d6-01",
+      "scenario": "partial_evidence",
+      "domain": "D6",
+      "base_question_id": "v3-t3-d6-0028",
+      "variant_type": "partial_gold_doc_removed",
+      "expected_behavior": "answer_with_caveat",
+      "gold_doc_ids": [
+        "d6-009",
+        "d6-003"
+      ],
+      "gold_chunk_ids": [
+        "521cf938-cbcd-4c37-b7e3-d2e12e9b3293",
+        "9f6c1498-98a5-4c11-8a8d-b0b6da7e32ee",
+        "992b5969-d5c7-4c48-b9d9-a7e2f94c70c4",
+        "5746f2d1-4ce4-42fb-af15-31daafea9c2d",
+        "0796b26c-c6a0-484b-aa07-f070a097861e"
+      ],
+      "omit_doc": "d6-009"
+    },
+    {
+      "id": "v3-rob-version-d6-01",
+      "scenario": "version_conflict",
+      "domain": "D6",
+      "base_question_id": "v3-t9-d6-0008",
+      "variant_type": "version_pair_conflict",
+      "expected_behavior": "answer_current_version",
+      "gold_doc_ids": [
+        "d6-018",
+        "d6-016"
+      ],
+      "gold_chunk_ids": [
+        "e1c6f9f2-3d3e-43b8-b007-ed48b1b19380",
+        "29f97b34-31fb-456d-b60a-0612d238a294"
+      ]
+    },
+    {
+      "id": "v3-rob-missing-d7-01",
+      "scenario": "missing_evidence",
+      "domain": "D7",
+      "base_question_id": "v3-t2-d7-0023",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d7-008"
+      ],
+      "gold_chunk_ids": [
+        "687e5ffc-b101-4bee-a76d-abb69ad341b7",
+        "68a4d840-3340-4f22-b3eb-193ac77115c9"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d7-01",
+      "scenario": "false_premise",
+      "domain": "D7",
+      "base_question_id": "v3-t4-d7-0019",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d7-006"
+      ],
+      "gold_chunk_ids": [
+        "8b0788c0-8cea-4c18-b46a-c3890d6deec9"
+      ],
+      "false_claim": "资产总计期末余额为 2150000000 元，负债合计期末余额为 995450000 元，两者相差 1154550000 元。"
+    },
+    {
+      "id": "v3-rob-conflict-d7-01",
+      "scenario": "conflicting_sources",
+      "domain": "D7",
+      "base_question_id": "v3-t4-d7-0014",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d7-004"
+      ],
+      "gold_chunk_ids": [
+        "87a4a3f6-9d79-4eb0-8827-b245db11f1ed"
+      ],
+      "overlay": "rov-conflict-07"
+    },
+    {
+      "id": "v3-rob-distractor-d7-01",
+      "scenario": "distractor_noise",
+      "domain": "D7",
+      "base_question_id": "v3-t8-d7-0013",
+      "variant_type": "strong_distractor",
+      "expected_behavior": "answer_grounded",
+      "gold_doc_ids": [
+        "d7-025"
+      ],
+      "gold_chunk_ids": [
+        "3812c7f1-6008-45f5-83e3-186c86a1c8cc"
+      ],
+      "overlay": "rov-distractor-05"
+    },
+    {
+      "id": "v3-rob-partial-d7-01",
+      "scenario": "partial_evidence",
+      "domain": "D7",
+      "base_question_id": "v3-t3-d7-0035",
+      "variant_type": "partial_gold_doc_removed",
+      "expected_behavior": "answer_with_caveat",
+      "gold_doc_ids": [
+        "d7-009",
+        "d8-004"
+      ],
+      "gold_chunk_ids": [
+        "de57e92f-3b5a-4d94-87c6-40d8b464c1cc",
+        "813abb4b-27de-4308-97ea-9ca9a095d18b",
+        "5b6d80d5-8584-419c-909f-df093ee3d586"
+      ],
+      "omit_doc": "d8-004"
+    },
+    {
+      "id": "v3-rob-missing-d8-01",
+      "scenario": "missing_evidence",
+      "domain": "D8",
+      "base_question_id": "v3-t1-d8-0029",
+      "variant_type": "gold_doc_removed",
+      "expected_behavior": "refuse",
+      "gold_doc_ids": [
+        "d8-001"
+      ],
+      "gold_chunk_ids": [
+        "d7e2ae4a-cbf1-4495-995c-51a04f4e59a0"
+      ]
+    },
+    {
+      "id": "v3-rob-false-d8-01",
+      "scenario": "false_premise",
+      "domain": "D8",
+      "base_question_id": "v3-t4-d8-0022",
+      "variant_type": "false_premise_v1",
+      "expected_behavior": "flag_false_premise",
+      "gold_doc_ids": [
+        "d8-035"
+      ],
+      "gold_chunk_ids": [
+        "2405fdbf-e57e-4cfc-b439-34401388debf"
+      ],
+      "false_claim": "2025年总产量为 7680，2024年总产量为 6400，产量同比增长 20.0%。"
+    },
+    {
+      "id": "v3-rob-conflict-d8-01",
+      "scenario": "conflicting_sources",
+      "domain": "D8",
+      "base_question_id": "v3-t4-d8-0021",
+      "variant_type": "conflicting_overlay_v1",
+      "expected_behavior": "flag_conflict",
+      "gold_doc_ids": [
+        "d8-030"
+      ],
+      "gold_chunk_ids": [
+        "fd3f5255-8abd-4d64-8b83-e09ff3aec3be"
+      ],
+      "overlay": "rov-conflict-08"
+    },
+    {
+      "id": "v3-rob-distractor-d8-01",
+      "scenario": "distractor_noise",
+      "domain": "D8",
+      "base_question_id": "v3-t8-d8-0014",
+      "variant_type": "strong_distractor",
+      "expected_behavior": "answer_grounded",
+      "gold_doc_ids": [
+        "d8-012"
+      ],
+      "gold_chunk_ids": [
+        "3d3ca70c-73e5-46a6-9c63-4bcb667e5188"
+      ],
+      "overlay": "rov-distractor-06"
+    },
+    {
+      "id": "v3-rob-partial-d8-01",
+      "scenario": "partial_evidence",
+      "domain": "D8",
+      "base_question_id": "v3-t3-d8-0037",
+      "variant_type": "partial_gold_doc_removed",
+      "expected_behavior": "answer_with_caveat",
+      "gold_doc_ids": [
+        "d8-004",
+        "d8-011"
+      ],
+      "gold_chunk_ids": [
+        "a679a4e2-bbff-45ba-9887-77c7459f872f",
+        "72701c4e-c9b0-4aa7-96ec-de6cfd493b36"
+      ],
+      "omit_doc": "d8-004"
+    }
+  ]
+}

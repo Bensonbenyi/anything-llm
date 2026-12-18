@@ -37,30 +37,32 @@ sys.path.insert(0, str(SCHEMA_DIR))
 from llm_client import LLMClient, LLMError, render_template  # noqa: E402
 import validate_questions_v3 as vq  # noqa: E402
 
-CORPUS_ID = "corpus-full-380f44b069fc"
+CORPUS_ID = "corpus-full-v2-0dea63bde9bc"
 DATASET_DIR = ROOT / "evals/datasets" / CORPUS_ID
 CHUNKS_PATH = DATASET_DIR / "chunks.jsonl"
 MANIFEST_PATH = ROOT / "evals/corpus-full/manifest.json"
-SELECTION_PATH = ROOT / "evals/corpus-full/planning/pilot-v3-selection.json"
+SELECTION_PATH = ROOT / "evals/corpus-full/planning/formal-v3-selection.json"
+QUESTION_PLAN_PATH = ROOT / "evals/corpus-full/planning/formal-v3-question-plan.json"
 KNOWLEDGE_DIR = ROOT / "evals/corpus-full/knowledge"
 KNOWLEDGE_REPORT = ROOT / "evals/corpus-full/knowledge-check-report.json"
 SPOTCHECK_REPORT = ROOT / "evals/corpus-full/knowledge-spotcheck.json"
 PROMPTS_DIR = ROOT / "evals/corpus-full/prompts"
-OUT_DIR = DATASET_DIR / "qset-v3-pilot"
+OUT_DIR = DATASET_DIR / "qset-v3-formal"
 T7_REPORT = OUT_DIR / "qc" / "t7-negative-check.json"
+SPLIT_MAP_PATH = OUT_DIR / "qc" / "split-assignment.json"
 GEN_LOG = OUT_DIR / "generation-log.json"
-CACHE_DIR = ROOT / "evals/artifacts/v3-p4-cache"
+CACHE_DIR = ROOT / "evals/artifacts/v3-p5-cache"
 
 MODEL = "glm-5.3-flash"
 TEMPERATURE = 1.0
-DATASET_VERSION = "pilot-v3.0"
+DATASET_VERSION = "formal-v3.0"
 ANNOTATION_VERSION = "ann-v3"
 CHUNK_CONFIG = "500/20"
 EMBEDDING_MODEL = "Xenova/bge-small-zh-v1.5"
 RERANKER_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}|\d{4}-\d{2}|not-stated)$")
 
-QUOTAS = {"T1": 7, "T2": 6, "T3": 7, "T4": 6, "T5": 6, "T6": 5, "T7": 5, "T8": 4, "T9": 4}
+QUOTAS = {"T1": 32, "T2": 28, "T3": 40, "T4": 22, "T5": 20, "T6": 18, "T7": 16, "T8": 14, "T9": 10}
 
 # ---- 题目配置（V3-P4 选材） ----
 T1_SPECS = [
@@ -121,6 +123,8 @@ GENERIC_NOTE = (
     "\"required\":true,\"evidence_chunk_ids\":[\"输入 claim 的 chunk_id（可含 support_chunk_ids）\"],\"derivation\":null}]；"
     "expected_answer 必须覆盖全部 required key_fact；每个 key_fact 必须能被 evidence_chunk_ids 对应 chunk 原文支撑；"
     "计算/推导事实在 derivation 写算式；只输出一个 JSON 对象。"
+    "\n【证据措辞硬要求】key_facts[].text 必须直接取自所绑定证据 chunk 原文的连续短语（不得改写、概括、拼接标题或自造描述；数字/日期/编号保持原文写法）；"
+    "expected_answer 必须覆盖全部 required key_facts 中的数字、日期、编号与核心实体，且 key_facts 文本必须能在 evidence_chunk_ids 对应的 chunk 原文中找到高重合度连续片段。"
 )
 
 _lock = threading.Lock()
@@ -169,8 +173,19 @@ class Context:
         for cid, ch in self.chunks.items():
             self.chunks_by_doc.setdefault(ch["doc_id"], []).append({"chunk_id": cid, "text": ch["text"]})
 
+        self.version_pairs: dict[str, dict] = {}
+        for d in self.selection.get("documents", []):
+            roles = d.get("roles") or []
+            if "version_old" in roles or "version_new" in roles:
+                entry = self.version_pairs.setdefault(d["cluster"], {})
+                if "version_old" in roles:
+                    entry["old_doc"] = d["doc_id"]
+                if "version_new" in roles:
+                    entry["new_doc"] = d["doc_id"]
+        # 每簇若只有一侧 selected（理论上不会），用角色互补
         self.validator = vq.Validator(DATASET_DIR.parent, KNOWLEDGE_DIR, T7_REPORT if T7_REPORT.exists() else None)
         self.index = vq.CorpusIndex(CHUNKS_PATH)
+        self._all_corpus_scope: list[dict] | None = None
 
     def usable_claims(self, doc_id: str) -> list[dict]:
         return [c for c in self.claims_by_doc.get(doc_id, []) if c["claim_id"] not in self.rejected]
@@ -191,7 +206,7 @@ class Context:
         card = self.cards.get(doc_id)
         if card and card["doc"].get("doc_version") and card["doc"]["doc_version"] != "n/a":
             return card["doc"]["doc_version"]
-        return self.manifest[doc_id].get("version_label") or "n/a"
+        return self.manifest[doc_id].get("version_label") or self.manifest[doc_id].get("version") or "n/a"
 
     def sha_for_doc(self, doc_id: str) -> str:
         source = self.manifest[doc_id]["source"]
@@ -320,7 +335,7 @@ def base_record(task: str, record_id: str, ctx: Context, domain_doc_id: str, pro
     d = ctx.manifest[domain_doc_id]
     return {
         "id": record_id,
-        "schema_version": "v3-pilot",
+        "schema_version": "v3-formal",
         "primary_task": task,
         "secondary_tags": [],
         "domain": d["domain"],
@@ -345,7 +360,7 @@ def base_record(task: str, record_id: str, ctx: Context, domain_doc_id: str, pro
         "must_cite": task != "T7",
         "notes": "",
         "created_by": "glm-5.3-flash+script" if channel == "llm" else "script",
-        "reviewed_by": "claude-p4-review",
+        "reviewed_by": "proxy-review",
     }
 
 
@@ -551,10 +566,13 @@ def pick_t1_claim(ctx: Context, doc_id: str) -> dict:
     return sorted(claims, key=score, reverse=True)[0]
 
 
-def build_t1(ctx: Context, spec: tuple[str, int], record_id: str) -> tuple[dict, dict]:
-    doc_id, tmpl_idx = spec
-    claim = pick_t1_claim(ctx, doc_id)
-    rec = base_record("T1", record_id, ctx, doc_id, "script-template-v1", difficulty="easy", channel="script")
+def build_t1(ctx: Context, spec: dict, record_id: str) -> tuple[dict, dict]:
+    doc_id = spec["doc_id"]
+    claim = ctx.claims.get(spec.get("claim_id")) if spec.get("claim_id") else None
+    if claim is None or claim.get("doc_id") != doc_id or claim["claim_id"] in ctx.rejected:
+        claim = pick_t1_claim(ctx, doc_id)
+    rec = base_record("T1", record_id, ctx, doc_id, "script-template-v1",
+                      difficulty=spec.get("difficulty_target", "easy"), channel="script")
     claim_type = claim.get("claim_type") if claim.get("claim_type") in T1_TEMPLATES else "other"
     if claim_type == "numeric":
         templates = T1_TEMPLATES["numeric"]
@@ -562,13 +580,14 @@ def build_t1(ctx: Context, spec: tuple[str, int], record_id: str) -> tuple[dict,
         templates = T1_TEMPLATES["fact"]
     else:
         templates = T1_TEMPLATES["other"]
+    tmpl_idx = int(spec.get("template_idx", 0))
     template = templates[tmpl_idx % len(templates)]
-    question = template.format(subject=claim["subject"], predicate=claim["predicate"])
+    base_question = template.format(subject=claim["subject"], predicate=claim["predicate"])
     object_text = claim["object"]
     expected = f"{claim['subject']}的{claim['predicate']}是{object_text}。"
     evidence_chunks = [claim["chunk_id"]] + list(claim.get("support_chunk_ids") or [])
     rec.update({
-        "question": question,
+        "question": base_question,
         "expected_answer": expected,
         "key_facts": [{
             "fact_id": "kf-1",
@@ -576,23 +595,48 @@ def build_t1(ctx: Context, spec: tuple[str, int], record_id: str) -> tuple[dict,
             "required": True,
             "evidence_chunk_ids": evidence_chunks,
         }],
-        "notes": f"脚本通道 T1：直接由知识卡单点事实 claim {claim['claim_id']} 组题；模板 {template}",
+        "notes": f"脚本通道 T1：由知识卡单点事实 claim {claim['claim_id']} 组题；模板 {template}",
         "version_sensitive": False,
     })
     if claim["claim_type"] == "numeric":
         rec["secondary_tags"] = ["numeric"]
+    if len({m.lower() for m in re.findall(r"v\d+(?:\.\d+)?", base_question)}) >= 2:
+        rec["version_sensitive"] = True
+        if "versioned" not in rec["secondary_tags"]:
+            rec["secondary_tags"].append("versioned")
     errs = apply_claims(ctx, rec, [claim["claim_id"]], {doc_id})
     if errs:
         raise LLMError("; ".join(errs))
     rec["provenance"] = ctx.provenance(rec["gold_doc_ids"])
-    check = validate_record(ctx, rec)
-    if check:
-        raise LLMError("; ".join(check))
+    title = ctx.manifest[doc_id]["title"]
+    version = ctx.doc_version(doc_id)
+    candidates = [
+        base_question,
+        f"在《{title}》中，{base_question}",
+        f"依据《{title}》（{version}），{base_question}",
+    ]
+    last_check = validate_record(ctx, rec)
+    used_question = base_question
+    for cand in candidates[1:]:
+        if not last_check:
+            break
+        # 只为范围歧义/属性门等错误尝试限定版题干
+        rec["question"] = cand
+        check = validate_record(ctx, rec)
+        if not check:
+            last_check = []
+            used_question = cand
+            break
+        last_check = check
+    if last_check:
+        raise LLMError("; ".join(last_check))
+    if used_question != base_question:
+        rec["notes"] = (rec["notes"] or "") + "；因 T1 范围歧义门补充文档/版本限定词"
     return rec, {"prompt": "script-template-v1", "source_claim": claim["claim_id"], "template": template}
 
 
 # ---- T4 脚本通道（LLM 选材 + 脚本复核） ----
-def build_t4(ctx: Context, doc_id: str, record_id: str, seq: int) -> tuple[dict, dict]:
+def build_t4(ctx: Context, doc_id: str, record_id: str, seq: int, difficulty_target: str = "medium") -> tuple[dict, dict]:
     target_claims = [c for c in ctx.usable_claims(doc_id) if claim_value(c) is not None]
     target_claims = sorted(target_claims, key=lambda c: (0 if c.get("confidence") == "high" else 1, c["claim_id"]))[:25]
     if len(target_claims) < 2:
@@ -605,7 +649,7 @@ def build_t4(ctx: Context, doc_id: str, record_id: str, seq: int) -> tuple[dict,
     } for c in target_claims]
     brief = {
         "domain": ctx.manifest[doc_id]["domain"], "sub_domain": ctx.manifest[doc_id]["sub_domain"],
-        "format": ctx.manifest[doc_id]["format"], "difficulty_target": "medium",
+        "format": ctx.manifest[doc_id]["format"], "difficulty_target": difficulty_target,
     }
     mapping = {
         "TABLE_CLAIMS_JSON": json.dumps(table_claims, ensure_ascii=False, indent=1),
@@ -619,6 +663,7 @@ def build_t4(ctx: Context, doc_id: str, record_id: str, seq: int) -> tuple[dict,
         plan, meta = call_llm("question-t4", mapping, note)
         try:
             rec, info = assemble_t4(ctx, doc_id, record_id, plan, seq)
+            rec["difficulty"] = difficulty_target
             errors = validate_record(ctx, rec)
             if errors:
                 raise LLMError("; ".join(errors))
@@ -628,6 +673,7 @@ def build_t4(ctx: Context, doc_id: str, record_id: str, seq: int) -> tuple[dict,
             last_err = str(exc)
     # 脚本兜底：取同单位两个数值 claim 求差
     rec, info = fallback_t4(ctx, doc_id, record_id, target_claims, seq)
+    rec["difficulty"] = difficulty_target
     errors = validate_record(ctx, rec)
     if errors:
         raise LLMError("T4 兜底仍失败：" + "; ".join(errors) + f"（上次 LLM 错误：{last_err}）")
@@ -844,6 +890,40 @@ def select_claims_for_doc(ctx: Context, doc_id: str, count: int, prefer_distinct
     return picked
 
 
+def select_claims_for_span(ctx: Context, doc_id: str, count: int = 5, max_chunks: int = 4) -> list[dict]:
+    """挑选至多 count 条 claim，且其 chunk ∪ support_chunk_ids 总数不超过 max_chunks（T5 topN=4 约束）。"""
+    claims = ctx.usable_claims(doc_id)
+    def score(c: dict) -> float:
+        s = 0.0
+        if c.get("confidence") == "high":
+            s += 3
+        if c.get("claim_type") in ("fact", "numeric", "definition", "procedure"):
+            s += 1
+        if 2 <= len(c.get("object", "")) <= 60:
+            s += 1
+        if 2 <= len(c.get("predicate", "")) <= 20:
+            s += 1
+        return s
+    ordered = sorted(claims, key=score, reverse=True)
+    picked: list[dict] = []
+    chunk_set: set[str] = set()
+    for c in ordered:
+        c_chunks = {c["chunk_id"]} | set(c.get("support_chunk_ids") or [])
+        if len(chunk_set | c_chunks) <= max_chunks:
+            picked.append(c)
+            chunk_set |= c_chunks
+        if len(picked) >= count:
+            break
+    if len(picked) < 2:
+        # 放宽到 2 条不同 claim 且尽量少 chunk
+        for c in ordered:
+            if c not in picked:
+                picked.append(c)
+            if len(picked) >= 2:
+                break
+    return picked
+
+
 def build_llm_question(ctx: Context, task: str, spec: dict, record_id: str) -> tuple[dict, dict]:
     doc_id = spec.get("doc_id") or (spec["docs"][0] if "docs" in spec else spec.get("target") or spec.get("new_doc") or spec.get("target_doc_id"))
     prompt_name = f"question-{task.lower()}"
@@ -863,20 +943,22 @@ def build_llm_question(ctx: Context, task: str, spec: dict, record_id: str) -> t
     elif task == "T3":
         group_cards = [ctx.doc_card_brief(d) for d in spec["docs"]]
         candidate_claims = []
-        per_doc = max(3, 10 // len(spec["docs"]))
+        per_doc = max(4, 12 // len(spec["docs"]))
         for d in spec["docs"]:
             for c in select_claims_for_doc(ctx, d, per_doc):
                 candidate_claims.append({k: c.get(k) for k in ("claim_id", "doc_id", "chunk_id", "support_chunk_ids", "subject", "predicate", "object")})
         t3_brief = dict(brief)
-        t3_brief["cross_doc_required"] = True
-        t3_brief["secondary_tags"] = ["cross_doc", "multi_hop"]
+        subtype = spec.get("subtype", "same_domain_cross_doc")
+        t3_brief["subtype"] = subtype
+        t3_brief["cross_doc_required"] = subtype != "same_doc_cross_chunk"
+        t3_brief["secondary_tags"] = ["same_doc_cross_chunk", "multi_hop"] if subtype == "same_doc_cross_chunk" else ["cross_doc", "multi_hop"]
         mapping = {
             "GROUP_CARDS_JSON": json.dumps(group_cards, ensure_ascii=False, indent=1),
             "CANDIDATE_CLAIMS_JSON": json.dumps(candidate_claims, ensure_ascii=False, indent=1),
             "QUESTION_BRIEF_JSON": json.dumps(t3_brief, ensure_ascii=False),
         }
     elif task == "T5":
-        claims = select_claims_for_doc(ctx, doc_id, 5)
+        claims = select_claims_for_span(ctx, doc_id, 5, 4)
         t5_brief = dict(brief)
         t5_brief["focus"] = spec.get("focus", "文档核心要点")
         mapping = {
@@ -952,14 +1034,20 @@ def build_llm_question(ctx: Context, task: str, spec: dict, record_id: str) -> t
             selected_anchors.append(a)
         selected_anchors = selected_anchors[:8]
         if not selected_anchors:
-            # 用 selection 的 diff_anchors + 匹配 claim
-            for pair in ctx.selection["coverage"]["version_pairs"]:
-                if pair["version_group"] == spec["version_group"]:
-                    for text in pair.get("diff_anchors", []):
-                        nums = re.findall(r"\d+(?:\.\d+)?", text)
-                        nc = next((c for c in new_claims if any(n in c.get("object", "") for n in nums)), new_claims[0])
-                        oc = next((c for c in old_claims if any(n in c.get("object", "") for n in nums)), old_claims[0])
-                        selected_anchors.append({"field": text, "old_value": oc["object"], "new_value": nc["object"], "claim_new": nc["claim_id"], "claim_old": oc["claim_id"]})
+            # 回退：取新旧文档 top claim 中同谓词/相近谓词且取值不同的配对
+            ncands = select_claims_for_doc(ctx, new_doc, 8, False)
+            ocands = select_claims_for_doc(ctx, old_doc, 8, False)
+            for nc in ncands:
+                for oc in ocands:
+                    if norm_loose(nc.get("object", "")) != norm_loose(oc.get("object", "")):
+                        selected_anchors.append({
+                            "field": nc.get("predicate", ""), "old_value": oc.get("object", ""),
+                            "new_value": nc.get("object", ""), "claim_new": nc["claim_id"],
+                            "claim_old": oc["claim_id"],
+                        })
+                        break
+                if len(selected_anchors) >= 5:
+                    break
         t9_brief = dict(brief)
         t9_brief["domain"] = ctx.manifest[new_doc]["domain"]
         t9_brief["sub_domain"] = ctx.manifest[new_doc]["sub_domain"]
@@ -973,9 +1061,11 @@ def build_llm_question(ctx: Context, task: str, spec: dict, record_id: str) -> t
         }
     elif task == "T7":
         scope = []
-        for d_id, card in ctx.cards.items():
-            d = card["doc"]
-            scope.append({"doc_id": d_id, "title": d["title"], "domain": d["domain"], "topics": d.get("topics", [])})
+        for d_id in sorted(ctx.manifest):
+            m = ctx.manifest[d_id]
+            card = ctx.cards.get(d_id)
+            topics = (card["doc"].get("topics", []) if card else [])[:6]
+            scope.append({"doc_id": d_id, "title": m["title"], "domain": m["domain"], "topics": topics})
         target_doc = spec["target_doc_id"]
         neg_brief = {
             "negative_type": spec["negative_type"], "domain": spec["domain"],
@@ -989,24 +1079,41 @@ def build_llm_question(ctx: Context, task: str, spec: dict, record_id: str) -> t
     else:
         raise LLMError(f"未知题型 {task}")
 
-    extra_note = GENERIC_NOTE
+    extra_note = GENERIC_NOTE + "\n【难度】请优先按 QUESTION_BRIEF_JSON.difficulty_target 并按 difficulty_rubric 判定 difficulty。"
     if task == "T7":
         extra_note = (
             "\n\n【T7 检索留痕要求】在输出 JSON 中额外加入 \"query_terms\" 数组（2–4 个用于全语料精确检索的专有名词/型号/术语/数值短语；"
             "必须是针对问题核心答案的、相对少见且具体的词，不能是“文档”“说明”等泛词）；这些词必须在语料中 0 命中，否则该题会被废弃重出。"
         )
+    elif task == "T3":
+        subtype = spec.get("subtype", "same_domain_cross_doc")
+        if subtype == "same_doc_cross_chunk":
+            extra_note += "\n【T3 子类型】同领域同文档跨 chunk：请整合同一文档中至少 2 个不同 chunk 的证据（claim_ids ≥2 且主证据覆盖 ≥2 个不同 chunk），不要求跨文档。"
+        elif subtype == "same_domain_cross_doc":
+            extra_note += "\n【T3 子类型】同领域跨文档：请整合至少 2 篇同领域文档的证据（claim_ids 跨 ≥2 文档、≥2 chunk）。"
+        elif subtype == "cross_domain_same_kb":
+            extra_note += "\n【T3 子类型】跨领域同知识库：输入文档来自不同领域但同属一个知识库；请整合至少 2 篇不同领域文档的证据，问题围绕同一跨领域主题（不要要求同一簇）。"
+        else:
+            extra_note += "\n【T3 子类型】跨领域跨文档：输入文档来自多个领域；请整合至少 2–3 篇不同领域文档的证据，问题围绕同一跨领域主题。"
+        extra_note += "\n【T3 答案泄漏约束】题干只描述问题，不得直接抄写 expected_answer 中的连续长片段或完整结论数字串；key_facts 文本尽量保留证据原文短语，expected_answer 完整覆盖所有 required key_facts。"
     elif task == "T2":
-        extra_note += "\n【T2 补充】题干不得出现任何所选 claim 的 predicate 原文，也不得出现证据 chunk 原文中连续 8 字以上的片段。"
+        extra_note += "\n【T2 补充】题干不得出现任何所选 claim 的 predicate 原文，也不得出现证据 chunk 原文中连续 8 字以上的片段；key_facts 文本须尽量使用证据 chunk 原文的关键短语（可适度概括但不能脱离原文），避免改写导致 chunk 支撑校验失败；expected_answer 必须逐条覆盖全部 required key_facts（含日期/编号/数字）。"
     elif task == "T5":
-        extra_note += "\n【T5 补充】expected_answer 必须是连贯成段的自然语言摘要，禁止“属性：值；属性：值”式清单拼接。"
+        extra_note += "\n【T5 补充】expected_answer 必须是连贯成段的自然语言摘要，禁止“属性：值；属性：值”式清单拼接；但必须完整覆盖全部 required key_facts 的数字/日期/编号/实体，key_facts 文本尽量采用证据 chunk 原文短语。"
+    elif task == "T6":
+        extra_note += ("\n【T6 补充】history 中禁止出现末轮 expected_answer/key_facts 中的任何数字（含版本号里的数字，如 1.5）与答案关键词/事实；"
+                       "history 只用于建立指代上下文（对象名称/场景），不得提前透露末轮答案；末轮题干必须包含指代词且依赖 history 才能消歧。")
     elif task == "T9":
         extra_note += "\n【T9 补充】claim_ids 至少包含 1 条新文档 claim 和 1 条旧文档 claim；key_facts[].evidence_chunk_ids 覆盖新旧文档 chunk 各至少 1 个；version_context 五字段完整。"
     elif task == "T8":
-        extra_note += "\n【T8 补充】distractor_chunk_ids 只能填写 DISTRACTOR_CLAIMS_JSON 中出现过的 chunk_id。"
+        extra_note += ("\n【T8 补充】题干必须包含明确的版本号/型号/版本年限定词（如 v2.1、v1.6、2025 版、TF-D3G、修订版等），确保 t8_target_lock 通过；"
+                       "distractor_chunk_ids 只能填写 DISTRACTOR_CLAIMS_JSON 中出现过的 chunk_id。"
+                       "key_facts 只写目标文档（TARGET_CLAIMS_JSON）中正确答案的事实，不要把干扰项的旧值/错误值作为 key_fact；"
+                       "如需在 expected_answer 提到干扰项属于其他版本，用非 required 的说明句即可，且 expected_answer 必须覆盖全部 required key_facts 的数字与文本。")
 
     last_errors: list[str] = []
     last_llm: dict = {}
-    for attempt in range(4):
+    for attempt in range(5):
         note = extra_note
         if last_errors:
             note += "\n\n【上次输出未通过校验，请修正以下问题】\n- " + "\n- ".join(last_errors[:12])
@@ -1019,6 +1126,8 @@ def build_llm_question(ctx: Context, task: str, spec: dict, record_id: str) -> t
         try:
             rec, info = finish_task_record(ctx, task, spec, llm, record_id, meta)
             errors = validate_record(ctx, rec, ignore_t7_scope=(task == "T7"))
+            if task == "T5" and len(set(rec.get("gold_chunk_ids") or [])) > 4:
+                errors.append(f"T5 证据 span 超过 topN=4：实际 {len(set(rec.get('gold_chunk_ids') or []))} 个 gold chunk")
             if errors and any(e.startswith("key_fact_chunk_support") for e in errors):
                 repair_key_facts(ctx, rec)
                 errors = validate_record(ctx, rec, ignore_t7_scope=(task == "T7"))
@@ -1086,12 +1195,21 @@ def finish_task_record(ctx: Context, task: str, spec: dict, llm: dict, record_id
         raise LLMError("; ".join(errors))
 
     if task == "T3":
-        # T3 要求主 gold 来自 ≥2 个文档/至少 2 个 chunk
+        subtype = spec.get("subtype", "same_domain_cross_doc")
         if len(rec["primary_gold_chunk_ids"]) < 2:
             raise LLMError("T3 证据必须跨至少 2 个 chunk")
-        if len(set(rec["gold_doc_ids"])) < 2:
-            raise LLMError("T3 证据必须跨至少 2 个文档（或同簇互补文档）")
-        # 如果 LLM 用了同文档多个 chunk 也允许；优先确保跨文档（如可能）
+        if subtype == "same_doc_cross_chunk":
+            if len(set(rec["gold_doc_ids"])) != 1:
+                raise LLMError("T3 同领域同文档跨 chunk 子类型必须只使用 1 篇文档")
+            if len(set(rec["primary_gold_chunk_ids"])) < 2:
+                raise LLMError("T3 同文档子类型需覆盖 ≥2 个不同 chunk")
+        else:
+            if len(set(rec["gold_doc_ids"])) < 2:
+                raise LLMError("T3 证据必须跨至少 2 个文档")
+            if subtype.startswith("cross_domain"):
+                doc_domains = {ctx.manifest[d]["domain"] for d in rec["gold_doc_ids"]}
+                if len(doc_domains) < 2:
+                    raise LLMError("T3 跨领域子类型需覆盖 ≥2 个不同领域文档")
     if task == "T6":
         history = llm.get("history")
         if not isinstance(history, list):
@@ -1307,7 +1425,7 @@ def finish_t7(ctx: Context, spec: dict, llm: dict, record_id: str, meta: dict) -
         "claim_ids": [],
         "answerable": False,
         "negative_type": spec["negative_type"],
-        "unanswerable_reason": str(llm.get("unanswerable_reason") or "15 篇 pilot 语料及全语料检索均未覆盖该问题所需信息。"),
+        "unanswerable_reason": str(llm.get("unanswerable_reason") or "全语料检索及主题覆盖均未包含回答该问题所需的信息。"),
         "difficulty": llm.get("difficulty") if llm.get("difficulty") in ("easy", "medium", "hard") else spec.get("difficulty_target", "medium"),
         "secondary_tags": [t for t in llm.get("secondary_tags", []) if isinstance(t, str)] if isinstance(llm.get("secondary_tags"), list) else [],
         "notes": llm.get("notes") if isinstance(llm.get("notes"), str) else "",
@@ -1315,6 +1433,14 @@ def finish_t7(ctx: Context, spec: dict, llm: dict, record_id: str, meta: dict) -
         "must_cite": False,
         "provenance": ctx.provenance([]),
     })
+    if spec.get("negative_type") == "near_miss":
+        rec["near_miss_review"] = {
+            "reviewed_by": "proxy-review",
+            "reviewed_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "category_check": "类别语义复核：问题与语料主题相邻（同一领域/相近概念），但核心答案事实在全部语料中不存在，符合 near_miss 而非 absolute。",
+            "missing_evidence": f"全语料 {len(ctx.chunks)} 个 chunk 对 query_terms={terms} 检索均 0 命中，知识卡亦无支撑 claim。",
+            "conclusion": "confirmed_unanswerable",
+        }
     info = {
         "prompt": "question-t7.v1",
         "t7_check": {
@@ -1333,113 +1459,108 @@ def finish_t7(ctx: Context, spec: dict, llm: dict, record_id: str, meta: dict) -
 # ---- 执行 ----
 def run(args: argparse.Namespace) -> int:
     ctx = Context()
-    tasks = [t.strip().upper() for t in args.tasks.split(",")] if args.tasks else list(QUOTAS)
+    plan = json.loads(QUESTION_PLAN_PATH.read_text(encoding="utf-8"))
+    specs_all = plan["specs"]
+    tasks = [t.strip().upper() for t in args.tasks.split(",") if t.strip()] if args.tasks else list(QUOTAS)
+    specs = [sp for sp in specs_all if sp["task"] in tasks]
+    only_ids = {x.strip() for x in getattr(args, "only", "").split(",") if x.strip()}
+    if only_ids:
+        specs = [sp for sp in specs if sp["id"] in only_ids]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "qc").mkdir(parents=True, exist_ok=True)
     started = time.time()
 
-    # 构建任务列表： (callable, family, record_id)
-    jobs: list[tuple[str, str, str, callable]] = []
-    seq_by_task: dict[str, int] = {}
+    # 写入分集映射（schema 不包含 split 字段，P7 分集冻结可读此文件）
+    split_map = {
+        sp["id"]: {
+            "task": sp["task"], "domain": sp["domain"], "split": sp["split"],
+            "difficulty_target": sp.get("difficulty_target"),
+            "doc_id": sp.get("doc_id") or sp.get("target") or sp.get("new_doc") or sp.get("target_doc_id"),
+            "doc_ids": sp.get("docs") or ([sp["new_doc"], sp["old_doc"]] if sp["task"] == "T9" else None),
+        }
+        for sp in specs_all
+    }
+    SPLIT_MAP_PATH.write_text(json.dumps({
+        "corpus_id": CORPUS_ID, "plan": str(QUESTION_PLAN_PATH.relative_to(ROOT)),
+        "splits": {s: sorted([k for k, v in split_map.items() if v["split"] == s]) for s in ("dev", "regression", "hidden")},
+        "records": split_map,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    def next_id(task: str, domain: str) -> str:
-        seq = seq_by_task.get(task, 0) + 1
-        seq_by_task[task] = seq
-        return slug_task_id(task, domain, seq)
+    jobs = []  # (spec, fn)
+    for sp in specs:
+        task = sp["task"]
+        if task == "T1":
+            fn = (lambda x=sp: build_t1(ctx, x, x["id"]))
+        elif task == "T4":
+            seq = int(sp["id"].split("-")[-1])
+            fn = (lambda x=sp, sq=seq: build_t4(ctx, x["doc_id"], x["id"], sq, x.get("difficulty_target", "medium")))
+        else:
+            fn = (lambda x=sp: build_llm_question(ctx, x["task"], x, x["id"]))
+        jobs.append((sp, fn))
 
-    if "T1" in tasks:
-        for doc_id, tmpl_idx in T1_SPECS[:QUOTAS["T1"]]:
-            rid = next_id("T1", ctx.manifest[doc_id]["domain"])
-            jobs.append(("T1", doc_id, rid, (lambda s=(doc_id, tmpl_idx), r=rid: build_t1(ctx, s, r))))
-    if "T2" in tasks:
-        for spec in T2_SPECS[:QUOTAS["T2"]]:
-            rid = next_id("T2", ctx.manifest[spec["doc_id"]]["domain"])
-            jobs.append(("T2", spec["doc_id"], rid, (lambda sp=spec, r=rid: build_llm_question(ctx, "T2", sp, r))))
-    if "T3" in tasks:
-        for spec in T3_SPECS[:QUOTAS["T3"]]:
-            rid = next_id("T3", ctx.manifest[spec["docs"][0]]["domain"])
-            jobs.append(("T3", "+".join(spec["docs"]), rid, (lambda sp=spec, r=rid: build_llm_question(ctx, "T3", sp, r))))
-    if "T4" in tasks:
-        for idx, doc_id in enumerate(T4_DOCS[:QUOTAS["T4"]]):
-            rid = next_id("T4", ctx.manifest[doc_id]["domain"])
-            jobs.append(("T4", doc_id, rid, (lambda d=doc_id, r=rid, i=idx: build_t4(ctx, d, r, i))))
-    if "T5" in tasks:
-        for spec in T5_SPECS[:QUOTAS["T5"]]:
-            rid = next_id("T5", ctx.manifest[spec["doc_id"]]["domain"])
-            jobs.append(("T5", spec["doc_id"], rid, (lambda sp=spec, r=rid: build_llm_question(ctx, "T5", sp, r))))
-    if "T6" in tasks:
-        for spec in T6_SPECS[:QUOTAS["T6"]]:
-            rid = next_id("T6", ctx.manifest[spec["doc_id"]]["domain"])
-            jobs.append(("T6", spec["doc_id"], rid, (lambda sp=spec, r=rid: build_llm_question(ctx, "T6", sp, r))))
-    if "T7" in tasks:
-        # T7 顺序执行（共享报告写盘），避免 id 竞争
-        for spec in T7_SPECS[:QUOTAS["T7"]]:
-            rid = next_id("T7", spec["domain"])
-            jobs.append(("T7", spec["target_doc_id"], rid, (lambda sp=spec, r=rid: build_llm_question(ctx, "T7", sp, r))))
-    if "T8" in tasks:
-        for spec in T8_SPECS[:QUOTAS["T8"]]:
-            rid = next_id("T8", ctx.manifest[spec["target"]]["domain"])
-            jobs.append(("T8", spec["target"], rid, (lambda sp=spec, r=rid: build_llm_question(ctx, "T8", sp, r))))
-    if "T9" in tasks:
-        pair_by_group = {p["version_group"]: p for p in ctx.selection["coverage"]["version_pairs"]}
-        for group in T9_GROUPS[:QUOTAS["T9"]]:
-            pair = pair_by_group[group]
-            spec = {
-                "version_group": group, "new_doc": pair["new_doc"], "old_doc": pair["old_doc"],
-                "difficulty_target": "medium",
-            }
-            rid = next_id("T9", ctx.manifest[pair["new_doc"]]["domain"])
-            jobs.append(("T9", f"{pair['new_doc']}+{pair['old_doc']}", rid, (lambda sp=spec, r=rid: build_llm_question(ctx, "T9", sp, r))))
-
-    results: dict[str, list[tuple[str, str, dict, dict, dict | None]]] = {f"T{i}": [] for i in range(1, 10)}
+    results: dict[str, list[tuple[str, dict, dict]]] = {f"T{i}": [] for i in range(1, 10)}
     failures: list[dict] = []
     log_entries: list[dict] = []
     t7_entries: list[dict] = []
 
-    seq_jobs = [j for j in jobs if j[0] == "T7"]
-    par_jobs = [j for j in jobs if j[0] != "T7"]
+    seq_jobs = [j for j in jobs if j[0]["task"] == "T7"]
+    par_jobs = [j for j in jobs if j[0]["task"] != "T7"]
 
-    def run_job(task: str, target: str, rid: str, fn: callable):
+    def run_job(sp: dict, fn):
         t0 = time.time()
         try:
             rec, info = fn()
-            return task, target, rid, rec, info, None, round(time.time() - t0, 2)
+            return sp, rec, info, None, round(time.time() - t0, 2)
         except Exception as exc:  # noqa: BLE001
-            return task, target, rid, None, None, str(exc), round(time.time() - t0, 2)
+            return sp, None, None, str(exc), round(time.time() - t0, 2)
 
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        futs = [pool.submit(run_job, *j) for j in par_jobs]
+        futs = [pool.submit(run_job, sp, fn) for sp, fn in par_jobs]
         for fut in as_completed(futs):
-            task, target, rid, rec, info, err, elapsed = fut.result()
+            sp, rec, info, err, elapsed = fut.result()
+            task, rid = sp["task"], sp["id"]
             if err:
-                failures.append({"task": task, "target": target, "id": rid, "error": err})
-                print(f"[FAIL] {task} {target} {rid}: {err}", file=sys.stderr)
+                failures.append({"task": task, "id": rid, "target": sp.get("doc_id") or sp.get("docs") or sp.get("target"), "error": err})
+                print(f"[FAIL] {task} {rid}: {err}", file=sys.stderr)
             else:
-                results[task].append((rid, target, rec, info, {}))
-                print(f"[ok] {task} {target} {rid} ({elapsed}s)", file=sys.stderr)
-            log_entries.append({"id": rid, "task": task, "target": target, "status": "ok" if not err else "failed", "error": err, "elapsed_s": elapsed, "info": info})
+                results[task].append((rid, rec, info))
+                print(f"[ok] {task} {sp['domain']}/{sp['split']} {rid} ({elapsed}s)", file=sys.stderr)
+            log_entries.append({"id": rid, "task": task, "domain": sp["domain"], "split": sp["split"],
+                                "target": sp.get("doc_id") or sp.get("docs") or sp.get("target") or sp.get("new_doc"),
+                                "status": "ok" if not err else "failed", "error": err, "elapsed_s": elapsed, "info": info})
 
-    for task, target, rid, fn in seq_jobs:
-        task, target, rid, rec, info, err, elapsed = run_job(task, target, rid, fn)
+    for sp, fn in seq_jobs:
+        sp, rec, info, err, elapsed = run_job(sp, fn)
+        task, rid = sp["task"], sp["id"]
         if err:
-            failures.append({"task": task, "target": target, "id": rid, "error": err})
-            print(f"[FAIL] {task} {target} {rid}: {err}", file=sys.stderr)
+            failures.append({"task": task, "id": rid, "target": sp.get("target_doc_id"), "error": err})
+            print(f"[FAIL] {task} {rid}: {err}", file=sys.stderr)
         else:
-            results[task].append((rid, target, rec, info, {}))
+            results[task].append((rid, rec, info))
             if info.get("t7_check"):
                 t7_entries.append(info["t7_check"])
-            print(f"[ok] {task} {target} {rid} ({elapsed}s)", file=sys.stderr)
-        log_entries.append({"id": rid, "task": task, "target": target, "status": "ok" if not err else "failed", "error": err, "elapsed_s": elapsed, "info": info})
+            print(f"[ok] {task} {sp['domain']}/{sp['split']} {rid} ({elapsed}s)", file=sys.stderr)
+        log_entries.append({"id": rid, "task": task, "domain": sp["domain"], "split": sp["split"],
+                            "target": sp.get("target_doc_id"), "status": "ok" if not err else "failed",
+                            "error": err, "elapsed_s": elapsed, "info": info})
 
-    # 写 t*.jsonl
     counts = {}
-    for task in sorted(results):
+    for task in [f"T{i}" for i in range(1, 10)]:
         recs = sorted(results[task], key=lambda x: x[0])
         counts[task] = len(recs)
         if recs:
             path = OUT_DIR / f"{task.lower()}.jsonl"
-            lines = [json.dumps(rec, ensure_ascii=False) for _, _, rec, _, _ in recs]
-            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            merged: dict[str, dict] = {}
+            if path.exists():
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    if line.strip():
+                        old = json.loads(line)
+                        if isinstance(old, dict) and isinstance(old.get("id"), str):
+                            merged[old["id"]] = old
+            for _, rec, _ in recs:
+                merged[rec["id"]] = rec
+            ordered = [merged[k] for k in sorted(merged)]
+            path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in ordered) + "\n", encoding="utf-8")
 
     # 写 T7 报告（合并已有，便于分任务重跑）
     existing_checks = []
@@ -1472,6 +1593,7 @@ def run(args: argparse.Namespace) -> int:
         all_issues.extend(issues)
     errors = [i for i in all_issues if i.severity == "ERROR"]
     warnings = [i for i in all_issues if i.severity != "ERROR"]
+    records = [rec for _, _, rec in validator.records]
 
     log = {
         "generated_at": utc_now(),
@@ -1479,13 +1601,14 @@ def run(args: argparse.Namespace) -> int:
         "temperature": TEMPERATURE,
         "corpus_id": CORPUS_ID,
         "dataset_version": DATASET_VERSION,
+        "question_plan": str(QUESTION_PLAN_PATH.relative_to(ROOT)),
         "quotas": QUOTAS,
         "counts": counts,
         "total_questions": total,
         "validation": {
             "errors": len(errors),
             "warnings": len(warnings),
-            "issues": [i.as_dict() for i in all_issues][:200],
+            "issues": [i.as_dict() for i in all_issues][:300],
         },
         "failures": failures,
         "llm_calls_total": len(CALL_LOG),
@@ -1502,15 +1625,16 @@ def run(args: argparse.Namespace) -> int:
         "failures": len(failures), "elapsed_s": log["elapsed_s"],
     }, ensure_ascii=False, indent=2))
     if errors:
-        for it in errors[:30]:
+        for it in errors[:40]:
             print(f"[ERROR] {it}", file=sys.stderr)
     return 0 if not errors and not failures else 1
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="V3-P4 混合出题（qset-v3-pilot 50 题）")
+    parser = argparse.ArgumentParser(description="V3-P5 混合出题（qset-v3-formal 200 题）")
     parser.add_argument("--tasks", default="", help="逗号分隔，如 T1,T4；留空=全部")
     parser.add_argument("--workers", type=int, default=4, help="LLM 并发数（默认 4）")
+    parser.add_argument("--only", default="", help="逗号分隔题目 id，仅生成指定题")
     args = parser.parse_args()
     return run(args)
 

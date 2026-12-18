@@ -23,7 +23,7 @@ from pathlib import Path
 
 DEFAULT_CALIBRATION = (
     Path(__file__).resolve().parents[3]
-    / "evals/datasets/corpus-full-380f44b069fc/qset-v3-pilot/judge-calibration-set.jsonl"
+    / "evals/datasets/corpus-full-v2-0dea63bde9bc/qset-v3-formal/judge-calibration-set.jsonl"
 )
 
 
@@ -84,7 +84,7 @@ def score_dims(kind: str) -> list[str]:
             "correctness", "answerability", "evidence_sufficiency",
             "task_fit", "naturalness", "difficulty_accuracy",
         ]
-    return ["answer_evidence_consistency", "key_points_coverage", "citation_accuracy"]
+    return ["answer_evidence_consistency", "key_points_coverage", "citation_source_support", "citation_explicit_accuracy"]
 
 
 def fact_ids_and_status(kind: str, judgment: dict) -> dict[str, str]:

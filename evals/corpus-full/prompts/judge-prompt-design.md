@@ -1,8 +1,8 @@
-# Judge Prompt 设计说明（V3-P6，v1）
+# Judge Prompt 设计说明（V3-P6；judge-answer v2）
 
 > 说明：旧 pilot 数据集/校准集已随旧 corpus-full 删除；本文保留为 judge prompt 设计说明，路径中的旧 pilot 文件仅作历史参考。
 > 所属：[正式计划 03](../../plan/03-dataset-construction.md) V3-P6
-> Prompt 版本：`judge-question.v1` / `judge-answer.v1`（模型 `glm-5.3-flash`，`temperature=0`，`reasoning_effort=low`，thinking enabled）
+> Prompt 版本：`judge-question.v1` / `judge-answer.v2`（模型 `glm-5.3-flash`，`temperature=0`，`reasoning_effort=low`，thinking enabled）
 > 口径：2026-12-17 chunk 级证据；题目与 judge 输入均**不依赖 `claim.quote` / `evidence_quotes`**，证据直接读取 chunk 全文。
 
 ---
@@ -12,7 +12,7 @@
 | Prompt | 输入 | 输出 | 用途 |
 |---|---|---|---|
 | `judge-question.v1.md` | `QUESTION_JSON` + `EVIDENCE_JSON`（chunk 全文）+ `JUDGE_CONTEXT_JSON` | 六维 1–5 分 + 理由、逐条 `key_fact_support`、`verdict`、`blocking_issues`、`suggestions` | 题目/标准答案/证据质量审核（Dataset Quality） |
-| `judge-answer.v1.md` | `QUESTION_JSON` + `MODEL_ANSWER_JSON` + `EVIDENCE_JSON`（chunk 全文） | 三维 1–5 分 + 理由、逐条 `key_point_results`、`verdict`、`blocking_issues`、`suggestions` | 模型回答质量评分（RAG Performance） |
+| `judge-answer.v2.md` | `QUESTION_JSON` + `MODEL_ANSWER_JSON` + `GOLD_EVIDENCE_JSON` + `RETRIEVED_CONTEXT_JSON`（显式拆分） | 四维 1–5 分（answer_evidence_consistency / key_points_coverage / citation_source_support / citation_explicit_accuracy）+ `citation_assessment` + 逐条 `key_point_results` + `verdict` | 模型回答质量评分（RAG Performance） |
 
 ### 1.1 输入契约
 
@@ -47,7 +47,8 @@
 |---|---|---|---|
 | `answer_evidence_consistency` | 答案与证据矛盾或明显编造 | 大体一致但有细节偏差 | 完全由证据支持、无编造 |
 | `key_points_coverage` | 遗漏大部分 required key_facts | 覆盖多数 required 但有遗漏 | 覆盖全部 required key_facts（可选 facts 缺失不降档） |
-| `citation_accuracy` | 引用缺失、错误或不支持结论 | 部分引用正确 | 每条引用都能在证据中找到且支持结论；T7 拒答无伪造引用视为通过 |
+| `citation_source_support` | 检索上下文不支持回答或包含严重矛盾噪声 | 部分主张可被检索上下文支持 | 回答全部关键主张都被检索上下文/金标证据支持（T7 拒答通过） |
+| `citation_explicit_accuracy` | 模型显式引用不存在、错误或不支持结论 | 部分显式引用正确 | 每条模型显式引用均存在且支持其结论；无显式引用按口径 5 分 |
 
 ### 2.3 先证据后评分（输出契约配套）
 
@@ -91,7 +92,7 @@
 
 - 分类判定（`verdict`、`key_fact` 状态）报 exact agreement 与 Cohen's κ；连续分（各维度 1–5）报精确一致率、±1 内一致率与 Spearman。
 - 10 题 pilot 样本量小且类别高度不均衡（大多数为 pass），κ 对单例少数类不稳定；P6 只用于证明“金标与 judge 输出可对齐、可计算一致率”，正式 P7 将扩样并执行双 LLM 校准 + 人工仲裁。
-- 任何 judge prompt/model/rubric 变更 → 视为新的评分器版本（`judge-question.v1` / `judge-answer.v1` 需升版本），必须重跑校准集，否则历史分数不可比。
+- 任何 judge prompt/model/rubric 变更 → 视为新的评分器版本（`judge-question.v1` / `judge-answer.v2` 需升版本），必须重跑校准集，否则历史分数不可比。
 
 ### 4.3 当前校验结果（2026-12-17）
 

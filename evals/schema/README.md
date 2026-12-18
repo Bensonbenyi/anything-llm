@@ -13,6 +13,8 @@ evals/schema/
 └── samples/v3/
     ├── valid-all-types.jsonl    # T1–T9 合法样例（v3-formal）
     ├── valid-edge-cases.jsonl   # T7 near_miss（含 near_miss_review）+ suite=robustness 合法样例
+    ├── strict-smoke.jsonl       # P4 strict 冒烟样例（9 条，题干前缀分散）
+    ├── strict-smoke-warnings-review.json  # strict 冒烟 WARN 复核（gold_reuse|d1-001）
     ├── fixture-knowledge/       # 配套 fixture 知识卡
     ├── fixture-corpus/corpus-full-v2-fixture/chunks.jsonl  # 自包含 fixture chunk 台账
     ├── t7-negative-check.json   # T7 全语料检索留痕 fixture

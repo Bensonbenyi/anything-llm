@@ -41,10 +41,10 @@ from check_knowledge import check_value_support  # noqa: E402
 from llm_client import LLMClient, LLMError, load_doc_payload, render_template  # noqa: E402
 
 DEFAULT_PROMPT = ROOT / "evals/corpus-full/prompts/doc-knowledge-extract.v1.md"
-DEFAULT_SELECTION = ROOT / "evals/corpus-full/planning/pilot-v3-selection.json"
+DEFAULT_SELECTION = ROOT / "evals/corpus-full/planning/formal-v3-selection.json"
 DEFAULT_OUTPUT_DIR = ROOT / "evals/corpus-full/knowledge"
 DEFAULT_LOG = ROOT / "evals/corpus-full/knowledge-extract-log.json"
-DEFAULT_CACHE_DIR = ROOT / "evals/artifacts/v3-p2-cache"
+DEFAULT_CACHE_DIR = ROOT / "evals/artifacts/v3-p3-cache"
 
 
 def utc_now() -> str:
@@ -237,6 +237,18 @@ class KnowledgeExtractor:
                 claim["confidence"] = "medium"
             if "notes" in claim and not isinstance(claim["notes"], str):
                 claim["notes"] = str(claim["notes"])
+            normalized = claim.get("normalized")
+            if normalized is not None:
+                if isinstance(normalized, dict):
+                    for nkey in ("value", "unit"):
+                        if nkey in normalized:
+                            nval = normalized[nkey]
+                            if nval is None:
+                                normalized.pop(nkey, None)
+                            elif not isinstance(nval, str):
+                                normalized[nkey] = str(nval)
+                else:
+                    claim.pop("normalized", None)
             claim.pop("quote", None)
             if support_ids:
                 claim["support_chunk_ids"] = support_ids
@@ -401,7 +413,7 @@ def run(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="按 chunk batch 抽取 knowledge-v1 知识卡（方案 C）")
     parser.add_argument("--doc", action="append", default=[], help="文档 ID，可重复")
-    parser.add_argument("--all", action="store_true", help="按 pilot-v3-selection.json 抽取全部 15 篇")
+    parser.add_argument("--all", action="store_true", help="按 formal-v3-selection.json 抽取全部 80 篇")
     parser.add_argument("--selection", default=str(DEFAULT_SELECTION), help="选样 JSON 路径")
     parser.add_argument("--batch-size", type=int, default=2, help="每批 chunk 数（默认 2）")
     parser.add_argument("--max-tokens", type=int, default=16384, help="单批最大输出 token")

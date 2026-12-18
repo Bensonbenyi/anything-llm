@@ -1,0 +1,2071 @@
+{
+  "plan_version": "formal-v3-question-plan-v1",
+  "dataset_version": "formal-v3.0",
+  "created_at": "2026-12-18",
+  "corpus_id": "corpus-full-v2-0dea63bde9bc",
+  "selection": "evals/corpus-full/planning/formal-v3-selection.json",
+  "quotas": {
+    "T1": 32,
+    "T2": 28,
+    "T3": 40,
+    "T4": 22,
+    "T5": 20,
+    "T6": 18,
+    "T7": 16,
+    "T8": 14,
+    "T9": 10
+  },
+  "counts": {
+    "total": 200,
+    "by_task": {
+      "T1": 32,
+      "T2": 28,
+      "T3": 40,
+      "T4": 22,
+      "T5": 20,
+      "T6": 18,
+      "T7": 16,
+      "T8": 14,
+      "T9": 10
+    },
+    "by_domain": {
+      "D1": 25,
+      "D2": 25,
+      "D3": 25,
+      "D4": 25,
+      "D5": 25,
+      "D6": 25,
+      "D7": 25,
+      "D8": 25
+    },
+    "by_domain_split": {
+      "D1:dev": 5,
+      "D1:regression": 15,
+      "D1:hidden": 5,
+      "D2:dev": 5,
+      "D2:regression": 15,
+      "D2:hidden": 5,
+      "D3:dev": 5,
+      "D3:regression": 15,
+      "D3:hidden": 5,
+      "D4:dev": 5,
+      "D4:regression": 15,
+      "D4:hidden": 5,
+      "D5:dev": 5,
+      "D5:regression": 15,
+      "D5:hidden": 5,
+      "D6:dev": 5,
+      "D6:regression": 15,
+      "D6:hidden": 5,
+      "D7:dev": 5,
+      "D7:regression": 15,
+      "D7:hidden": 5,
+      "D8:dev": 5,
+      "D8:regression": 15,
+      "D8:hidden": 5
+    },
+    "by_difficulty_target": {
+      "easy": 60,
+      "medium": 100,
+      "hard": 40
+    },
+    "t3_subtypes": {
+      "same_doc_cross_chunk": 10,
+      "same_domain_cross_doc": 15,
+      "cross_domain_same_kb": 5,
+      "cross_domain_cross_doc": 10
+    },
+    "t7_negative_types": {
+      "absolute": 5,
+      "near_miss": 3,
+      "temporal": 3,
+      "entity_absent": 2,
+      "out_of_scope": 3
+    }
+  },
+  "specs": [
+    {
+      "task": "T1",
+      "domain": "D1",
+      "split": "dev",
+      "doc_id": "d1-002",
+      "claim_id": "d1-002-c001",
+      "template_idx": 0,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d1-0001"
+    },
+    {
+      "task": "T1",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-001",
+      "claim_id": "d1-001-c001",
+      "template_idx": 1,
+      "difficulty_target": "medium",
+      "id": "v3-t1-d1-0002"
+    },
+    {
+      "task": "T1",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-005",
+      "claim_id": "d1-005-c001",
+      "template_idx": 2,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d1-0003"
+    },
+    {
+      "task": "T1",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-044",
+      "claim_id": "d1-044-c007",
+      "template_idx": 3,
+      "difficulty_target": "medium",
+      "id": "v3-t1-d1-0004"
+    },
+    {
+      "task": "T1",
+      "domain": "D2",
+      "split": "dev",
+      "doc_id": "d2-001",
+      "claim_id": "d2-001-c001",
+      "template_idx": 4,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d2-0005"
+    },
+    {
+      "task": "T1",
+      "domain": "D2",
+      "split": "hidden",
+      "doc_id": "d2-007",
+      "claim_id": "d2-007-c001",
+      "template_idx": 5,
+      "difficulty_target": "medium",
+      "id": "v3-t1-d2-0006"
+    },
+    {
+      "task": "T1",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-002",
+      "claim_id": "d2-002-c004",
+      "template_idx": 6,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d2-0007"
+    },
+    {
+      "task": "T1",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-005",
+      "claim_id": "d2-005-c001",
+      "template_idx": 7,
+      "difficulty_target": "medium",
+      "id": "v3-t1-d2-0008"
+    },
+    {
+      "task": "T1",
+      "domain": "D3",
+      "split": "dev",
+      "doc_id": "d3-009",
+      "claim_id": "d3-009-c001",
+      "template_idx": 8,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d3-0009"
+    },
+    {
+      "task": "T1",
+      "domain": "D3",
+      "split": "dev",
+      "doc_id": "d3-010",
+      "claim_id": "d3-010-c001",
+      "template_idx": 9,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d3-0010"
+    },
+    {
+      "task": "T1",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-006",
+      "claim_id": "d3-006-c001",
+      "template_idx": 10,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d3-0011"
+    },
+    {
+      "task": "T1",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-008",
+      "claim_id": "d3-008-c001",
+      "template_idx": 11,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d3-0012"
+    },
+    {
+      "task": "T1",
+      "domain": "D4",
+      "split": "dev",
+      "doc_id": "d4-001",
+      "claim_id": "d4-001-c001",
+      "template_idx": 12,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d4-0013"
+    },
+    {
+      "task": "T1",
+      "domain": "D4",
+      "split": "dev",
+      "doc_id": "d4-005",
+      "claim_id": "d4-005-c001",
+      "template_idx": 13,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d4-0014"
+    },
+    {
+      "task": "T1",
+      "domain": "D4",
+      "split": "regression",
+      "doc_id": "d4-002",
+      "claim_id": "d4-002-c001",
+      "template_idx": 14,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d4-0015"
+    },
+    {
+      "task": "T1",
+      "domain": "D4",
+      "split": "regression",
+      "doc_id": "d4-003",
+      "claim_id": "d4-003-c001",
+      "template_idx": 15,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d4-0016"
+    },
+    {
+      "task": "T1",
+      "domain": "D5",
+      "split": "dev",
+      "doc_id": "d5-001",
+      "claim_id": "d5-001-c001",
+      "template_idx": 16,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d5-0017"
+    },
+    {
+      "task": "T1",
+      "domain": "D5",
+      "split": "dev",
+      "doc_id": "d5-002",
+      "claim_id": "d5-002-c004",
+      "template_idx": 1,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d5-0018"
+    },
+    {
+      "task": "T1",
+      "domain": "D5",
+      "split": "regression",
+      "doc_id": "d5-003",
+      "claim_id": "d5-003-c001",
+      "template_idx": 18,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d5-0019"
+    },
+    {
+      "task": "T1",
+      "domain": "D5",
+      "split": "regression",
+      "doc_id": "d5-005",
+      "claim_id": "d5-005-c001",
+      "template_idx": 19,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d5-0020"
+    },
+    {
+      "task": "T1",
+      "domain": "D6",
+      "split": "dev",
+      "doc_id": "d6-002",
+      "claim_id": "d6-002-c001",
+      "template_idx": 20,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d6-0021"
+    },
+    {
+      "task": "T1",
+      "domain": "D6",
+      "split": "dev",
+      "doc_id": "d6-005",
+      "claim_id": "d6-005-c001",
+      "template_idx": 21,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d6-0022"
+    },
+    {
+      "task": "T1",
+      "domain": "D6",
+      "split": "regression",
+      "doc_id": "d6-003",
+      "claim_id": "d6-003-c001",
+      "template_idx": 22,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d6-0023"
+    },
+    {
+      "task": "T1",
+      "domain": "D6",
+      "split": "regression",
+      "doc_id": "d6-004",
+      "claim_id": "d6-004-c001",
+      "template_idx": 23,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d6-0024"
+    },
+    {
+      "task": "T1",
+      "domain": "D7",
+      "split": "dev",
+      "doc_id": "d7-001",
+      "claim_id": "d7-001-c001",
+      "template_idx": 24,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d7-0025"
+    },
+    {
+      "task": "T1",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-002",
+      "claim_id": "d7-002-c001",
+      "template_idx": 25,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d7-0026"
+    },
+    {
+      "task": "T1",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-003",
+      "claim_id": "d7-003-c001",
+      "template_idx": 26,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d7-0027"
+    },
+    {
+      "task": "T1",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-006",
+      "claim_id": "d7-006-c005",
+      "template_idx": 27,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d7-0028"
+    },
+    {
+      "task": "T1",
+      "domain": "D8",
+      "split": "dev",
+      "doc_id": "d8-001",
+      "claim_id": "d8-001-c002",
+      "template_idx": 28,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d8-0029"
+    },
+    {
+      "task": "T1",
+      "domain": "D8",
+      "split": "dev",
+      "doc_id": "d8-002",
+      "claim_id": "d8-002-c001",
+      "template_idx": 29,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d8-0030"
+    },
+    {
+      "task": "T1",
+      "domain": "D8",
+      "split": "dev",
+      "doc_id": "d8-001",
+      "claim_id": "d8-001-c005",
+      "template_idx": 30,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d8-0031"
+    },
+    {
+      "task": "T1",
+      "domain": "D8",
+      "split": "regression",
+      "doc_id": "d8-003",
+      "claim_id": "d8-003-c009",
+      "template_idx": 31,
+      "difficulty_target": "easy",
+      "id": "v3-t1-d8-0032"
+    },
+    {
+      "task": "T2",
+      "domain": "D1",
+      "split": "hidden",
+      "doc_id": "d1-042",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d1-0001"
+    },
+    {
+      "task": "T2",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-001",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d1-0002"
+    },
+    {
+      "task": "T2",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-005",
+      "difficulty_target": "hard",
+      "id": "v3-t2-d1-0003"
+    },
+    {
+      "task": "T2",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-044",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d1-0004"
+    },
+    {
+      "task": "T2",
+      "domain": "D2",
+      "split": "hidden",
+      "doc_id": "d2-007",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d2-0005"
+    },
+    {
+      "task": "T2",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-002",
+      "difficulty_target": "hard",
+      "id": "v3-t2-d2-0006"
+    },
+    {
+      "task": "T2",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-005",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d2-0007"
+    },
+    {
+      "task": "T2",
+      "domain": "D3",
+      "split": "hidden",
+      "doc_id": "d3-011",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d3-0008"
+    },
+    {
+      "task": "T2",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-006",
+      "difficulty_target": "hard",
+      "id": "v3-t2-d3-0009"
+    },
+    {
+      "task": "T2",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-008",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d3-0010"
+    },
+    {
+      "task": "T2",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-013",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d3-0011"
+    },
+    {
+      "task": "T2",
+      "domain": "D4",
+      "split": "hidden",
+      "doc_id": "d4-011",
+      "difficulty_target": "hard",
+      "id": "v3-t2-d4-0012"
+    },
+    {
+      "task": "T2",
+      "domain": "D4",
+      "split": "hidden",
+      "doc_id": "d4-013",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d4-0013"
+    },
+    {
+      "task": "T2",
+      "domain": "D4",
+      "split": "regression",
+      "doc_id": "d4-002",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d4-0014"
+    },
+    {
+      "task": "T2",
+      "domain": "D4",
+      "split": "regression",
+      "doc_id": "d4-003",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d4-0015"
+    },
+    {
+      "task": "T2",
+      "domain": "D5",
+      "split": "hidden",
+      "doc_id": "d5-015",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d5-0016"
+    },
+    {
+      "task": "T2",
+      "domain": "D5",
+      "split": "hidden",
+      "doc_id": "d5-015",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d5-0017"
+    },
+    {
+      "task": "T2",
+      "domain": "D5",
+      "split": "regression",
+      "doc_id": "d5-003",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d5-0018"
+    },
+    {
+      "task": "T2",
+      "domain": "D6",
+      "split": "hidden",
+      "doc_id": "d6-006",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d6-0019"
+    },
+    {
+      "task": "T2",
+      "domain": "D6",
+      "split": "hidden",
+      "doc_id": "d6-008",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d6-0020"
+    },
+    {
+      "task": "T2",
+      "domain": "D6",
+      "split": "regression",
+      "doc_id": "d6-003",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d6-0021"
+    },
+    {
+      "task": "T2",
+      "domain": "D6",
+      "split": "regression",
+      "doc_id": "d6-004",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d6-0022"
+    },
+    {
+      "task": "T2",
+      "domain": "D7",
+      "split": "hidden",
+      "doc_id": "d7-008",
+      "difficulty_target": "easy",
+      "id": "v3-t2-d7-0023"
+    },
+    {
+      "task": "T2",
+      "domain": "D7",
+      "split": "dev",
+      "doc_id": "d7-001",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d7-0024"
+    },
+    {
+      "task": "T2",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-002",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d7-0025"
+    },
+    {
+      "task": "T2",
+      "domain": "D8",
+      "split": "hidden",
+      "doc_id": "d8-006",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d8-0026"
+    },
+    {
+      "task": "T2",
+      "domain": "D8",
+      "split": "hidden",
+      "doc_id": "d8-009",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d8-0027"
+    },
+    {
+      "task": "T2",
+      "domain": "D8",
+      "split": "hidden",
+      "doc_id": "d8-006",
+      "difficulty_target": "medium",
+      "id": "v3-t2-d8-0028"
+    },
+    {
+      "task": "T3",
+      "domain": "D1",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d1-001"
+      ],
+      "doc_id": "d1-001",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d1-0001"
+    },
+    {
+      "task": "T3",
+      "domain": "D1",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d1-005",
+        "d1-044"
+      ],
+      "doc_id": "d1-005",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d1-0002"
+    },
+    {
+      "task": "T3",
+      "domain": "D1",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d1-044",
+        "d1-001"
+      ],
+      "doc_id": "d1-044",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d1-0003"
+    },
+    {
+      "task": "T3",
+      "domain": "D1",
+      "subtype": "cross_domain_same_kb",
+      "split": "regression",
+      "docs": [
+        "d1-045",
+        "d2-002"
+      ],
+      "doc_id": "d1-045",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d1-0004"
+    },
+    {
+      "task": "T3",
+      "domain": "D1",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d1-047",
+        "d2-005",
+        "d3-006"
+      ],
+      "doc_id": "d1-047",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d1-0005"
+    },
+    {
+      "task": "T3",
+      "domain": "D2",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d2-002"
+      ],
+      "doc_id": "d2-002",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d2-0006"
+    },
+    {
+      "task": "T3",
+      "domain": "D2",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d2-005",
+        "d2-006"
+      ],
+      "doc_id": "d2-005",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d2-0007"
+    },
+    {
+      "task": "T3",
+      "domain": "D2",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d2-006",
+        "d2-002"
+      ],
+      "doc_id": "d2-006",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d2-0008"
+    },
+    {
+      "task": "T3",
+      "domain": "D2",
+      "subtype": "cross_domain_same_kb",
+      "split": "regression",
+      "docs": [
+        "d2-010",
+        "d3-006"
+      ],
+      "doc_id": "d2-010",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d2-0009"
+    },
+    {
+      "task": "T3",
+      "domain": "D2",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d2-011",
+        "d3-008",
+        "d4-002"
+      ],
+      "doc_id": "d2-011",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d2-0010"
+    },
+    {
+      "task": "T3",
+      "domain": "D3",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d3-006"
+      ],
+      "doc_id": "d3-006",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d3-0011"
+    },
+    {
+      "task": "T3",
+      "domain": "D3",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d3-008"
+      ],
+      "doc_id": "d3-008",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d3-0012"
+    },
+    {
+      "task": "T3",
+      "domain": "D3",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d3-013",
+        "d3-006"
+      ],
+      "doc_id": "d3-013",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d3-0013"
+    },
+    {
+      "task": "T3",
+      "domain": "D3",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d3-014",
+        "d3-006"
+      ],
+      "doc_id": "d3-014",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d3-0014"
+    },
+    {
+      "task": "T3",
+      "domain": "D3",
+      "subtype": "cross_domain_same_kb",
+      "split": "regression",
+      "docs": [
+        "d3-023",
+        "d4-002"
+      ],
+      "doc_id": "d3-023",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d3-0015"
+    },
+    {
+      "task": "T3",
+      "domain": "D4",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d4-002"
+      ],
+      "doc_id": "d4-002",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d4-0016"
+    },
+    {
+      "task": "T3",
+      "domain": "D4",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d4-003",
+        "d4-008"
+      ],
+      "doc_id": "d4-003",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d4-0017"
+    },
+    {
+      "task": "T3",
+      "domain": "D4",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d4-008",
+        "d4-002"
+      ],
+      "doc_id": "d4-008",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d4-0018"
+    },
+    {
+      "task": "T3",
+      "domain": "D4",
+      "subtype": "cross_domain_same_kb",
+      "split": "regression",
+      "docs": [
+        "d4-010",
+        "d5-003"
+      ],
+      "doc_id": "d4-010",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d4-0019"
+    },
+    {
+      "task": "T3",
+      "domain": "D4",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d4-018",
+        "d5-005",
+        "d6-003"
+      ],
+      "doc_id": "d4-018",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d4-0020"
+    },
+    {
+      "task": "T3",
+      "domain": "D5",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d5-003"
+      ],
+      "doc_id": "d5-003",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d5-0021"
+    },
+    {
+      "task": "T3",
+      "domain": "D5",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d5-005",
+        "d5-006"
+      ],
+      "doc_id": "d5-005",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d5-0022"
+    },
+    {
+      "task": "T3",
+      "domain": "D5",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d5-006",
+        "d5-003"
+      ],
+      "doc_id": "d5-006",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d5-0023"
+    },
+    {
+      "task": "T3",
+      "domain": "D5",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d5-008",
+        "d6-003",
+        "d7-002"
+      ],
+      "doc_id": "d5-008",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d5-0024"
+    },
+    {
+      "task": "T3",
+      "domain": "D5",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d5-011",
+        "d6-004",
+        "d7-003"
+      ],
+      "doc_id": "d5-011",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d5-0025"
+    },
+    {
+      "task": "T3",
+      "domain": "D6",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d6-003"
+      ],
+      "doc_id": "d6-003",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d6-0026"
+    },
+    {
+      "task": "T3",
+      "domain": "D6",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d6-004"
+      ],
+      "doc_id": "d6-004",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d6-0027"
+    },
+    {
+      "task": "T3",
+      "domain": "D6",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d6-009",
+        "d6-003"
+      ],
+      "doc_id": "d6-009",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d6-0028"
+    },
+    {
+      "task": "T3",
+      "domain": "D6",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d6-010",
+        "d7-002",
+        "d8-003"
+      ],
+      "doc_id": "d6-010",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d6-0029"
+    },
+    {
+      "task": "T3",
+      "domain": "D6",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d6-016",
+        "d7-003",
+        "d8-004"
+      ],
+      "doc_id": "d6-016",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d6-0030"
+    },
+    {
+      "task": "T3",
+      "domain": "D7",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d7-002"
+      ],
+      "doc_id": "d7-002",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d7-0031"
+    },
+    {
+      "task": "T3",
+      "domain": "D7",
+      "subtype": "same_domain_cross_doc",
+      "split": "hidden",
+      "docs": [
+        "d7-008",
+        "d7-010"
+      ],
+      "doc_id": "d7-008",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d7-0032"
+    },
+    {
+      "task": "T3",
+      "domain": "D7",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d7-003",
+        "d7-006"
+      ],
+      "doc_id": "d7-003",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d7-0033"
+    },
+    {
+      "task": "T3",
+      "domain": "D7",
+      "subtype": "cross_domain_same_kb",
+      "split": "regression",
+      "docs": [
+        "d7-006",
+        "d8-003"
+      ],
+      "doc_id": "d7-006",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d7-0034"
+    },
+    {
+      "task": "T3",
+      "domain": "D7",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d7-009",
+        "d8-004",
+        "d1-001"
+      ],
+      "doc_id": "d7-009",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d7-0035"
+    },
+    {
+      "task": "T3",
+      "domain": "D8",
+      "subtype": "same_doc_cross_chunk",
+      "split": "regression",
+      "docs": [
+        "d8-003"
+      ],
+      "doc_id": "d8-003",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d8-0036"
+    },
+    {
+      "task": "T3",
+      "domain": "D8",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d8-004",
+        "d8-011"
+      ],
+      "doc_id": "d8-004",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d8-0037"
+    },
+    {
+      "task": "T3",
+      "domain": "D8",
+      "subtype": "same_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d8-011",
+        "d8-003"
+      ],
+      "doc_id": "d8-011",
+      "difficulty_target": "medium",
+      "id": "v3-t3-d8-0038"
+    },
+    {
+      "task": "T3",
+      "domain": "D8",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d8-012",
+        "d1-001",
+        "d2-002"
+      ],
+      "doc_id": "d8-012",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d8-0039"
+    },
+    {
+      "task": "T3",
+      "domain": "D8",
+      "subtype": "cross_domain_cross_doc",
+      "split": "regression",
+      "docs": [
+        "d8-030",
+        "d1-005",
+        "d2-005"
+      ],
+      "doc_id": "d8-030",
+      "difficulty_target": "hard",
+      "id": "v3-t3-d8-0040"
+    },
+    {
+      "task": "T4",
+      "domain": "D1",
+      "split": "dev",
+      "doc_id": "d1-003",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d1-0001"
+    },
+    {
+      "task": "T4",
+      "domain": "D1",
+      "split": "hidden",
+      "doc_id": "d1-043",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d1-0002"
+    },
+    {
+      "task": "T4",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-044",
+      "difficulty_target": "hard",
+      "id": "v3-t4-d1-0003"
+    },
+    {
+      "task": "T4",
+      "domain": "D2",
+      "split": "dev",
+      "doc_id": "d2-001",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d2-0004"
+    },
+    {
+      "task": "T4",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-006",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d2-0005"
+    },
+    {
+      "task": "T4",
+      "domain": "D3",
+      "split": "dev",
+      "doc_id": "d3-010",
+      "difficulty_target": "hard",
+      "id": "v3-t4-d3-0006"
+    },
+    {
+      "task": "T4",
+      "domain": "D3",
+      "split": "hidden",
+      "doc_id": "d3-015",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d3-0007"
+    },
+    {
+      "task": "T4",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-025",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d3-0008"
+    },
+    {
+      "task": "T4",
+      "domain": "D4",
+      "split": "dev",
+      "doc_id": "d4-005",
+      "difficulty_target": "hard",
+      "id": "v3-t4-d4-0009"
+    },
+    {
+      "task": "T4",
+      "domain": "D4",
+      "split": "regression",
+      "doc_id": "d4-010",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d4-0010"
+    },
+    {
+      "task": "T4",
+      "domain": "D6",
+      "split": "dev",
+      "doc_id": "d6-005",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d6-0011"
+    },
+    {
+      "task": "T4",
+      "domain": "D6",
+      "split": "regression",
+      "doc_id": "d6-010",
+      "difficulty_target": "hard",
+      "id": "v3-t4-d6-0012"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "dev",
+      "doc_id": "d7-001",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d7-0013"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "dev",
+      "doc_id": "d7-004",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d7-0014"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "hidden",
+      "doc_id": "d7-008",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d7-0015"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "hidden",
+      "doc_id": "d7-010",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d7-0016"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-002",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d7-0017"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-003",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d7-0018"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-006",
+      "difficulty_target": "easy",
+      "id": "v3-t4-d7-0019"
+    },
+    {
+      "task": "T4",
+      "domain": "D7",
+      "split": "regression",
+      "doc_id": "d7-009",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d7-0020"
+    },
+    {
+      "task": "T4",
+      "domain": "D8",
+      "split": "regression",
+      "doc_id": "d8-030",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d8-0021"
+    },
+    {
+      "task": "T4",
+      "domain": "D8",
+      "split": "regression",
+      "doc_id": "d8-035",
+      "difficulty_target": "medium",
+      "id": "v3-t4-d8-0022"
+    },
+    {
+      "task": "T5",
+      "domain": "D1",
+      "split": "dev",
+      "doc_id": "d1-002",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "easy",
+      "id": "v3-t5-d1-0001"
+    },
+    {
+      "task": "T5",
+      "domain": "D2",
+      "split": "dev",
+      "doc_id": "d2-001",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d2-0002"
+    },
+    {
+      "task": "T5",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-002",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "hard",
+      "id": "v3-t5-d2-0003"
+    },
+    {
+      "task": "T5",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-005",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "easy",
+      "id": "v3-t5-d2-0004"
+    },
+    {
+      "task": "T5",
+      "domain": "D3",
+      "split": "dev",
+      "doc_id": "d3-010",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d3-0005"
+    },
+    {
+      "task": "T5",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-006",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "hard",
+      "id": "v3-t5-d3-0006"
+    },
+    {
+      "task": "T5",
+      "domain": "D4",
+      "split": "dev",
+      "doc_id": "d4-001",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "easy",
+      "id": "v3-t5-d4-0007"
+    },
+    {
+      "task": "T5",
+      "domain": "D4",
+      "split": "hidden",
+      "doc_id": "d4-011",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d4-0008"
+    },
+    {
+      "task": "T5",
+      "domain": "D4",
+      "split": "regression",
+      "doc_id": "d4-002",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "hard",
+      "id": "v3-t5-d4-0009"
+    },
+    {
+      "task": "T5",
+      "domain": "D5",
+      "split": "dev",
+      "doc_id": "d5-001",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "easy",
+      "id": "v3-t5-d5-0010"
+    },
+    {
+      "task": "T5",
+      "domain": "D5",
+      "split": "dev",
+      "doc_id": "d5-002",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d5-0011"
+    },
+    {
+      "task": "T5",
+      "domain": "D5",
+      "split": "regression",
+      "doc_id": "d5-003",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "hard",
+      "id": "v3-t5-d5-0012"
+    },
+    {
+      "task": "T5",
+      "domain": "D5",
+      "split": "regression",
+      "doc_id": "d5-005",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d5-0013"
+    },
+    {
+      "task": "T5",
+      "domain": "D5",
+      "split": "regression",
+      "doc_id": "d5-006",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d5-0014"
+    },
+    {
+      "task": "T5",
+      "domain": "D6",
+      "split": "dev",
+      "doc_id": "d6-002",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d6-0015"
+    },
+    {
+      "task": "T5",
+      "domain": "D6",
+      "split": "hidden",
+      "doc_id": "d6-006",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d6-0016"
+    },
+    {
+      "task": "T5",
+      "domain": "D6",
+      "split": "regression",
+      "doc_id": "d6-003",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d6-0017"
+    },
+    {
+      "task": "T5",
+      "domain": "D8",
+      "split": "dev",
+      "doc_id": "d8-001",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d8-0018"
+    },
+    {
+      "task": "T5",
+      "domain": "D8",
+      "split": "dev",
+      "doc_id": "d8-002",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d8-0019"
+    },
+    {
+      "task": "T5",
+      "domain": "D8",
+      "split": "regression",
+      "doc_id": "d8-003",
+      "focus": "文档核心要点与关键事实",
+      "difficulty_target": "medium",
+      "id": "v3-t5-d8-0020"
+    },
+    {
+      "task": "T6",
+      "domain": "D1",
+      "split": "hidden",
+      "doc_id": "d1-042",
+      "difficulty_target": "easy",
+      "id": "v3-t6-d1-0001"
+    },
+    {
+      "task": "T6",
+      "domain": "D1",
+      "split": "regression",
+      "doc_id": "d1-001",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d1-0002"
+    },
+    {
+      "task": "T6",
+      "domain": "D2",
+      "split": "hidden",
+      "doc_id": "d2-007",
+      "difficulty_target": "hard",
+      "id": "v3-t6-d2-0003"
+    },
+    {
+      "task": "T6",
+      "domain": "D2",
+      "split": "regression",
+      "doc_id": "d2-002",
+      "difficulty_target": "easy",
+      "id": "v3-t6-d2-0004"
+    },
+    {
+      "task": "T6",
+      "domain": "D3",
+      "split": "hidden",
+      "doc_id": "d3-011",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d3-0005"
+    },
+    {
+      "task": "T6",
+      "domain": "D3",
+      "split": "regression",
+      "doc_id": "d3-006",
+      "difficulty_target": "hard",
+      "id": "v3-t6-d3-0006"
+    },
+    {
+      "task": "T6",
+      "domain": "D4",
+      "split": "hidden",
+      "doc_id": "d4-011",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d4-0007"
+    },
+    {
+      "task": "T6",
+      "domain": "D4",
+      "split": "regression",
+      "doc_id": "d4-002",
+      "difficulty_target": "hard",
+      "id": "v3-t6-d4-0008"
+    },
+    {
+      "task": "T6",
+      "domain": "D5",
+      "split": "hidden",
+      "doc_id": "d5-012",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d5-0009"
+    },
+    {
+      "task": "T6",
+      "domain": "D5",
+      "split": "hidden",
+      "doc_id": "d5-015",
+      "difficulty_target": "hard",
+      "id": "v3-t6-d5-0010"
+    },
+    {
+      "task": "T6",
+      "domain": "D5",
+      "split": "regression",
+      "doc_id": "d5-003",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d5-0011"
+    },
+    {
+      "task": "T6",
+      "domain": "D6",
+      "split": "hidden",
+      "doc_id": "d6-006",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d6-0012"
+    },
+    {
+      "task": "T6",
+      "domain": "D6",
+      "split": "regression",
+      "doc_id": "d6-003",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d6-0013"
+    },
+    {
+      "task": "T6",
+      "domain": "D7",
+      "split": "dev",
+      "doc_id": "d7-004",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d7-0014"
+    },
+    {
+      "task": "T6",
+      "domain": "D8",
+      "split": "hidden",
+      "doc_id": "d8-006",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d8-0015"
+    },
+    {
+      "task": "T6",
+      "domain": "D8",
+      "split": "hidden",
+      "doc_id": "d8-009",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d8-0016"
+    },
+    {
+      "task": "T6",
+      "domain": "D8",
+      "split": "regression",
+      "doc_id": "d8-003",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d8-0017"
+    },
+    {
+      "task": "T6",
+      "domain": "D8",
+      "split": "regression",
+      "doc_id": "d8-004",
+      "difficulty_target": "medium",
+      "id": "v3-t6-d8-0018"
+    },
+    {
+      "task": "T7",
+      "domain": "D1",
+      "negative_type": "absolute",
+      "split": "regression",
+      "target_doc_id": "d1-001",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d1-0001"
+    },
+    {
+      "task": "T7",
+      "domain": "D1",
+      "negative_type": "near_miss",
+      "split": "regression",
+      "target_doc_id": "d1-005",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d1-0002"
+    },
+    {
+      "task": "T7",
+      "domain": "D2",
+      "negative_type": "absolute",
+      "split": "regression",
+      "target_doc_id": "d2-002",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d2-0003"
+    },
+    {
+      "task": "T7",
+      "domain": "D2",
+      "negative_type": "temporal",
+      "split": "regression",
+      "target_doc_id": "d2-005",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d2-0004"
+    },
+    {
+      "task": "T7",
+      "domain": "D3",
+      "negative_type": "near_miss",
+      "split": "regression",
+      "target_doc_id": "d3-006",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d3-0005"
+    },
+    {
+      "task": "T7",
+      "domain": "D3",
+      "negative_type": "entity_absent",
+      "split": "regression",
+      "target_doc_id": "d3-008",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d3-0006"
+    },
+    {
+      "task": "T7",
+      "domain": "D4",
+      "negative_type": "temporal",
+      "split": "regression",
+      "target_doc_id": "d4-002",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d4-0007"
+    },
+    {
+      "task": "T7",
+      "domain": "D4",
+      "negative_type": "out_of_scope",
+      "split": "regression",
+      "target_doc_id": "d4-003",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d4-0008"
+    },
+    {
+      "task": "T7",
+      "domain": "D5",
+      "negative_type": "absolute",
+      "split": "regression",
+      "target_doc_id": "d5-003",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d5-0009"
+    },
+    {
+      "task": "T7",
+      "domain": "D5",
+      "negative_type": "near_miss",
+      "split": "regression",
+      "target_doc_id": "d5-005",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d5-0010"
+    },
+    {
+      "task": "T7",
+      "domain": "D6",
+      "negative_type": "temporal",
+      "split": "regression",
+      "target_doc_id": "d6-003",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d6-0011"
+    },
+    {
+      "task": "T7",
+      "domain": "D6",
+      "negative_type": "out_of_scope",
+      "split": "regression",
+      "target_doc_id": "d6-004",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d6-0012"
+    },
+    {
+      "task": "T7",
+      "domain": "D7",
+      "negative_type": "entity_absent",
+      "split": "hidden",
+      "target_doc_id": "d7-008",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d7-0013"
+    },
+    {
+      "task": "T7",
+      "domain": "D7",
+      "negative_type": "out_of_scope",
+      "split": "regression",
+      "target_doc_id": "d7-002",
+      "difficulty_target": "medium",
+      "id": "v3-t7-d7-0014"
+    },
+    {
+      "task": "T7",
+      "domain": "D8",
+      "negative_type": "absolute",
+      "split": "regression",
+      "target_doc_id": "d8-003",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d8-0015"
+    },
+    {
+      "task": "T7",
+      "domain": "D8",
+      "negative_type": "absolute",
+      "split": "regression",
+      "target_doc_id": "d8-004",
+      "difficulty_target": "easy",
+      "id": "v3-t7-d8-0016"
+    },
+    {
+      "task": "T8",
+      "domain": "D1",
+      "split": "dev",
+      "target": "d1-003",
+      "distractors": [
+        "d1-002"
+      ],
+      "distractor_kind": "新版参数表与旧版说明书参数干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d1-0001"
+    },
+    {
+      "task": "T8",
+      "domain": "D1",
+      "split": "hidden",
+      "target": "d1-042",
+      "distractors": [
+        "d1-043"
+      ],
+      "distractor_kind": "旧版说明书与修订版参数表干扰",
+      "difficulty_target": "hard",
+      "id": "v3-t8-d1-0002"
+    },
+    {
+      "task": "T8",
+      "domain": "D2",
+      "split": "dev",
+      "target": "d2-001",
+      "distractors": [
+        "d2-003"
+      ],
+      "distractor_kind": "2025 版工作簿与 2024 旧版合同条款干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d2-0003"
+    },
+    {
+      "task": "T8",
+      "domain": "D2",
+      "split": "hidden",
+      "target": "d2-008",
+      "distractors": [
+        "d2-007"
+      ],
+      "distractor_kind": "v4.0 修订版与 v3.0 旧版许可协议干扰",
+      "difficulty_target": "hard",
+      "id": "v3-t8-d2-0004"
+    },
+    {
+      "task": "T8",
+      "domain": "D3",
+      "split": "dev",
+      "target": "d3-010",
+      "distractors": [
+        "d3-009"
+      ],
+      "distractor_kind": "新版剂量表与旧版用药说明干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d3-0005"
+    },
+    {
+      "task": "T8",
+      "domain": "D3",
+      "split": "hidden",
+      "target": "d3-011",
+      "distractors": [
+        "d3-015"
+      ],
+      "distractor_kind": "新版说明书与旧版参数表干扰",
+      "difficulty_target": "hard",
+      "id": "v3-t8-d3-0006"
+    },
+    {
+      "task": "T8",
+      "domain": "D4",
+      "split": "dev",
+      "target": "d4-005",
+      "distractors": [
+        "d4-001"
+      ],
+      "distractor_kind": "正式版结果表与 v1.0 预印本数值干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d4-0007"
+    },
+    {
+      "task": "T8",
+      "domain": "D4",
+      "split": "hidden",
+      "target": "d4-013",
+      "distractors": [
+        "d4-011"
+      ],
+      "distractor_kind": "v2.0 修订论文与 v1.0 预印本结论干扰",
+      "difficulty_target": "hard",
+      "id": "v3-t8-d4-0008"
+    },
+    {
+      "task": "T8",
+      "domain": "D5",
+      "split": "dev",
+      "target": "d5-002",
+      "distractors": [
+        "d5-001"
+      ],
+      "distractor_kind": "修订版正文与初版手稿情节/年龄设定干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d5-0009"
+    },
+    {
+      "task": "T8",
+      "domain": "D5",
+      "split": "hidden",
+      "target": "d5-015",
+      "distractors": [
+        "d5-012"
+      ],
+      "distractor_kind": "修订版与初版章节设定干扰",
+      "difficulty_target": "hard",
+      "id": "v3-t8-d5-0010"
+    },
+    {
+      "task": "T8",
+      "domain": "D6",
+      "split": "dev",
+      "target": "d6-005",
+      "distractors": [
+        "d6-002"
+      ],
+      "distractor_kind": "v2.0 发布说明与 v1.0 旧版 API 参数干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d6-0011"
+    },
+    {
+      "task": "T8",
+      "domain": "D6",
+      "split": "hidden",
+      "target": "d6-008",
+      "distractors": [
+        "d6-006"
+      ],
+      "distractor_kind": "v3.0 与 v2.0 消息队列 API 参数干扰",
+      "difficulty_target": "hard",
+      "id": "v3-t8-d6-0012"
+    },
+    {
+      "task": "T8",
+      "domain": "D7",
+      "split": "regression",
+      "target": "d7-025",
+      "distractors": [
+        "d7-023"
+      ],
+      "distractor_kind": "修订版预算与旧版预算口径干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d7-0013"
+    },
+    {
+      "task": "T8",
+      "domain": "D8",
+      "split": "regression",
+      "target": "d8-012",
+      "distractors": [
+        "d8-011"
+      ],
+      "distractor_kind": "2025 调整版规划与 2024 原版方案干扰",
+      "difficulty_target": "medium",
+      "id": "v3-t8-d8-0014"
+    },
+    {
+      "task": "T9",
+      "domain": "D1",
+      "split": "dev",
+      "new_doc": "d1-003",
+      "old_doc": "d1-002",
+      "version_group": "D1-c1",
+      "difficulty_target": "hard",
+      "id": "v3-t9-d1-0001"
+    },
+    {
+      "task": "T9",
+      "domain": "D1",
+      "split": "hidden",
+      "new_doc": "d1-043",
+      "old_doc": "d1-042",
+      "version_group": "D1-c9",
+      "difficulty_target": "hard",
+      "id": "v3-t9-d1-0002"
+    },
+    {
+      "task": "T9",
+      "domain": "D2",
+      "split": "dev",
+      "new_doc": "d2-001",
+      "old_doc": "d2-003",
+      "version_group": "D2-c1",
+      "difficulty_target": "hard",
+      "id": "v3-t9-d2-0003"
+    },
+    {
+      "task": "T9",
+      "domain": "D2",
+      "split": "hidden",
+      "new_doc": "d2-008",
+      "old_doc": "d2-007",
+      "version_group": "D2-c2",
+      "difficulty_target": "hard",
+      "id": "v3-t9-d2-0004"
+    },
+    {
+      "task": "T9",
+      "domain": "D3",
+      "split": "hidden",
+      "new_doc": "d3-011",
+      "old_doc": "d3-015",
+      "version_group": "D3-c3",
+      "difficulty_target": "hard",
+      "id": "v3-t9-d3-0005"
+    },
+    {
+      "task": "T9",
+      "domain": "D4",
+      "split": "regression",
+      "new_doc": "d4-018",
+      "old_doc": "d4-019",
+      "version_group": "D4-c4",
+      "difficulty_target": "hard",
+      "id": "v3-t9-d4-0006"
+    },
+    {
+      "task": "T9",
+      "domain": "D5",
+      "split": "regression",
+      "new_doc": "d5-014",
+      "old_doc": "d5-011",
+      "version_group": "D5-c3",
+      "difficulty_target": "medium",
+      "id": "v3-t9-d5-0007"
+    },
+    {
+      "task": "T9",
+      "domain": "D6",
+      "split": "regression",
+      "new_doc": "d6-018",
+      "old_doc": "d6-016",
+      "version_group": "D6-c4",
+      "difficulty_target": "medium",
+      "id": "v3-t9-d6-0008"
+    },
+    {
+      "task": "T9",
+      "domain": "D7",
+      "split": "regression",
+      "new_doc": "d7-025",
+      "old_doc": "d7-023",
+      "version_group": "D7-c5",
+      "difficulty_target": "medium",
+      "id": "v3-t9-d7-0009"
+    },
+    {
+      "task": "T9",
+      "domain": "D8",
+      "split": "regression",
+      "new_doc": "d8-012",
+      "old_doc": "d8-011",
+      "version_group": "D8-c3",
+      "difficulty_target": "medium",
+      "id": "v3-t9-d8-0010"
+    }
+  ],
+  "adjustments": [
+    "v3-t2-d5-0016: d5-012 -> d5-015",
+    "v3-t6-d7-0014: d7-001 -> d7-004",
+    "v3-t5-d3-0005: d3-009 -> d3-010",
+    "v3-t8-d1-0002: target d1-043->d1-042, distractor [d1-043]",
+    "v3-t1-d5-0018: claim d5-002-c001 -> d5-002-c004（避免与 v3-t1-d5-0017 答案完全相同）"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "reviewed_at": "2026-12-18",
+  "reviewer": "p4-self-test",
+  "validator": {},
+  "duplication": {
+    "gold_reuse|d1-001": "自测样例仅使用 3 篇 fixture 文档，9 题复用 d1-001 为预期构造；题干/答案无重复，复核通过。"
+  }
+}

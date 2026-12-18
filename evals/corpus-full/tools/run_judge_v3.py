@@ -40,18 +40,18 @@ sys.path.insert(0, str(TOOLS_DIR))
 
 from llm_client import LLMClient, LLMError, render_template, strip_document_metadata  # noqa: E402
 
-CORPUS_ID = "corpus-full-380f44b069fc"
+CORPUS_ID = "corpus-full-v2-0dea63bde9bc"
 DATASET_DIR = ROOT / "evals/datasets" / CORPUS_ID
-QSET_DIR = DATASET_DIR / "qset-v3-pilot"
+QSET_DIR = DATASET_DIR / "qset-v3-formal"
 CHUNKS_PATH = DATASET_DIR / "chunks.jsonl"
 T7_REPORT_PATH = QSET_DIR / "qc" / "t7-negative-check.json"
 PROMPTS_DIR = ROOT / "evals/corpus-full/prompts"
 KNOWLEDGE_DIR = ROOT / "evals/corpus-full/knowledge"
-DEFAULT_OUT_DIR = ROOT / "evals/artifacts/v3-p6-judge"
+DEFAULT_OUT_DIR = ROOT / "evals/artifacts/p5-judge"
 
 PROMPT_FILES = {
     "question": PROMPTS_DIR / "judge-question.v1.md",
-    "answer": PROMPTS_DIR / "judge-answer.v1.md",
+    "answer": PROMPTS_DIR / "judge-answer.v2.md",
 }
 
 QUESTION_SCORE_KEYS = [
@@ -59,8 +59,11 @@ QUESTION_SCORE_KEYS = [
     "task_fit", "naturalness", "difficulty_accuracy",
 ]
 ANSWER_SCORE_KEYS = [
-    "answer_evidence_consistency", "key_points_coverage", "citation_accuracy",
+    "answer_evidence_consistency", "key_points_coverage",
+    "citation_source_support", "citation_explicit_accuracy",
 ]
+CITATIONS_ORIGINS = {"explicit_model", "auto_retrieval_sources", "none"}
+SOURCE_SUPPORT_VALUES = {"supported", "partial", "unsupported", "not_applicable"}
 VERDICTS = {"pass", "borderline", "fail"}
 QUESTION_FACT_STATUS = {"supported", "partial", "unsupported"}
 ANSWER_FACT_STATUS = {"covered", "partial", "missing"}
@@ -246,15 +249,20 @@ def build_answer_payload(rec: dict, answer_record: dict | None, reference: bool)
         return {
             "answer": rec.get("expected_answer", ""),
             "citations": citations,
+            "citations_origin": "explicit_model",
             "answer_source": "reference_expected_answer",
         }
     record = answer_record or {}
     citations = record.get("citations")
     if citations is None:
         citations = []
+    origin = record.get("citations_origin")
+    if origin not in CITATIONS_ORIGINS:
+        origin = "explicit_model" if record.get("explicit_citations") else ("auto_retrieval_sources" if citations else "none")
     return {
         "answer": record.get("answer", ""),
         "citations": citations,
+        "citations_origin": origin,
         "answer_source": record.get("answer_source", "model_answer"),
     }
 
@@ -281,42 +289,86 @@ def answer_context_chunk_ids(answer_record: dict | None) -> list[str]:
     return ids
 
 
+def build_context_chunks(chunk_ids: list[str], chunks: dict[str, dict], doc_meta: dict[str, dict] | None = None) -> list[dict]:
+    meta = doc_meta or {}
+    out = []
+    seen = set()
+    for cid in chunk_ids:
+        if not isinstance(cid, str) or cid in seen:
+            continue
+        seen.add(cid)
+        chunk = chunks.get(cid)
+        if chunk is None:
+            continue
+        dm = meta.get(chunk["doc_id"], {})
+        out.append({
+            "doc_id": chunk["doc_id"],
+            "doc_title": dm.get("doc_title", ""),
+            "doc_version": dm.get("doc_version", "n/a"),
+            "chunk_id": cid,
+            "chunk_index": chunk["chunk_index"],
+            "chunk_text": chunk["chunk_text"],
+        })
+    return out
+
+
 def build_messages(kind: str, rec: dict, chunks: dict[str, dict], t7_report: dict,
                    prompt_path: Path, answer_record: dict | None = None, reference: bool = False,
                    doc_meta: dict[str, dict] | None = None, evidence_policy: str = "gold") -> tuple[list[dict], dict]:
     template = prompt_path.read_text(encoding="utf-8")
+    is_v2 = "GOLD_EVIDENCE_JSON" in template
     extra_ids = []
     if kind == "answer" and evidence_policy == "gold+retrieved" and not reference:
         extra_ids = answer_context_chunk_ids(answer_record)
+    gold_evidence = build_evidence(rec, chunks, doc_meta)
     evidence = build_evidence(rec, chunks, doc_meta, extra_chunk_ids=extra_ids)
     mapping = {
         "QUESTION_JSON": json.dumps(question_for_judge(rec), ensure_ascii=False, indent=2),
         "EVIDENCE_JSON": json.dumps(evidence, ensure_ascii=False, indent=2),
         "JUDGE_CONTEXT_JSON": json.dumps(build_judge_context(rec, t7_report), ensure_ascii=False, indent=2),
     }
+    retrieved_evidence: list[dict] = []
     answer_payload = None
     if kind == "answer":
         answer_payload = build_answer_payload(rec, answer_record, reference)
-        mapping["MODEL_ANSWER_JSON"] = json.dumps(
-            {k: answer_payload[k] for k in ("answer", "citations")}, ensure_ascii=False, indent=2
-        )
+        if is_v2:
+            if reference:
+                retrieved_evidence = list(gold_evidence)
+            else:
+                retrieved_ids = answer_context_chunk_ids(answer_record)
+                retrieved_evidence = build_context_chunks(retrieved_ids, chunks, doc_meta)
+            mapping["GOLD_EVIDENCE_JSON"] = json.dumps(gold_evidence, ensure_ascii=False, indent=2)
+            mapping["RETRIEVED_CONTEXT_JSON"] = json.dumps(retrieved_evidence, ensure_ascii=False, indent=2)
+            mapping["MODEL_ANSWER_JSON"] = json.dumps(
+                {k: answer_payload[k] for k in ("answer", "citations", "citations_origin")},
+                ensure_ascii=False, indent=2,
+            )
+        else:
+            mapping["MODEL_ANSWER_JSON"] = json.dumps(
+                {k: answer_payload[k] for k in ("answer", "citations")}, ensure_ascii=False, indent=2
+            )
     messages = [
         {"role": "system", "content": "你是严谨的中文 RAG 评测 judge，只输出合法 JSON，只依据输入证据判断。"},
         {"role": "user", "content": render_template(template, mapping)},
     ]
     summary = {
+        "prompt_kind": "answer_v2" if (kind == "answer" and is_v2) else kind,
         "evidence_policy": evidence_policy,
         "gold_evidence_chunk_ids": evidence_chunk_ids(rec),
         "context_chunk_ids": extra_ids,
         "evidence_chunk_ids": [e["chunk_id"] for e in evidence],
         "evidence_chunks": len(evidence),
         "evidence_chars": sum(len(e["chunk_text"]) for e in evidence),
+        "gold_evidence_chunks": len(gold_evidence),
+        "retrieved_context_chunk_ids": [e["chunk_id"] for e in retrieved_evidence],
+        "retrieved_context_chunks": len(retrieved_evidence),
     }
     if answer_payload is not None:
         summary.update({
             "answer_source": answer_payload["answer_source"],
             "answer_chars": len(answer_payload["answer"]),
             "citations_count": len(answer_payload["citations"]),
+            "citations_origin": answer_payload.get("citations_origin"),
         })
     return messages, summary
 
@@ -415,6 +467,29 @@ def validate_judgment(kind: str, obj: object, rec: dict, evidence_ids: set[str])
                 errors.append("T7 的 key_point_results 必须为空数组")
             if task != "T7" and seen != set(expected_facts):
                 errors.append(f"key_point_results fact_id 集合 {sorted(seen)} != 题目 key_facts {sorted(expected_facts)}")
+        ca = obj.get("citation_assessment")
+        if not isinstance(ca, dict):
+            errors.append("缺少 citation_assessment 对象")
+        else:
+            origin = ca.get("citations_origin")
+            if origin not in CITATIONS_ORIGINS:
+                errors.append(f"citation_assessment.citations_origin 非法：{origin!r}")
+            if ca.get("retrieved_source_support") not in SOURCE_SUPPORT_VALUES:
+                errors.append(f"citation_assessment.retrieved_source_support 非法：{ca.get('retrieved_source_support')!r}")
+            ec = ca.get("explicit_citations")
+            if not isinstance(ec, list):
+                errors.append("citation_assessment.explicit_citations 必须是数组")
+            else:
+                for i, item in enumerate(ec):
+                    if not isinstance(item, dict):
+                        errors.append(f"explicit_citations[{i}] 必须是对象")
+                        continue
+                    for k in ("chunk_id", "reason"):
+                        if not isinstance(item.get(k), str) or not item[k].strip():
+                            errors.append(f"explicit_citations[{i}].{k} 不能为空")
+                    for k in ("exists", "supports"):
+                        if not isinstance(item.get(k), bool):
+                            errors.append(f"explicit_citations[{i}].{k} 必须是布尔")
     return errors
 
 
@@ -436,13 +511,14 @@ def run_one(kind: str, rec: dict, chunks: dict[str, dict], t7_report: dict,
     parsed: dict = {}
     last_err: Exception | None = None
     meta: dict = {}
-    for attempt in range(args.attempts):
+    for attempt in range(max(2, args.attempts)):
         try:
             parsed = client.chat_json(
                 messages,
                 response_format={"type": "json_object"},
                 max_tokens=args.max_tokens,
                 extra={"reasoning_effort": args.reasoning_effort},
+                use_cache=(attempt == 0),
             )
             meta = dict(client.last_meta or {})
             if meta.get("finish_reason") == "length":
@@ -450,6 +526,10 @@ def run_one(kind: str, rec: dict, chunks: dict[str, dict], t7_report: dict,
             break
         except LLMError as exc:
             last_err = exc
+            messages = messages + [{
+                "role": "user",
+                "content": "上一次输出不是合法 JSON 或不符合输出契约（" + str(exc)[:120] + "）。请重新输出完整合法 JSON 对象：字符串内的双引号需正确转义，不要输出任何解释文字，并严格遵守输出契约的全部字段。",
+            }]
             time.sleep(2)
     else:
         raise LLMError(f"judge 调用失败（{rec.get('id')}）：{last_err}")
@@ -459,9 +539,13 @@ def run_one(kind: str, rec: dict, chunks: dict[str, dict], t7_report: dict,
     evidence_ids = {
         e["chunk_id"] for e in build_evidence(rec, chunks, doc_meta, extra_chunk_ids=extra_ids)
     }
+    if kind == "answer" and "GOLD_EVIDENCE_JSON" in prompt_path.read_text(encoding="utf-8"):
+        retrieved_ids = evidence_chunk_ids(rec) if reference else answer_context_chunk_ids(answer_record)
+        evidence_ids |= set(retrieved_ids)
     validation_errors = validate_judgment(kind, parsed, rec, evidence_ids)
+    pver = parse_prompt_version(prompt_path)
     return {
-        "judge_id": f"judge-{kind}-v1",
+        "judge_id": f"judge-{kind}-{pver}",
         "prompt_file": str(prompt_path.relative_to(ROOT)),
         "prompt_version": parse_prompt_version(prompt_path),
         "model": client.model,
@@ -575,7 +659,7 @@ def main() -> int:
 
     invalid = [r for r in results if not r["validation"]["ok"]]
     summary = {
-        "judge": f"judge-{args.prompt}-v1",
+        "judge": f"judge-{args.prompt}-{parse_prompt_version(prompt_path)}",
         "prompt_file": str(prompt_path.relative_to(ROOT)),
         "model": results[0]["model"] if results else None,
         "temperature": args.temperature,

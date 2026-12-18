@@ -8,8 +8,9 @@
   - 结构化 key_facts（fact_id/text/required/evidence_chunk_ids/derivation）；
   - key_fact 证据 chunk 支撑、key_fact 与 expected_answer 双向覆盖、expected_answer 数字可回溯；
   - 版本敏感性、T7 全语料负样本留痕；
-- T2 关键词重合、T3 深层跨证据、T5 非拼接、T6 历史依赖、T8 distractor 真实性、
-  T9 版本对真实性等纯语义门在 V3-P5 扩展。
+- 语义门（V3-P5 起，P4 正式纳入）：T1 范围歧义、T2 关键词重合、T3 跨证据、T5 非拼接、
+  T6 历史依赖/无泄题、T7 全语料无答案与 near_miss 复核、T8 真干扰、T9 版本对、答案泄漏、
+  属性残句；支持 --qc-report / --duplication-report / --warnings-review / --strict 严格模式。
 
 用法：
     python3 evals/schema/validate_questions_v3.py --self-test
@@ -1951,6 +1952,48 @@ def run_self_test(datasets_root: Path) -> int:
             ok = False
         else:
             print(f"[OK] {filename} 命中 {sorted(expected & rules)}")
+
+    # P4 strict 冒烟样例：合法题集 + WARN 逐条复核 → strict 0 ERROR 通过；未复核时严格模式应拒绝
+    smoke_path = SAMPLES_DIR / "strict-smoke.jsonl"
+    smoke_review_path = SAMPLES_DIR / "strict-smoke-warnings-review.json"
+    if not smoke_path.exists() or not smoke_review_path.exists():
+        print("[FAIL] strict 冒烟样例或 warnings-review 缺失")
+        return 1
+    smoke_validator = Validator(
+        fixture_root,
+        knowledge_dir=DEFAULT_FIXTURE_KNOWLEDGE_DIR,
+        t7_report_path=DEFAULT_FIXTURE_T7_REPORT,
+    )
+    smoke_issues, smoke_total = smoke_validator.validate_file(smoke_path)
+    smoke_review = load_warnings_review(smoke_review_path)
+    for issue in smoke_issues:
+        if issue.severity == "WARN":
+            key = issue.dedupe_key()
+            if key in smoke_review["validator"]:
+                issue.reviewed = True
+                issue.conclusion = smoke_review["validator"][key]
+    smoke_records = [rec for _, _, rec in smoke_validator.records]
+    smoke_dup = build_duplication_report(smoke_records, smoke_review["duplication"])
+    smoke_errors = [it for it in smoke_issues if it.severity == "ERROR"]
+    smoke_unreviewed = [it for it in smoke_issues if it.severity == "WARN" and not it.reviewed]
+    strict_ok = (
+        not smoke_errors
+        and not smoke_unreviewed
+        and smoke_dup["summary"].get("errors_total", 0) == 0
+        and smoke_dup["summary"].get("warnings_unreviewed", 0) == 0
+    )
+    if not strict_ok:
+        print(f"[FAIL] strict 冒烟样例未通过：errors={len(smoke_errors)} unreviewed={len(smoke_unreviewed)} "
+              f"dup_errors={smoke_dup['summary'].get('errors_total')} dup_unreviewed={smoke_dup['summary'].get('warnings_unreviewed')}")
+        ok = False
+    else:
+        print(f"[OK] strict 冒烟样例 {smoke_total} 条：strict 0 ERROR，WARN 已逐条复核（duplication errors=0）")
+    smoke_dup_unreviewed = build_duplication_report(smoke_records, {})
+    if smoke_dup_unreviewed["summary"].get("warnings_unreviewed", 0) == 0:
+        print("[FAIL] strict 负向自测失败：无 warnings-review 时仍无未复核 WARN")
+        ok = False
+    else:
+        print(f"[OK] strict 负向：无 warnings-review 时检出 {smoke_dup_unreviewed['summary']['warnings_unreviewed']} 条未复核 WARN")
     return 0 if ok else 1
 
 

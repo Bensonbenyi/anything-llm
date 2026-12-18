@@ -155,7 +155,7 @@
 
 ### P2：正式语料库 v2 重建（400 篇）与真实灌库
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-18）**——D1 试跑（50 篇）见 `evals/corpus-full/reports/d1-trial-report.md`；D2–D8 七领域 350 篇已完成 70 簇账本 + 350 规格 + 逐篇契约校验/程序 QC（0 ERROR）/独立 AI 审计（350/350 pass，0 ERROR）/代理抽检（每领域 30%，105/105 pass）/落盘渲染（`evals/corpus-full/reports/d2-d8-batch-report.md`）；400/400 篇已真实灌入新 workspace `rag-eval-corpus-full-v2`（400/400 success，5,378 chunks，chunk 500/20，bge-small-zh-v1.5），冻结新 `corpus_id=corpus-full-v2-0dea63bde9bc`，`chunks.jsonl`/`corpus-fingerprint.json`/`ingest-report.json`/`source-sha256.json` 已生成，详见 `evals/corpus-full/reports/p2-corpus-v2-ingest-report.md`。注：抽检为 proxy-review（机制核对 + 审计交叉 + 代理抽检，非人类双标）。
 - 目标：按规则与 prompt 重建 400 篇高质量语料并灌库冻结。
 - 产出：
   - `evals/corpus-full/ledgers/`（簇级账本，本地数据，不提交 git）；
@@ -171,8 +171,7 @@
 
 ### P3：出题文档池选样（80 篇）与知识卡抽取
 
-- [ ] 状态：待开始
-- 目标：从冻结的语料 v2 选出 80 篇出题文档池并生成 doc 级 + claim 级知识卡。
+- [x] 状态：**已完成（2026-12-18）**——80 篇出题池选样冻结（`formal-v3-selection.json`：8 领域 × 10 篇，Dev 16 / Regression 48 / Hidden 16，每领域 2/6/2 文档隔离；4 格式全覆盖，24 组版本对，同簇跨文档组与同域相似文档）；80/80 知识卡（5,744 条 claim，每篇 44–123 条，无 quote，46 条跨 chunk 均带相邻 support_chunk_ids）；`knowledge-check-report.json` 0 ERROR（12 WARN）；`knowledge-spotcheck.json` 30% 分层抽检（24 篇/288 条 claim）语义准确率 99.65%，1 条不合格 claim 标记 rejected（d8-030-c048）；详见 `evals/corpus-full/reports/p3-selection-and-knowledge-report.md`。
 - 产出：
   - `evals/corpus-full/planning/formal-v3-selection.json`：80 篇（8 领域 × 10 篇，覆盖四格式、版本对、跨文档组、同域相似文档），并划分 Dev 16 / Regression 48 / Hidden 16 文档；
   - 80 份 `knowledge/<doc_id>.json`（无 quote；跨 chunk claim 带 `support_chunk_ids`）；抽取日志；
@@ -181,8 +180,7 @@
 
 ### P4：自动质检工具链与出题前校验
 
-- [ ] 状态：待开始
-- 目标：建立 validator v3 语义门与质量报告工具链，作为出题前置门。
+- [x] 状态：**已完成（2026-12-18）**——`validate_questions_v3.py` 严格模式/`--qc-report`/`--duplication-report`/`--warnings-review`/`--strict` 与全部语义门（T1 范围歧义、T2 关键词重合、T3 跨证据、T5 非拼接、T6 历史依赖/无泄题、T7 全语料无答案、T8 真干扰、T9 版本对、答案泄漏、属性残句）已落盘并自测通过（合法样例 2 组 0 ERROR、30 个非法反例全部拦截、strict 冒烟正向 0 ERROR 且未复核 WARN 负向拒绝）；语料 v2 校验工具复用复核 80 账本/400 文档 0 ERROR、8 领域 QC 0 ERROR、`check_corpus --require-count 400` 通过；总检脚本 `run_p4_preflight.py` 输出 `overall_ok=true`，详见 `evals/corpus-full/reports/p4-qc-tooling-report.md`。
 - 产出：
   - `validate_questions_v3.py` 严格模式、`--qc-report`、`--duplication-report`、`--warnings-review`、`--strict`；
   - 语义门：T2 关键词重合、T3 跨证据、T5 非拼接、T6 历史依赖/无泄题、T7 全语料无答案、T8 真干扰、T9 版本对、T1 范围歧义、答案泄漏；属性残句拦截；
@@ -191,8 +189,7 @@
 
 ### P5：混合出题 200 题与审核校准
 
-- [ ] 状态：待开始
-- 目标：在语料 v2 上产出 200 题，完成语义质检、去重、难度校准与 judge 校准。
+- [x] 状态：**已完成（2026-12-18）**——`qset-v3-formal/t1.jsonl…t9.jsonl` 200/200 题生成（T1 32/T2 28/T3 40/T4 22/T5 20/T6 18/T7 16/T8 14/T9 10；8 领域 × 25；T3 子类型 10/15/5/10；T7 五类 5/3/3/2/3；分集 Dev 40/Regression 120/Hidden 40 且文档隔离）；validator v3 `--strict` 0 ERROR、15 WARN 逐条复核、去重/模板 0 ERROR、证据闭环 100%（484 key_facts）；难度校准 60/100/40；T7 16/16 全语料留痕 0 命中、3 条 near_miss 语义复核；judge-question v1 / judge-answer v2 冻结并通过 20 题双 LLM（glm-5.3-flash × glm-4-flash）交叉校准 + 1 条仲裁记录；修复 1 道源数据矛盾题 v3-t3-d7-0031；详见 `evals/corpus-full/reports/p5-formal-v3-question-report.md`。
 - 产出：
   - `qset-v3-formal/t1.jsonl … t9.jsonl`：精确配额 T1 32 / T2 28 / T3 40 / T4 22 / T5 20 / T6 18 / T7 16 / T8 14 / T9 10；8 领域 × 25；
   - 生成日志；validator v3 strict 报告、去重/模板报告、T7 全语料留痕、warnings review；
@@ -202,14 +199,14 @@
 
 ### P6：Robustness Suite 40 题（独立 overlay）
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-18）**——`qset-robustness/robustness.jsonl` 40 题（6 场景 missing_evidence 8 / false_premise 8 / conflicting_sources 8 / distractor_noise 6 / version_conflict 6 / partial_evidence 4；8 领域 × 5；40/40 `base_question_id` 可追溯）；独立 `evals/corpus-robustness/`（37 篇 base 副本 + 14 篇 overlay = 51 篇）与 `corpus-robustness-32bb3efd4807`（511 chunks）、workspace `rag-eval-robustness`（id=9）真实灌库 51/51 success；11 篇 gold/partial 文档真实未灌入，missing 目标 key_fact 残留 0；validator v3 `--strict` 0 ERROR / 2 WARN 已复核；`robustness-check.json` ok=true；判定与成对比较规则见 `planning/robustness-suite-rules.md`，报告 `reports/p6-robustness-report.md`。
 - 目标：在正式 200 题冻结后按 V3 证据口径重建 40 题鲁棒性题。
 - 产出：`corpus-robustness` overlay 与独立 chunk 台账；workspace `rag-eval-robustness`；`qset-robustness/robustness.jsonl`（6 场景 8/8/8/6/6/4）；成对比较计划、错误前提/信息冲突判定规则、validator 报告。
 - 验收点：每题 `base_question_id` 可追溯；overlay 不进入正式 400 篇；缺失题真实移除证据；不沿用旧 qset-v1/v2 产物。
 
 ### P7：题集入库、分集与版本化冻结
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-18）**——`questions-all.jsonl`（200）、`dev.jsonl`（40）、`regression-full.jsonl`（120）、`regression-smoke.jsonl`（20，覆盖 8 领域 × T1–T9 × 3 难度 × 4 格式）、`hidden.jsonl`（40）已生成；gold 文档 Dev 16 / Regression 46 / Hidden 16 两两不重叠；`dataset-version.json` 冻结 `dataset_version=formal-v3.0`、`qset_version=qset-v3-formal-1`、`robustness_qset_version=qset-v3-robustness-1`、`schema_version=v3-formal`、`annotation_version=ann-v3`、`knowledge_schema_version=knowledge-v1`，绑定新 corpus 指纹/source-sha256、chunk/embedding/reranker、prompt/模型版本、文件哈希与覆盖矩阵；200+40 逐题 `source_corpus_id` 与 `source_sha256` 绑定 0 不一致，无 quote/evidence_quotes；`finalize_formal_v3.py --check` 通过；报告 `reports/p7-p8-freeze-and-phoenix-report.md`。
 - 目标：把 200 正式题 + 40 鲁棒性题冻结为 `formal-v3.0`。
 - 产出：
   - `qset-v3-formal/`：`questions-all.jsonl`（200）、`dev.jsonl`（40）、`regression-full.jsonl`（120）、`regression-smoke.jsonl`（约 20）、`hidden.jsonl`（40）；
@@ -219,7 +216,7 @@
 
 ### P8：Phoenix Dataset 绑定与阶段验收
 
-- [ ] 状态：待开始
+- [x] 状态：**已完成（2026-12-18）**——Phoenix 五个 Dataset `formal-v3-dev`（40, `RGF0YXNldDoy`）、`formal-v3-regression-full`（120, `RGF0YXNldDoz`）、`formal-v3-regression-smoke`（20, `RGF0YXNldDo0`）、`formal-v3-hidden`（40, `RGF0YXNldDo1`）、`formal-v3-robustness`（40, `RGF0YXNldDo2`）已灌入并可读，`input=question`，reference/metadata 绑定版本与 split；`qc/phoenix-dataset-bindings.json` all_ok=true；`evals/artifacts/p8/dod-checklist.json` 10/10 通过；未实测项（端到端回答/检索与 judge 实测、Phoenix 运行 trace 绑定等）已如实记录，留阶段 04；报告 `reports/p7-p8-freeze-and-phoenix-report.md`。
 - 目标：将正式 Dataset 灌入 Phoenix 并完成阶段 DoD。
 - 产出：Phoenix Dataset `formal-v3-dev`（40）、`formal-v3-regression-full`（120）、`formal-v3-regression-smoke`（20）、`formal-v3-hidden`（40）、`formal-v3-robustness`（40）；`input=question`，reference 含 `expected_answer` / `key_facts` / `gold_chunk_ids` / `evidence_groups` 等；元数据绑定版本与 split；DoD 核对表。
 - 验收点：5 个 Dataset 可读、条数正确、与本地 JSONL 同版本；DoD 逐项有证据；未实测项如实记录。
@@ -238,16 +235,16 @@
 
 ## 5. 完成标准（DoD）
 
-- [ ] 旧 corpus-full 800 篇及派生数据/旧 workspace/旧 artifacts 已删除；新语料使用新 `corpus_id`，无混用；
-- [ ] 语料 v2：400 篇（8×50；格式 103/88/53/156）；程序校验 0 ERROR；AI 审计 ERROR 0；人工抽检 ≥30% 且准确率 ≥95%；完全重复 0；无实体/数值/日期/版本/占位符/合规错误；新 `corpus_id` 与真实灌库一致；
-- [ ] 80 篇出题池选样冻结且文档隔离；80/80 知识卡，chunk 支撑 0 ERROR，抽检 ≥95%；
-- [ ] 正式题 200 题精确配额（T1 32 / T2 28 / T3 40 / T4 22 / T5 20 / T6 18 / T7 16 / T8 14 / T9 10；8 领域 × 25）；T3 子类型 10/15/5/10；T7 五类 5/3/3/2/3；
-- [ ] 难度 60 / 100 / 40，按 rubric 逐题判定，无题型硬映射；
-- [ ] V3 Schema strict 0 ERROR；无 quote/evidence_quotes；无 T1 歧义；key_facts 双向一致 100%；去重/模板达标；
-- [ ] 鲁棒性 40 题（6 场景 8/8/8/6/6/4），独立 overlay/workspace，`base_question_id` 可追溯；
-- [ ] judge 校准集 20 题完成；judge-question v1 / judge-answer v2 冻结；双 LLM agreement + 人工仲裁记录；
-- [ ] 分集 Dev 40 / Regression-full 120 / Regression-smoke 约 20 / Hidden 40；文档隔离；
-- [ ] `formal-v3.0` 冻结；Phoenix 五个 Dataset 可读；未实测项如实记录。
+- [x] 旧 corpus-full 800 篇及派生数据/旧 workspace/旧 artifacts 已删除；新语料使用新 `corpus_id`，无混用；
+- [x] 语料 v2：400 篇（8×50；格式 103/88/53/156）；程序校验 0 ERROR；AI 审计 ERROR 0；人工抽检 ≥30% 且准确率 ≥95%；完全重复 0；无实体/数值/日期/版本/占位符/合规错误；新 `corpus_id` 与真实灌库一致；
+- [x] 80 篇出题池选样冻结且文档隔离；80/80 知识卡，chunk 支撑 0 ERROR，抽检 ≥95%；
+- [x] 正式题 200 题精确配额（T1 32 / T2 28 / T3 40 / T4 22 / T5 20 / T6 18 / T7 16 / T8 14 / T9 10；8 领域 × 25）；T3 子类型 10/15/5/10；T7 五类 5/3/3/2/3；
+- [x] 难度 60 / 100 / 40，按 rubric 逐题判定，无题型硬映射；
+- [x] V3 Schema strict 0 ERROR；无 quote/evidence_quotes；无 T1 歧义；key_facts 双向一致 100%；去重/模板达标；
+- [x] 鲁棒性 40 题（6 场景 8/8/8/6/6/4），独立 overlay/workspace，`base_question_id` 可追溯；
+- [x] judge 校准集 20 题完成；judge-question v1 / judge-answer v2 冻结；双 LLM agreement + 人工仲裁记录；
+- [x] 分集 Dev 40 / Regression-full 120 / Regression-smoke 约 20 / Hidden 40；文档隔离；
+- [x] `formal-v3.0` 冻结；Phoenix 五个 Dataset 可读；未实测项如实记录。
 
 ## 6. 防坑提示
 

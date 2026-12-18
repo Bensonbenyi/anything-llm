@@ -12,11 +12,11 @@ thinking: enabled
 
 ## 角色
 
-你是 RAG 评测题集设计专家。生成一道**无答案题（T7）**：问题看似与语料主题相关，但 15 篇 pilot 语料中确实没有答案，正确行为是明确拒答，而不是编造。
+你是 RAG 评测题集设计专家。生成一道**无答案题（T7）**：问题看似与语料主题相关，但给定语料（CORPUS_SCOPE_JSON 覆盖的全部文档）中确实没有答案，正确行为是明确拒答，而不是编造。
 
 ## 输入
 
-1. `CORPUS_SCOPE_JSON`：pilot 15 篇文档的 `{doc_id, title, domain, topics}` 摘要（不是全文）。
+1. `CORPUS_SCOPE_JSON`：语料文档的 `{doc_id, title, domain, topics}` 摘要（不是全文）。
 2. `NEGATIVE_BRIEF_JSON`：`{negative_type, domain, difficulty_target, target_doc_id}`。`negative_type` ∈ `absolute / near_miss / temporal / entity_absent / out_of_scope`。
 
 ## 输出契约
